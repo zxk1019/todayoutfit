@@ -54,10 +54,11 @@ La primera vez se descarga el modelo (decenas de MB) y luego queda guardado.
 
 ### Fase 1: lo mínimo para usarla cada día
 
-- [ ] Meter ropa: escribir o elegir icono + color (rápido), o foto de cama con varias prendas (bonito). Guía de cómo hacer la foto.
-- [ ] Cesta: la ropa marcada vuelve a estar disponible al cabo de 1 día (2 en prendas que tardan en secarse, ajustable por prenda). Nada de lavadora.
-- [ ] Notificación de la noche (ver arriba).
-- [ ] Recomendación por reglas:
+- [x] Meter ropa: elegir tipo + color, con icono (rápido).
+- [ ] Meter ropa con foto: foto de cama con varias prendas, quitar el fondo y detectar el tipo (bonito). Guía de cómo hacer la foto.
+- [x] Cesta: la ropa marcada vuelve a estar disponible al cabo de 1 día (2 en prendas que tardan en secarse, ajustable por prenda). Nada de lavadora.
+- [ ] Notificación de la noche (ver arriba). Necesita una cuenta de Cloudflare.
+- [x] Recomendación por reglas:
   - Temperatura → si va sudadera o abrigo encima.
   - Lluvia → nada de zapatillas blancas ni de ante.
   - Mucha diferencia entre mañana y tarde → una prenda que se pueda quitar.
@@ -65,10 +66,10 @@ La primera vez se descarga el modelo (decenas de MB) y luego queda guardado.
   - Formalidad: no mezclar chándal con camisa.
   - No repetir lo que llevaste hace poco.
   - 👍/👎 para aprender los gustos.
-  - Preferencias de cada usuario ("nada de capas", "ropa holgada"…).
-- [ ] Collage del outfit con las prendas recortadas.
-- [ ] Exportar / importar copia de seguridad (obligatorio).
-- [ ] Pedir almacenamiento persistente (`navigator.storage.persist()`).
+  - Preferencias de cada usuario: de momento solo "¿eres friolero?". Falta ver qué más hace falta.
+- [x] Collage del outfit (con iconos; con fotos cuando haya fotos).
+- [x] Exportar / importar copia de seguridad (obligatorio).
+- [x] Pedir almacenamiento persistente (`navigator.storage.persist()`).
 
 ### Fase 2
 

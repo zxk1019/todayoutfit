@@ -1,0 +1,73 @@
+// Grupos de prendas. Un outfit lleva: arriba + abajo (o un vestido), calzado,
+// y si hace frio una sudadera/jersey (medio) y/o una chaqueta/abrigo
+export const SLOTS = [
+  { id: 'arriba', nombre: 'Arriba' },
+  { id: 'medio', nombre: 'Sudaderas y jerseis' },
+  { id: 'abrigo', nombre: 'Chaquetas y abrigos' },
+  { id: 'abajo', nombre: 'Abajo' },
+  { id: 'completo', nombre: 'Vestidos' },
+  { id: 'calzado', nombre: 'Calzado' }
+]
+
+// formal: 0 deporte, 1 casual, 2 arreglado
+// calor: cuanto abriga
+// verano: solo si hace calor
+export const TIPOS = {
+  camiseta: { nombre: 'Camiseta', slot: 'arriba', formal: 1, calor: 0, icono: 'camiseta' },
+  camiseta_larga: { nombre: 'Camiseta manga larga', slot: 'arriba', formal: 1, calor: 1, icono: 'manga_larga' },
+  polo: { nombre: 'Polo', slot: 'arriba', formal: 1, calor: 0, icono: 'camiseta' },
+  camisa: { nombre: 'Camisa', slot: 'arriba', formal: 2, calor: 1, icono: 'camisa' },
+  top_deporte: { nombre: 'Camiseta de deporte', slot: 'arriba', formal: 0, calor: 0, icono: 'camiseta' },
+
+  sudadera: { nombre: 'Sudadera', slot: 'medio', formal: 1, calor: 2, icono: 'sudadera' },
+  jersey: { nombre: 'Jersey', slot: 'medio', formal: 1, calor: 2, icono: 'manga_larga' },
+  chaqueta_chandal: { nombre: 'Chaqueta de chandal', slot: 'medio', formal: 0, calor: 1, icono: 'chaqueta' },
+
+  chaqueta: { nombre: 'Chaqueta', slot: 'abrigo', formal: 1, calor: 2, icono: 'chaqueta' },
+  americana: { nombre: 'Americana', slot: 'abrigo', formal: 2, calor: 2, icono: 'chaqueta' },
+  abrigo: { nombre: 'Abrigo / plumifero', slot: 'abrigo', formal: 1, calor: 4, icono: 'abrigo' },
+  chubasquero: { nombre: 'Chubasquero', slot: 'abrigo', formal: 1, calor: 1, icono: 'chaqueta', impermeable: true },
+
+  vaquero: { nombre: 'Vaqueros', slot: 'abajo', formal: 1, calor: 1, icono: 'pantalon' },
+  pantalon: { nombre: 'Pantalon', slot: 'abajo', formal: 1, calor: 1, icono: 'pantalon' },
+  pantalon_vestir: { nombre: 'Pantalon de vestir', slot: 'abajo', formal: 2, calor: 1, icono: 'pantalon' },
+  chandal: { nombre: 'Pantalon de chandal', slot: 'abajo', formal: 0, calor: 1, icono: 'pantalon' },
+  pantalon_corto: { nombre: 'Pantalon corto', slot: 'abajo', formal: 1, calor: 0, icono: 'corto', verano: true },
+  falda_corta: { nombre: 'Falda corta', slot: 'abajo', formal: 1, calor: 0, icono: 'falda', verano: true },
+  falda_larga: { nombre: 'Falda larga', slot: 'abajo', formal: 1, calor: 1, icono: 'falda_larga' },
+
+  vestido: { nombre: 'Vestido', slot: 'completo', formal: 1, calor: 1, icono: 'vestido', verano: true },
+
+  zapatillas: { nombre: 'Zapatillas', slot: 'calzado', formal: 1, calor: 0, icono: 'zapatilla' },
+  zapatillas_deporte: { nombre: 'Zapatillas de deporte', slot: 'calzado', formal: 0, calor: 0, icono: 'zapatilla' },
+  zapatos: { nombre: 'Zapatos', slot: 'calzado', formal: 2, calor: 0, icono: 'zapato' },
+  botas: { nombre: 'Botas', slot: 'calzado', formal: 1, calor: 0, icono: 'bota' },
+  sandalias: { nombre: 'Sandalias', slot: 'calzado', formal: 1, calor: 0, icono: 'sandalia', verano: true, evitaLluvia: true }
+}
+
+// neutro: combina con todo. En un outfit, como mucho un color que no sea neutro
+export const COLORES = {
+  negro: { nombre: 'Negro', hex: '#1f1f1f', neutro: true },
+  gris_oscuro: { nombre: 'Gris oscuro', hex: '#4a4a4a', neutro: true },
+  gris: { nombre: 'Gris', hex: '#9a9a9a', neutro: true },
+  blanco: { nombre: 'Blanco', hex: '#f7f7f5', neutro: true },
+  beige: { nombre: 'Beige', hex: '#d9c7a7', neutro: true },
+  marron: { nombre: 'Marron', hex: '#7a5235', neutro: true },
+  azul_marino: { nombre: 'Azul marino', hex: '#22304f', neutro: true },
+  vaquero: { nombre: 'Vaquero', hex: '#4a6d96', neutro: true },
+  vaquero_claro: { nombre: 'Vaquero claro', hex: '#8fb0d1', neutro: true },
+  verde_oliva: { nombre: 'Verde oliva', hex: '#6b6b3a', neutro: true },
+  azul: { nombre: 'Azul', hex: '#2f6fd6', neutro: false },
+  azul_claro: { nombre: 'Azul claro', hex: '#9ccbf0', neutro: false },
+  verde: { nombre: 'Verde', hex: '#2e8b57', neutro: false },
+  rojo: { nombre: 'Rojo', hex: '#c8312f', neutro: false },
+  granate: { nombre: 'Granate', hex: '#7b1e2b', neutro: false },
+  rosa: { nombre: 'Rosa', hex: '#f2a0b8', neutro: false },
+  morado: { nombre: 'Morado', hex: '#6d3fa0', neutro: false },
+  amarillo: { nombre: 'Amarillo', hex: '#f2c230', neutro: false },
+  naranja: { nombre: 'Naranja', hex: '#e8772e', neutro: false }
+}
+
+export function nombrePrenda(p) {
+  return p.nombre || `${TIPOS[p.tipo].nombre} - ${COLORES[p.color].nombre.toLowerCase()}`
+}
