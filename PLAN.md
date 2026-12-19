@@ -27,15 +27,15 @@ Una app de armario gratis y open source. Sabe qué ropa tienes y cuál está en 
 | Servidor | Solo un Cloudflare Worker pequeño para las notificaciones | No hace falta más backend |
 | Notificaciones | Web Push de la PWA | Telegram descartado: cada usuario tendría que crear su bot |
 | Tiempo | Open-Meteo | Gratis y sin clave |
-| Licencia | AGPL-3.0 | Nadie puede hacer una copia cerrada y de pago. **Pendiente:** comprobar la licencia de @imgly/background-removal antes de usarla |
+| Licencia | AGPL-3.0 | Nadie puede hacer una copia cerrada y de pago. @imgly/background-removal también es AGPL-3.0 (comprobado) |
 
 ## IA gratis en el navegador (para todos)
 
 Todo esto funciona en el propio dispositivo, sin claves:
 
 - **Quitar el fondo:** @imgly/background-removal.
-- **Varias prendas en una foto:** se quita el fondo de la foto entera y se separa cada mancha (las prendas no se deben tocar). Sin SAM.
-- **Tipo de prenda:** CLIP con transformers.js (camiseta, sudadera, vaquero…). El usuario confirma o corrige.
+- **Varias prendas en una foto:** se quita el fondo de la foto entera y se separa cada mancha (las prendas no se deben tocar). Sin SAM. El modelo a veces ignora las prendas menos visibles, así que se tapan las ya encontradas y se vuelve a pasar (hasta 3 pasadas). Límite: prenda clara sobre fondo claro sale con huecos.
+- **Tipo de prenda:** CLIP con transformers.js (camiseta, sudadera, vaquero…). Opcional y desactivado por defecto (unos 150 MB). El usuario confirma o corrige.
 - **Color principal:** algoritmo normal, sin IA.
 
 La primera vez se descarga el modelo (decenas de MB) y luego queda guardado.
@@ -55,7 +55,8 @@ La primera vez se descarga el modelo (decenas de MB) y luego queda guardado.
 ### Fase 1: lo mínimo para usarla cada día
 
 - [x] Meter ropa: elegir tipo + color, con icono (rápido).
-- [ ] Meter ropa con foto: foto de cama con varias prendas, quitar el fondo y detectar el tipo (bonito). Guía de cómo hacer la foto.
+- [x] Meter ropa con foto: foto de cama con varias prendas, quitar el fondo y detectar el tipo (bonito). Guía de cómo hacer la foto.
+  - **Pendiente al desplegar:** el wasm de onnxruntime que mete transformers pesa ~27 MB y Cloudflare Pages solo acepta archivos de hasta 25 MiB.
 - [x] Cesta: la ropa marcada vuelve a estar disponible al cabo de 1 día (2 en prendas que tardan en secarse, ajustable por prenda). Nada de lavadora.
 - [ ] Notificación de la noche (ver arriba). Necesita una cuenta de Cloudflare.
 - [x] Recomendación por reglas:

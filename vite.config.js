@@ -7,6 +7,10 @@ export default defineConfig({
     vue(),
     VitePWA({
       registerType: 'autoUpdate',
+      workbox: {
+        // Los .wasm de ONNX pesan mas de 20 MB: no van en la cache offline
+        globIgnores: ['**/*.wasm']
+      },
       manifest: {
         name: 'Armario',
         short_name: 'Armario',

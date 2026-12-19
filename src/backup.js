@@ -3,9 +3,22 @@ import { fechaLocal } from './fechas.js'
 
 const TABLAS = ['prendas', 'outfits', 'valoraciones', 'ajustes']
 
+// Las fotos son Blob y JSON no las sabe guardar: van como texto (data URL)
+function blobATexto(blob) {
+  return new Promise((ok, ko) => {
+    const lector = new FileReader()
+    lector.onload = () => ok(lector.result)
+    lector.onerror = () => ko(lector.error)
+    lector.readAsDataURL(blob)
+  })
+}
+
 export async function exportar() {
   const datos = { app: 'armario', version: 1, exportado: new Date().toISOString() }
   for (const t of TABLAS) datos[t] = await db[t].toArray()
+  for (const p of datos.prendas) {
+    if (p.foto) p.foto = await blobATexto(p.foto)
+  }
   const blob = new Blob([JSON.stringify(datos)], { type: 'application/json' })
   const a = document.createElement('a')
   a.href = URL.createObjectURL(blob)
@@ -19,6 +32,9 @@ export async function importar(archivo) {
   const datos = JSON.parse(await archivo.text())
   if (datos.app !== 'armario' || !Array.isArray(datos.prendas)) {
     throw new Error('Este archivo no es una copia de Armario')
+  }
+  for (const p of datos.prendas) {
+    if (typeof p.foto === 'string') p.foto = await (await fetch(p.foto)).blob()
   }
   await db.transaction('rw', TABLAS.map(t => db[t]), async () => {
     for (const t of TABLAS) {

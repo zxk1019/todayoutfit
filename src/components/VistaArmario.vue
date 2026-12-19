@@ -6,9 +6,10 @@ import { TIPOS, SLOTS, nombrePrenda } from '../catalogo.js'
 import { fechaLocal, sumarDias, diasEntre } from '../fechas.js'
 import IconoPrenda from './IconoPrenda.vue'
 import FormPrenda from './FormPrenda.vue'
+import FotoPrendas from './FotoPrendas.vue'
 
 const prendas = useLive(() => db.prendas.toArray(), [])
-const editando = ref(null) // null, 'nueva' o la prenda
+const editando = ref(null) // null, 'nueva', 'foto' o la prenda
 const hoy = fechaLocal()
 
 const grupos = computed(() =>
@@ -24,16 +25,20 @@ function vuelve(p) {
 </script>
 
 <template>
-  <FormPrenda v-if="editando" :prenda="editando === 'nueva' ? null : editando" @cerrar="editando = null" />
+  <FotoPrendas v-if="editando === 'foto'" @cerrar="editando = null" />
+  <FormPrenda v-else-if="editando" :prenda="editando === 'nueva' ? null : editando" @cerrar="editando = null" />
 
   <template v-else>
     <div class="fila-titulo">
       <h2>Armario <small v-if="prendas.length">({{ prendas.length }})</small></h2>
-      <button class="principal" @click="editando = 'nueva'">+ Añadir prenda</button>
+      <div class="botones-titulo">
+        <button @click="editando = 'foto'">📷 Con foto</button>
+        <button class="principal" @click="editando = 'nueva'">+ Añadir</button>
+      </div>
     </div>
 
     <p v-if="!prendas.length" class="bloque vacio">
-      Todavia no hay ropa. Para empezar basta con el tipo y el color de cada prenda.
+      Todavia no hay ropa. Añade prendas con el tipo y el color, o haz una foto con varias prendas a la vez.
     </p>
 
     <section v-for="g in grupos" :key="g.id">

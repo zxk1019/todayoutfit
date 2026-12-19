@@ -1,13 +1,14 @@
 <script setup>
-import { reactive, computed } from 'vue'
+import { reactive, computed, ref } from 'vue'
 import { db, pedirPersistencia } from '../db.js'
 import { TIPOS, COLORES, SLOTS, nombrePrenda } from '../catalogo.js'
+import { procesarFoto } from '../fotos.js'
 import IconoPrenda from './IconoPrenda.vue'
 
 const props = defineProps({ prenda: { type: Object, default: null } })
 const emit = defineEmits(['cerrar'])
 
-const NUEVA = { nombre: '', tipo: 'camiseta', color: 'negro', grosor: 'normal', evitaLluvia: false, diasSecado: 1, cesta: null }
+const NUEVA = { nombre: '', tipo: 'camiseta', color: 'negro', foto: null, grosor: 'normal', evitaLluvia: false, diasSecado: 1, cesta: null }
 const f = reactive(props.prenda ? { ...props.prenda } : { ...NUEVA })
 
 const tiposPorSlot = SLOTS.map(s => ({ ...s, tipos: Object.entries(TIPOS).filter(([, t]) => t.slot === s.id) }))
@@ -31,6 +32,29 @@ async function guardar(otra) {
   }
 }
 
+const procesando = ref('')
+const errorFoto = ref('')
+
+async function cambiarFoto(e) {
+  const archivo = e.target.files[0]
+  e.target.value = ''
+  if (!archivo) return
+  errorFoto.value = ''
+  procesando.value = 'Preparando la foto...'
+  try {
+    const piezas = await procesarFoto(archivo, { progreso: m => { procesando.value = m } })
+    // Si salen varios trozos, la prenda es el mas grande
+    const mayor = piezas.reduce((a, b) => (b.area > a.area ? b : a))
+    f.foto = mayor.foto
+    if (!props.prenda) f.color = mayor.color
+  } catch (err) {
+    console.error(err)
+    errorFoto.value = err.message || 'No se ha podido procesar la foto.'
+  } finally {
+    procesando.value = ''
+  }
+}
+
 async function borrar() {
   if (!confirm(`Borrar "${nombrePrenda(f)}"?`)) return
   await db.prendas.delete(props.prenda.id)
@@ -49,6 +73,16 @@ async function borrar() {
       <IconoPrenda :prenda="f" :tam="96" />
       <span>{{ nombrePrenda(f) }}</span>
     </div>
+
+    <div class="botones foto-botones">
+      <label class="boton" :class="{ desactivado: procesando }">
+        📷 {{ f.foto ? 'Cambiar foto' : 'Añadir foto' }}
+        <input type="file" accept="image/*" hidden :disabled="!!procesando" @change="cambiarFoto" />
+      </label>
+      <button v-if="f.foto && !procesando" type="button" class="enlace" @click="f.foto = null">Quitar foto</button>
+    </div>
+    <p v-if="procesando" class="procesando" role="status"><span class="girando" aria-hidden="true"></span>{{ procesando }}</p>
+    <p v-if="errorFoto" class="error">{{ errorFoto }}</p>
 
     <label>
       Tipo

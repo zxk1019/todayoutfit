@@ -1,11 +1,21 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { TIPOS, COLORES, nombrePrenda } from '../catalogo.js'
 
 const props = defineProps({
   prenda: { type: Object, required: true },
   tam: { type: Number, default: 64 }
 })
+
+// Si la prenda tiene foto, se enseña la foto en vez del icono
+const urlFoto = ref(null)
+watch(() => props.prenda.foto, (foto, _, alLimpiar) => {
+  urlFoto.value = null
+  if (!foto) return
+  const url = URL.createObjectURL(foto)
+  urlFoto.value = url
+  alLimpiar(() => URL.revokeObjectURL(url))
+}, { immediate: true })
 
 const MANGA_LARGA = 'M32 14 L42 10 Q50 18 58 10 L68 14 L84 26 L94 82 L82 84 L72 44 L72 90 L28 90 L28 44 L18 84 L6 82 L16 26 Z'
 
@@ -42,7 +52,15 @@ const color = computed(() => COLORES[props.prenda.color].hex)
 </script>
 
 <template>
-  <svg :width="tam" :height="tam" viewBox="0 0 100 100" role="img" :aria-label="nombrePrenda(prenda)">
+  <img
+    v-if="urlFoto"
+    :src="urlFoto"
+    :width="tam"
+    :height="tam"
+    class="foto-prenda"
+    :alt="nombrePrenda(prenda)"
+  />
+  <svg v-else :width="tam" :height="tam" viewBox="0 0 100 100" role="img" :aria-label="nombrePrenda(prenda)">
     <path :d="forma.cuerpo" :fill="color" stroke="var(--trazo)" stroke-width="3" stroke-linejoin="round" />
     <path
       v-if="forma.detalle"
