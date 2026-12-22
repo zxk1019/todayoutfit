@@ -1,0 +1,58 @@
+# Armario
+
+> Nombre provisional.
+
+App gratis y open source que sabe qué ropa tienes y cuál está en la cesta, y cada noche te propone qué ponerte mañana según el tiempo.
+
+![Recomendación para mañana y armario, en claro y en oscuro](docs/captura.png)
+
+Funciona en el navegador del móvil y del ordenador, y se puede instalar como app. No hace falta cuenta, ni claves, ni IA de pago.
+
+## Qué hace
+
+- **Tu armario:** añade ropa eligiendo tipo y color, o haz una foto con varias prendas y la app quita el fondo, las separa y detecta el color.
+- **Cesta:** marcas lo que has puesto a lavar y no te lo recomienda hasta que vuelve a estar listo (1 o 2 días). Si se te olvida, puedes apuntarlo al día siguiente.
+- **Recomendación por reglas, sin IA:** temperatura, lluvia, colores, formalidad y no repetir lo de hace poco. Aprende de tus 👍 y 👎.
+- **Aviso de la noche:** a la hora que elijas, una notificación con el outfit de mañana.
+- **Copia de seguridad:** exporta e importa todo en un archivo.
+
+## Privacidad
+
+Tu ropa, tus fotos y tu historial se guardan solo en tu dispositivo. Esto es lo único que sale de él:
+
+| Qué | A dónde | Cuándo |
+|---|---|---|
+| Las coordenadas de tu ciudad y las ciudades que buscas | [Open-Meteo](https://open-meteo.com/) | Al mirar el tiempo |
+| La dirección para mandarte el aviso, la hora y la zona horaria | El servidor de la app (Cloudflare) y el servicio de avisos de tu navegador | Solo si activas el aviso |
+| Nada tuyo: solo se descargan los modelos de IA | CDN de IMG.LY; también Hugging Face y jsDelivr si activas detectar el tipo | La primera vez que usas fotos |
+
+Como los datos están solo en tu dispositivo, si borras los datos del navegador los pierdes. Haz una copia de vez en cuando.
+
+## Estado
+
+En desarrollo. Está probada en Chrome para Windows; falta probarla a fondo en Android y iPhone.
+
+- La interfaz está solo en español.
+- En iPhone los avisos solo funcionan con la app añadida a la pantalla de inicio (iOS 16.4 o posterior).
+- Una prenda clara fotografiada sobre un fondo claro sale con huecos.
+
+Lo que viene después está en [PLAN.md](PLAN.md).
+
+## Probarla en tu ordenador
+
+Hace falta [Node.js](https://nodejs.org/) 22.19 o posterior.
+
+```
+npm install
+npm run dev
+```
+
+Así funciona todo menos el aviso de la noche. Para probar también el aviso, o publicar tu propia copia gratis en Cloudflare, sigue los pasos de [PLAN.md](PLAN.md#probar-en-local).
+
+## Hecha con
+
+[Vue](https://vuejs.org/), [Vite](https://vite.dev/), [Dexie](https://dexie.org/), [@imgly/background-removal](https://github.com/imgly/background-removal-js), [Transformers.js](https://github.com/huggingface/transformers.js) y Cloudflare Workers. Datos del tiempo de [Open-Meteo](https://open-meteo.com/), con licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Su API gratuita es solo para uso no comercial.
+
+## Licencia
+
+[AGPL-3.0](LICENSE). Puedes usarla, cambiarla y compartirla. Si publicas una versión modificada, también como web, tienes que ofrecer su código con la misma licencia.

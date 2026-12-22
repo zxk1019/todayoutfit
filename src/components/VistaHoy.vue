@@ -135,6 +135,7 @@ async function cambiarPlan() {
           {{ tiempo.icono }} {{ Math.round(tiempo.min) }}° / {{ Math.round(tiempo.max) }}°
           · lluvia {{ tiempo.prob }}% · {{ ajustes.ubicacion.nombre }}
         </p>
+        <p class="credito">Datos del tiempo: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0)</p>
 
         <template v-if="planManana">
           <Outfit :prendas="buscar(planManana.prendaIds)" :extra="planManana.extraId ? porId.get(planManana.extraId) : null" />
