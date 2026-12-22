@@ -4,6 +4,7 @@ import { db, setAjuste } from '../db.js'
 import { useLive } from '../useLive.js'
 import { buscarCiudad } from '../tiempo.js'
 import { exportar, importar } from '../backup.js'
+import { avisosSoportados, horaAviso, activarAvisos, quitarAvisos } from '../avisos.js'
 
 const listaAjustes = useLive(() => db.ajustes.toArray(), [])
 const ajustes = computed(() => Object.fromEntries(listaAjustes.value.map(a => [a.clave, a.valor])))
@@ -36,6 +37,24 @@ function usarMiUbicacion() {
     pos => elegir({ nombre: 'Mi ubicacion', lat: pos.coords.latitude, lon: pos.coords.longitude }),
     () => { mensaje.value = 'No se ha podido obtener tu ubicacion. Busca tu ciudad por nombre.' }
   )
+}
+
+// ---------- Aviso de la noche ----------
+const hora = ref(horaAviso())
+const cambiandoAviso = ref(false)
+const errorAviso = ref('')
+
+async function cambiarAviso(nueva) {
+  errorAviso.value = ''
+  cambiandoAviso.value = true
+  try {
+    if (nueva === null) await quitarAvisos()
+    else await activarAvisos(nueva)
+  } catch (e) {
+    errorAviso.value = e.message
+  }
+  hora.value = horaAviso()
+  cambiandoAviso.value = false
 }
 
 // ---------- Copia de seguridad ----------
@@ -86,6 +105,29 @@ async function importarArchivo(e) {
       <option :value="0">Normal</option>
       <option :value="3">No, siempre tengo calor</option>
     </select>
+  </section>
+
+  <section class="bloque">
+    <h3>Aviso de la noche</h3>
+    <p class="nota">
+      Te digo que ponerte mañana y te pregunto que has puesto en la cesta.
+      El servidor solo guarda la hora, tu zona horaria y la direccion para mandarte el aviso. Tu ropa no sale de aqui.
+    </p>
+    <p v-if="!avisosSoportados">
+      Este navegador no puede recibir avisos. En iPhone, primero instala la app: Compartir → Añadir a pantalla de inicio.
+    </p>
+    <div v-else-if="hora === null" class="botones">
+      <button class="principal" :disabled="cambiandoAviso" @click="cambiarAviso(21)">
+        {{ cambiandoAviso ? 'Activando...' : '🔔 Activar a las 21:00' }}
+      </button>
+    </div>
+    <template v-else>
+      <select :value="hora" :disabled="cambiandoAviso" aria-label="Hora del aviso" @change="cambiarAviso(Number($event.target.value))">
+        <option v-for="h in [18, 19, 20, 21, 22, 23]" :key="h" :value="h">Cada dia a las {{ h }}:00</option>
+      </select>
+      <button class="enlace" :disabled="cambiandoAviso" @click="cambiarAviso(null)">Desactivar</button>
+    </template>
+    <p v-if="errorAviso" class="error">{{ errorAviso }}</p>
   </section>
 
   <section class="bloque">

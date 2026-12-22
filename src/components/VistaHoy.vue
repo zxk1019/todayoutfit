@@ -1,10 +1,10 @@
 <script setup>
 import { ref, computed, watch } from 'vue'
-import { db, setAjuste, disponible } from '../db.js'
+import { db } from '../db.js'
 import { useLive } from '../useLive.js'
 import { fechaLocal, sumarDias } from '../fechas.js'
-import { obtenerTiempo } from '../tiempo.js'
-import { recomendar, claveOutfit } from '../recomendar.js'
+import { cargarTiempo, recomendarManana } from '../manana.js'
+import { claveOutfit } from '../recomendar.js'
 import { TIPOS, SLOTS, nombrePrenda } from '../catalogo.js'
 import Outfit from './Outfit.vue'
 import IconoPrenda from './IconoPrenda.vue'
@@ -103,13 +103,9 @@ watch(() => ajustes.value.ubicacion, async (u, antes) => {
   if (!u || (antes && u.lat === antes.lat && u.lon === antes.lon)) return
   errorTiempo.value = ''
   try {
-    tiempo.value = await obtenerTiempo(u, manana)
-    await setAjuste('cacheTiempo', { ...tiempo.value, lat: u.lat, lon: u.lon })
-  } catch {
-    // Sin conexion: usa el ultimo tiempo guardado si es de mañana y del mismo sitio
-    const c = ajustes.value.cacheTiempo
-    if (c && c.fecha === manana && c.lat === u.lat && c.lon === u.lon) tiempo.value = c
-    else errorTiempo.value = 'No se ha podido cargar el tiempo. Revisa la conexion.'
+    tiempo.value = await cargarTiempo(ajustes.value, manana)
+  } catch (e) {
+    errorTiempo.value = e.message
   }
 })
 
@@ -118,14 +114,14 @@ const planManana = computed(() => outfits.value.find(o => o.fecha === manana))
 
 const rec = computed(() => {
   if (!tiempo.value || !prendas.value || planManana.value) return null
-  const ajuste = ajustes.value.ajusteFrio ?? 0
-  return recomendar({
-    prendas: prendas.value.filter(p => disponible(p, manana)),
-    tiempo: { tDia: tiempo.value.tDia + ajuste, tManana: tiempo.value.tManana + ajuste, lluvia: tiempo.value.lluvia },
-    usos: outfits.value.filter(o => o.fecha < manana),
+  return recomendarManana({
+    prendas: prendas.value,
+    outfits: outfits.value,
     valoraciones: valoraciones.value,
-    excluir: excluir.value,
-    fecha: manana
+    ajustes: ajustes.value,
+    tiempo: tiempo.value,
+    manana,
+    excluir: excluir.value
   })
 })
 

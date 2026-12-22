@@ -1,0 +1,2 @@
+# Las librerias de IA cargan los .wasm desde su CDN: no hace falta subirlos (y pasan del limite de 25 MiB)
+*.wasm

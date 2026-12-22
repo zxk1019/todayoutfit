@@ -6,7 +6,9 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "avisos": "wrangler dev --port 8787 --test-scheduled",
+    "deploy": "vite build && wrangler deploy"
   },
   "dependencies": {
     "@huggingface/transformers": "^4.3.2",
@@ -18,6 +20,9 @@
   "devDependencies": {
     "@vitejs/plugin-vue": "^6.1.2",
     "vite": "^8.4.4",
-    "vite-plugin-pwa": "^2.0.0"
+    "vite-plugin-pwa": "^2.0.0",
+    "workbox-core": "^7.4.1",
+    "workbox-precaching": "^7.4.1",
+    "wrangler": "^4.177.0"
   }
 }

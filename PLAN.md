@@ -16,7 +16,7 @@ Una app de armario gratis y open source. Sabe qué ropa tienes y cuál está en 
   - No hay que pagar por guardar fotos de nadie.
   - No guardamos datos personales de desconocidos (casi nada de RGPD).
   - Sin cuenta ni login: abres la web y empiezas.
-- Alojamiento gratis en Cloudflare Pages. Quien quiera puede alojarla en su propio servidor.
+- Alojamiento gratis en Cloudflare: un solo Worker sirve la web y manda los avisos. Quien quiera puede alojarla en su propia cuenta.
 
 ## Tecnología
 
@@ -42,13 +42,35 @@ La primera vez se descarga el modelo (decenas de MB) y luego queda guardado.
 
 ## Notificación de la noche sin guardar datos
 
-1. El Worker solo guarda la suscripción push, la hora y la zona horaria. Nada de ropa ni fotos.
-2. A la hora elegida (por defecto 21:00) manda un aviso vacío.
+1. El Worker solo guarda la suscripción push, la hora y la zona horaria (en D1). Nada de ropa ni fotos.
+2. A la hora elegida (de 18:00 a 23:00, por defecto 21:00) manda un aviso vacío. Caduca a medianoche.
 3. El service worker del móvil lee el armario, mira el tiempo y monta la notificación con el outfit de mañana.
 4. Al abrirla: "¿Qué has puesto hoy en la cesta?" (una casilla por prenda) y después el outfit confirmado.
-5. Si no contestas, otro recordatorio más tarde, o lo marcas por la mañana.
+5. **Sin hacer:** si no contestas, otro recordatorio más tarde, o marcar por la mañana lo de ayer.
 
-**Pendiente:** comprobar los límites actuales del plan gratis de Cloudflare Workers (cron y peticiones).
+**Límites del plan gratis** (diciembre de 2026): 100.000 peticiones al día, 10 ms de CPU y 50 peticiones externas por ejecución. Por eso cada minuto salen como mucho 40 avisos y el resto espera al minuto siguiente: con 400 personas a la misma hora, el último llega unos 10 minutos tarde.
+
+### Probar en local
+
+```
+node worker/claves.js                          # solo la primera vez: crea .dev.vars
+npx wrangler d1 migrations apply DB --local    # solo la primera vez
+npm run build
+npm run avisos                                 # http://localhost:8787
+```
+
+En local el cron no salta solo: hay que abrir `http://localhost:8787/cdn-cgi/handler/scheduled`.
+
+### Publicar (hace falta una cuenta gratis de Cloudflare)
+
+1. `npx wrangler login`
+2. `npx wrangler d1 create armario-avisos` y copiar el `database_id` que da en `wrangler.jsonc`, junto a `database_name`
+3. `npx wrangler d1 migrations apply DB --remote`
+4. `npm run deploy` (al acabar dice la dirección de la app)
+5. `npx wrangler secret bulk .dev.vars`
+6. Poner la dirección de la app en `CONTACTO`, en `wrangler.jsonc`, y `npm run deploy` otra vez
+
+`.dev.vars` tiene la clave privada: no se sube a git y hay que guardar una copia. Si se pierde, todos tienen que volver a activar los avisos.
 
 ## Fases
 
@@ -56,9 +78,9 @@ La primera vez se descarga el modelo (decenas de MB) y luego queda guardado.
 
 - [x] Meter ropa: elegir tipo + color, con icono (rápido).
 - [x] Meter ropa con foto: foto de cama con varias prendas, quitar el fondo y detectar el tipo (bonito). Guía de cómo hacer la foto.
-  - **Pendiente al desplegar:** el wasm de onnxruntime que mete transformers pesa ~27 MB y Cloudflare Pages solo acepta archivos de hasta 25 MiB.
+  - Los `.wasm` de onnxruntime (uno pasa del límite de 25 MiB) no se suben: las librerías los cargan desde su CDN (`public/.assetsignore`).
 - [x] Cesta: la ropa marcada vuelve a estar disponible al cabo de 1 día (2 en prendas que tardan en secarse, ajustable por prenda). Nada de lavadora.
-- [ ] Notificación de la noche (ver arriba). Necesita una cuenta de Cloudflare.
+- [x] Notificación de la noche (ver arriba). Probada en local; falta publicarla y probarla en un iPhone.
 - [x] Recomendación por reglas:
   - Temperatura → si va sudadera o abrigo encima.
   - Lluvia → nada de zapatillas blancas ni de ante.

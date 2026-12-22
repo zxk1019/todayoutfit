@@ -7,7 +7,11 @@ export default defineConfig({
     vue(),
     VitePWA({
       registerType: 'autoUpdate',
-      workbox: {
+      // Service worker propio: ademas de la cache offline, monta el aviso de la noche
+      strategies: 'injectManifest',
+      srcDir: 'src',
+      filename: 'sw.js',
+      injectManifest: {
         // Los .wasm de ONNX pesan mas de 20 MB: no van en la cache offline
         globIgnores: ['**/*.wasm']
       },
