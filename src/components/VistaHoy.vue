@@ -5,94 +5,31 @@ import { useLive } from '../useLive.js'
 import { fechaLocal, sumarDias } from '../fechas.js'
 import { cargarTiempo, recomendarManana } from '../manana.js'
 import { claveOutfit } from '../recomendar.js'
-import { TIPOS, SLOTS, nombrePrenda } from '../catalogo.js'
 import Outfit from './Outfit.vue'
-import IconoPrenda from './IconoPrenda.vue'
+import RopaDelDia from './RopaDelDia.vue'
 
 const emit = defineEmits(['ir'])
 const hoy = fechaLocal()
+const ayer = sumarDias(hoy, -1)
 const manana = sumarDias(hoy, 1)
 
 const prendas = useLive(() => db.prendas.toArray(), null)
-const outfits = useLive(() => db.outfits.toArray(), [])
+const outfits = useLive(() => db.outfits.toArray(), null)
 const valoraciones = useLive(() => db.valoraciones.toArray(), [])
 const listaAjustes = useLive(() => db.ajustes.toArray(), null)
 const ajustes = computed(() => Object.fromEntries((listaAjustes.value ?? []).map(a => [a.clave, a.valor])))
 const porId = computed(() => new Map((prendas.value ?? []).map(p => [p.id, p])))
 const buscar = ids => ids.map(id => porId.value.get(id)).filter(Boolean)
 
-// ---------- Hoy: que has llevado y que va a la cesta ----------
+// ---------- Hoy y ayer ----------
 
-const outfitHoy = computed(() => outfits.value.find(o => o.fecha === hoy))
-const editandoHoy = ref(false)
-const seleccion = ref(new Set())
-const cesta = ref(new Set())
-const listaAbierta = ref(false)
-const mostrarEditor = computed(() => editandoHoy.value || outfitHoy.value?.estado !== 'llevado')
-const seleccionadas = computed(() => buscar([...seleccion.value]))
-const grupos = computed(() =>
-  SLOTS
-    .map(s => ({ ...s, prendas: (prendas.value ?? []).filter(p => TIPOS[p.tipo].slot === s.id) }))
-    .filter(g => g.prendas.length)
+const outfitDe = fecha => outfits.value.find(o => o.fecha === fecha)
+
+// Si ayer se quedo sin apuntar, se puede hacer hoy (solo si ya usabas la app antes)
+const apuntandoAyer = ref(false)
+const faltaAyer = computed(() =>
+  outfitDe(ayer)?.estado !== 'llevado' && outfits.value.some(o => o.fecha < hoy)
 )
-
-// Por defecto a la cesta va lo de arriba; chaquetas, pantalones y zapatos no
-const vaALaCesta = p => ['arriba', 'completo'].includes(TIPOS[p.tipo].slot)
-
-function cargarHoy() {
-  const o = outfitHoy.value
-  const ids = o ? [...o.prendaIds, ...(o.extraId ? [o.extraId] : [])] : []
-  seleccion.value = new Set(ids.filter(id => porId.value.has(id)))
-  cesta.value = new Set(buscar([...seleccion.value])
-    .filter(p => (o?.estado === 'llevado' ? p.cesta === hoy : vaALaCesta(p)))
-    .map(p => p.id))
-  // Si no hay nada elegido, la lista de prendas sale abierta
-  listaAbierta.value = !seleccion.value.size
-}
-
-// Rellena la lista de hoy una sola vez, cuando ya se han cargado los datos
-let hoyCargado = false
-watch([prendas, outfitHoy], () => {
-  if (hoyCargado || prendas.value === null) return
-  hoyCargado = true
-  cargarHoy()
-}, { immediate: true })
-
-function editarHoy() {
-  cargarHoy()
-  editandoHoy.value = true
-}
-
-function cambiarSeleccion(p) {
-  if (seleccion.value.has(p.id)) {
-    seleccion.value.delete(p.id)
-    cesta.value.delete(p.id)
-  } else {
-    seleccion.value.add(p.id)
-    if (vaALaCesta(p)) cesta.value.add(p.id)
-  }
-}
-
-function cambiarCesta(id) {
-  if (cesta.value.has(id)) cesta.value.delete(id)
-  else cesta.value.add(id)
-}
-
-async function guardarHoy() {
-  const ids = [...seleccion.value]
-  await db.transaction('rw', db.outfits, db.prendas, async () => {
-    const existente = await db.outfits.where('fecha').equals(hoy).first()
-    const datos = { fecha: hoy, prendaIds: ids, extraId: null, notas: existente?.notas ?? [], estado: 'llevado' }
-    if (existente) await db.outfits.update(existente.id, datos)
-    else await db.outfits.add(datos)
-    for (const p of prendas.value) {
-      const enCesta = cesta.value.has(p.id)
-      if (enCesta && p.cesta !== hoy) await db.prendas.update(p.id, { cesta: hoy })
-      if (!enCesta && p.cesta === hoy) await db.prendas.update(p.id, { cesta: null })
-    }
-  })
-  editandoHoy.value = false
-}
 
 // ---------- Mañana: tiempo y recomendacion ----------
 
@@ -110,10 +47,10 @@ watch(() => ajustes.value.ubicacion, async (u, antes) => {
 })
 
 const excluir = ref(new Set())
-const planManana = computed(() => outfits.value.find(o => o.fecha === manana))
+const planManana = computed(() => outfits.value?.find(o => o.fecha === manana))
 
 const rec = computed(() => {
-  if (!tiempo.value || !prendas.value || planManana.value) return null
+  if (!tiempo.value || !prendas.value || !outfits.value || planManana.value) return null
   return recomendarManana({
     prendas: prendas.value,
     outfits: outfits.value,
@@ -152,7 +89,7 @@ async function cambiarPlan() {
 </script>
 
 <template>
-  <p v-if="prendas === null" class="vacio">Cargando...</p>
+  <p v-if="prendas === null || outfits === null" class="vacio">Cargando...</p>
 
   <section v-else-if="!prendas.length" class="bloque vacio">
     <h2>Hola 👋</h2>
@@ -161,55 +98,26 @@ async function cambiarPlan() {
   </section>
 
   <template v-else>
-    <!-- Hoy -->
-    <section class="bloque">
-      <div class="fila-titulo">
-        <h2>Lo que llevas</h2>
-        <button v-if="!mostrarEditor" class="enlace" @click="editarHoy">Editar</button>
-      </div>
-
-      <template v-if="!mostrarEditor">
-        <Outfit :prendas="buscar(outfitHoy.prendaIds)" />
-        <p class="nota">🧺 A la cesta: {{ buscar(outfitHoy.prendaIds).filter(p => p.cesta === hoy).map(nombrePrenda).join(', ') || 'nada' }}</p>
-      </template>
-
-      <template v-else>
-        <p class="pregunta">¿Que has llevado hoy y que has puesto en la cesta?</p>
-        <ul v-if="seleccionadas.length" class="lista-cesta">
-          <li v-for="p in seleccionadas" :key="p.id">
-            <IconoPrenda :prenda="p" :tam="40" />
-            <span class="nombre">{{ nombrePrenda(p) }}</span>
-            <label class="opcion">
-              <input type="checkbox" :checked="cesta.has(p.id)" @change="cambiarCesta(p.id)" /> 🧺 Cesta
-            </label>
-          </li>
-        </ul>
-
-        <details :open="listaAbierta" @toggle="listaAbierta = $event.target.open">
-          <summary>{{ seleccionadas.length ? 'Cambiar prendas' : 'Elige lo que llevas hoy' }}</summary>
-          <div v-for="g in grupos" :key="g.id" class="grupo-chips">
-            <h4>{{ g.nombre }}</h4>
-            <button
-              v-for="p in g.prendas"
-              :key="p.id"
-              type="button"
-              class="chip"
-              :class="{ elegido: seleccion.has(p.id) }"
-              :aria-pressed="seleccion.has(p.id)"
-              @click="cambiarSeleccion(p)"
-            >
-              <IconoPrenda :prenda="p" :tam="28" />
-              {{ nombrePrenda(p) }}
-            </button>
-          </div>
-        </details>
-
-        <div class="botones">
-          <button class="principal" :disabled="!seleccionadas.length" @click="guardarHoy">Guardar</button>
-          <button v-if="editandoHoy" class="enlace" @click="editandoHoy = false">Cancelar</button>
-        </div>
-      </template>
+    <section v-if="faltaAyer && !apuntandoAyer" class="bloque fila-titulo">
+      <p>Ayer no apuntaste la ropa.</p>
+      <button @click="apuntandoAyer = true">Apuntar ayer</button>
     </section>
+    <RopaDelDia
+      v-if="apuntandoAyer"
+      :fecha="ayer"
+      titulo="Ayer"
+      pregunta="¿Que llevaste ayer y que pusiste en la cesta?"
+      :prendas="prendas"
+      :outfit="outfitDe(ayer)"
+    />
+
+    <RopaDelDia
+      :fecha="hoy"
+      titulo="Lo que llevas"
+      pregunta="¿Que has llevado hoy y que has puesto en la cesta?"
+      :prendas="prendas"
+      :outfit="outfitDe(hoy)"
+    />
 
     <!-- Mañana -->
     <section class="bloque">

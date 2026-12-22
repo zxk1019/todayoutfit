@@ -47,7 +47,7 @@ La primera vez se descarga el modelo (decenas de MB) y luego queda guardado.
 2. A la hora elegida (de 18:00 a 23:00, por defecto 21:00) manda un aviso vacío. Caduca a medianoche.
 3. El service worker del móvil lee el armario, mira el tiempo y monta la notificación con el outfit de mañana.
 4. Al abrirla: "¿Qué has puesto hoy en la cesta?" (una casilla por prenda) y después el outfit confirmado.
-5. **Sin hacer:** si no contestas, otro recordatorio más tarde, o marcar por la mañana lo de ayer.
+5. Si no contestas, al día siguiente la app te deja apuntar lo de ayer. Descartado un segundo recordatorio: el servidor no sabe si has contestado, así que molestaría también a quien ya lo hizo.
 
 **Límites del plan gratis** (diciembre de 2026): 100.000 peticiones al día, 10 ms de CPU y 50 peticiones externas por ejecución. Por eso cada minuto salen como mucho 40 avisos y el resto espera al minuto siguiente: con 400 personas a la misma hora, el último llega unos 10 minutos tarde.
 
