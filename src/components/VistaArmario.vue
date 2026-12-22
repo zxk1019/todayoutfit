@@ -30,7 +30,7 @@ function vuelve(p) {
 
   <template v-else>
     <div class="fila-titulo">
-      <h2>Armario <small v-if="prendas.length">({{ prendas.length }})</small></h2>
+      <p class="nota">{{ prendas.length }} {{ prendas.length === 1 ? 'prenda' : 'prendas' }}</p>
       <div class="botones-titulo">
         <button @click="editando = 'foto'">📷 Con foto</button>
         <button class="principal" @click="editando = 'nueva'">+ Añadir</button>

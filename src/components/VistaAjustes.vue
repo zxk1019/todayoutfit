@@ -79,8 +79,6 @@ async function importarArchivo(e) {
 </script>
 
 <template>
-  <h2>Ajustes</h2>
-
   <section class="bloque">
     <h3>Ubicacion</h3>
     <p v-if="ajustes.ubicacion">Ahora: <strong>{{ ajustes.ubicacion.nombre }}</strong></p>

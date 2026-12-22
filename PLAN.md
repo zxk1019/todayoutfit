@@ -27,6 +27,7 @@ Una app de armario gratis y open source. Sabe qué ropa tienes y cuál está en 
 | Servidor | Solo un Cloudflare Worker pequeño para las notificaciones | No hace falta más backend |
 | Notificaciones | Web Push de la PWA | Telegram descartado: cada usuario tendría que crear su bot |
 | Tiempo | Open-Meteo | Gratis y sin clave |
+| Diseño | Human Interface Guidelines de Apple, con cristal (tipo Liquid Glass) solo en el menú y la barra del título | Se lee bien y parece una app nativa. El efecto de lente de Apple no se puede hacer igual en todos los navegadores |
 | Licencia | AGPL-3.0 | Nadie puede hacer una copia cerrada y de pago. @imgly/background-removal también es AGPL-3.0 (comprobado) |
 
 ## IA gratis en el navegador (para todos)

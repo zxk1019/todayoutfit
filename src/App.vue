@@ -1,5 +1,5 @@
 <script setup>
-import { ref } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { fechaLocal } from './fechas.js'
 import { sincronizarAvisos } from './avisos.js'
 import VistaHoy from './components/VistaHoy.vue'
@@ -7,11 +7,17 @@ import VistaArmario from './components/VistaArmario.vue'
 import VistaAjustes from './components/VistaAjustes.vue'
 
 const VISTAS = [
-  { id: 'hoy', nombre: 'Hoy', icono: '📅' },
-  { id: 'armario', nombre: 'Armario', icono: '👕' },
-  { id: 'ajustes', nombre: 'Ajustes', icono: '⚙️' }
+  { id: 'hoy', nombre: 'Hoy', icono: 'M4 7.5A2.5 2.5 0 0 1 6.5 5h11A2.5 2.5 0 0 1 20 7.5v10a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5zM4 10h16M8 3v4M16 3v4' },
+  { id: 'armario', nombre: 'Armario', icono: 'M9 4 4 6.5 2.5 11 6 12v8h12v-8l3.5-1L20 6.5 15 4a3 3 0 0 1-6 0z' },
+  { id: 'ajustes', nombre: 'Ajustes', icono: 'M4 7h9M19 7h1M4 17h1M11 17h9M13 7a3 3 0 1 0 6 0a3 3 0 1 0-6 0M5 17a3 3 0 1 0 6 0a3 3 0 1 0-6 0' }
 ]
 const vista = ref('hoy')
+const titulo = computed(() => VISTAS.find(v => v.id === vista.value).nombre)
+watch(vista, () => window.scrollTo(0, 0), { flush: 'post' })
+
+// Al bajar, el titulo grande se va y aparece en la barra de cristal
+const bajado = ref(false)
+window.addEventListener('scroll', () => { bajado.value = window.scrollY > 48 }, { passive: true })
 
 // En el movil la app se queda abierta de un dia para otro: al volver, Hoy tiene que ser el dia nuevo
 const dia = ref(fechaLocal())
@@ -25,17 +31,16 @@ sincronizarAvisos().catch(() => {})
 
 <template>
   <div class="app">
-    <header class="cabecera">
-      <h1>Armario</h1>
-    </header>
+    <div class="barra cristal" :class="{ visible: bajado }" aria-hidden="true">{{ titulo }}</div>
 
     <main class="contenido">
+      <h1>{{ titulo }}</h1>
       <VistaHoy v-if="vista === 'hoy'" :key="dia" @ir="vista = $event" />
       <VistaArmario v-else-if="vista === 'armario'" />
       <VistaAjustes v-else />
     </main>
 
-    <nav class="menu">
+    <nav class="menu cristal">
       <button
         v-for="v in VISTAS"
         :key="v.id"
@@ -43,7 +48,9 @@ sincronizarAvisos().catch(() => {})
         :aria-current="vista === v.id ? 'page' : undefined"
         @click="vista = v.id"
       >
-        <span aria-hidden="true">{{ v.icono }}</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path :d="v.icono" />
+        </svg>
         {{ v.nombre }}
       </button>
     </nav>

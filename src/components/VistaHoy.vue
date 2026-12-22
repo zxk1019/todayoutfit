@@ -164,7 +164,7 @@ async function cambiarPlan() {
     <!-- Hoy -->
     <section class="bloque">
       <div class="fila-titulo">
-        <h2>Hoy</h2>
+        <h2>Lo que llevas</h2>
         <button v-if="!mostrarEditor" class="enlace" @click="editarHoy">Editar</button>
       </div>
 
