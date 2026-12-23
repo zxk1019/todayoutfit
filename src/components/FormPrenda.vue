@@ -3,6 +3,7 @@ import { reactive, computed, ref } from 'vue'
 import { db, pedirPersistencia } from '../db.js'
 import { TIPOS, COLORES, SLOTS, nombrePrenda } from '../catalogo.js'
 import { procesarFoto } from '../fotos.js'
+import { tr } from '../idioma.js'
 import IconoPrenda from './IconoPrenda.vue'
 
 const props = defineProps({ prenda: { type: Object, default: null } })
@@ -40,7 +41,7 @@ async function cambiarFoto(e) {
   e.target.value = ''
   if (!archivo) return
   errorFoto.value = ''
-  procesando.value = 'Preparando la foto...'
+  procesando.value = tr('Preparando la foto...')
   try {
     const piezas = await procesarFoto(archivo, { progreso: m => { procesando.value = m } })
     // Si salen varios trozos, la prenda es el mas grande
@@ -49,14 +50,14 @@ async function cambiarFoto(e) {
     if (!props.prenda) f.color = mayor.color
   } catch (err) {
     console.error(err)
-    errorFoto.value = err.message || 'No se ha podido procesar la foto.'
+    errorFoto.value = err.message || tr('No se ha podido procesar la foto.')
   } finally {
     procesando.value = ''
   }
 }
 
 async function borrar() {
-  if (!confirm(`Borrar "${nombrePrenda(f)}"?`)) return
+  if (!confirm(tr('Borrar "{nombre}"?', { nombre: nombrePrenda(f) }))) return
   await db.prendas.delete(props.prenda.id)
   emit('cerrar')
 }
@@ -65,8 +66,8 @@ async function borrar() {
 <template>
   <form class="bloque form" @submit.prevent="guardar(false)">
     <div class="fila-titulo">
-      <h2>{{ prenda ? 'Editar prenda' : 'Nueva prenda' }}</h2>
-      <button type="button" class="enlace" @click="emit('cerrar')">Cancelar</button>
+      <h2>{{ tr(prenda ? 'Editar prenda' : 'Nueva prenda') }}</h2>
+      <button type="button" class="enlace" @click="emit('cerrar')">{{ tr('Cancelar') }}</button>
     </div>
 
     <div class="vista-previa">
@@ -76,25 +77,25 @@ async function borrar() {
 
     <div class="botones foto-botones">
       <label class="boton" :class="{ desactivado: procesando }">
-        📷 {{ f.foto ? 'Cambiar foto' : 'Añadir foto' }}
+        📷 {{ tr(f.foto ? 'Cambiar foto' : 'Añadir foto') }}
         <input type="file" accept="image/*" hidden :disabled="!!procesando" @change="cambiarFoto" />
       </label>
-      <button v-if="f.foto && !procesando" type="button" class="enlace" @click="f.foto = null">Quitar foto</button>
+      <button v-if="f.foto && !procesando" type="button" class="enlace" @click="f.foto = null">{{ tr('Quitar foto') }}</button>
     </div>
     <p v-if="procesando" class="procesando" role="status"><span class="girando" aria-hidden="true"></span>{{ procesando }}</p>
     <p v-if="errorFoto" class="error">{{ errorFoto }}</p>
 
     <label>
-      Tipo
+      {{ tr('Tipo') }}
       <select v-model="f.tipo">
-        <optgroup v-for="g in tiposPorSlot" :key="g.id" :label="g.nombre">
-          <option v-for="[id, t] in g.tipos" :key="id" :value="id">{{ t.nombre }}</option>
+        <optgroup v-for="g in tiposPorSlot" :key="g.id" :label="tr(g.nombre)">
+          <option v-for="[id, t] in g.tipos" :key="id" :value="id">{{ tr(t.nombre) }}</option>
         </optgroup>
       </select>
     </label>
 
     <fieldset>
-      <legend>Color</legend>
+      <legend>{{ tr('Color') }}</legend>
       <div class="colores">
         <button
           v-for="(c, id) in COLORES"
@@ -103,8 +104,8 @@ async function borrar() {
           class="color"
           :class="{ elegido: f.color === id }"
           :style="{ background: c.hex }"
-          :title="c.nombre"
-          :aria-label="c.nombre"
+          :title="tr(c.nombre)"
+          :aria-label="tr(c.nombre)"
           :aria-pressed="f.color === id"
           @click="f.color = id"
         />
@@ -112,36 +113,36 @@ async function borrar() {
     </fieldset>
 
     <label>
-      Nombre (opcional)
+      {{ tr('Nombre (opcional)') }}
       <input v-model="f.nombre" type="text" :placeholder="nombrePrenda({ ...f, nombre: '' })" />
     </label>
 
     <fieldset v-if="llevaGrosor">
-      <legend>Grosor</legend>
+      <legend>{{ tr('Grosor') }}</legend>
       <div class="opciones">
         <label v-for="g in ['fina', 'normal', 'gruesa']" :key="g" class="opcion">
-          <input v-model="f.grosor" type="radio" :value="g" /> {{ g[0].toUpperCase() + g.slice(1) }}
+          <input v-model="f.grosor" type="radio" :value="g" /> {{ tr(g[0].toUpperCase() + g.slice(1)) }}
         </label>
       </div>
     </fieldset>
 
     <label class="opcion">
       <input v-model="f.evitaLluvia" type="checkbox" />
-      No ponerla si llueve (zapatillas blancas, ante...)
+      {{ tr('No ponerla si llueve (zapatillas blancas, ante...)') }}
     </label>
 
     <label>
-      Despues de lavarla, vuelve a estar lista en
+      {{ tr('Despues de lavarla, vuelve a estar lista en') }}
       <select v-model.number="f.diasSecado">
-        <option :value="1">1 dia</option>
-        <option :value="2">2 dias (tarda en secarse)</option>
+        <option :value="1">{{ tr('1 dia') }}</option>
+        <option :value="2">{{ tr('2 dias (tarda en secarse)') }}</option>
       </select>
     </label>
 
     <div class="botones">
-      <button type="submit" class="principal">Guardar</button>
-      <button v-if="!prenda" type="button" @click="guardar(true)">Guardar y añadir otra</button>
-      <button v-if="prenda" type="button" class="peligro" @click="borrar">Borrar</button>
+      <button type="submit" class="principal">{{ tr('Guardar') }}</button>
+      <button v-if="!prenda" type="button" @click="guardar(true)">{{ tr('Guardar y añadir otra') }}</button>
+      <button v-if="prenda" type="button" class="peligro" @click="borrar">{{ tr('Borrar') }}</button>
     </div>
   </form>
 </template>

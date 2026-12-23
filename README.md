@@ -1,5 +1,7 @@
 # TODAYOUTFIT
 
+[English](README.en.md)
+
 App gratis y open source que sabe qué ropa tienes y cuál está en la cesta, y cada noche te propone qué ponerte mañana según el tiempo.
 
 ![Recomendación para mañana y armario, en claro y en oscuro](docs/captura.png)
@@ -13,6 +15,7 @@ Funciona en el navegador del móvil y del ordenador, y se puede instalar como ap
 - **Recomendación por reglas, sin IA:** temperatura, lluvia, colores, formalidad y no repetir lo de hace poco. Aprende de tus 👍 y 👎.
 - **Aviso de la noche:** a la hora que elijas, una notificación con el outfit de mañana.
 - **Copia de seguridad:** exporta e importa todo en un archivo.
+- **En español y en inglés.**
 
 ## Privacidad
 
@@ -30,7 +33,6 @@ Como los datos están solo en tu dispositivo, si borras los datos del navegador 
 
 En desarrollo. Está probada en Chrome para Windows; falta probarla a fondo en Android y iPhone.
 
-- La interfaz está solo en español.
 - En iPhone los avisos solo funcionan con la app añadida a la pantalla de inicio (iOS 16.4 o posterior).
 - Una prenda clara fotografiada sobre un fondo claro sale con huecos.
 

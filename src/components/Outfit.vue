@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import { TIPOS, nombrePrenda } from '../catalogo.js'
+import { tr } from '../idioma.js'
 import IconoPrenda from './IconoPrenda.vue'
 
 const props = defineProps({
@@ -29,7 +30,7 @@ const filas = computed(() => {
     </div>
     <div v-if="extra" class="outfit-extra">
       <IconoPrenda :prenda="extra" :tam="48" />
-      <span>+ {{ nombrePrenda(extra) }} <small>(para la mañana)</small></span>
+      <span>+ {{ nombrePrenda(extra) }} <small>{{ tr('(para la mañana)') }}</small></span>
     </div>
   </div>
 </template>

@@ -1,5 +1,6 @@
 // Fotos de ropa: todo se hace en el navegador, la foto no sale del dispositivo
 import { COLORES } from './catalogo.js'
+import { tr } from './idioma.js'
 
 const LADO_PROCESAR = 1024 // lado maximo al quitar el fondo
 const LADO_GUARDAR = 512 // lado maximo de la foto guardada de cada prenda
@@ -210,7 +211,7 @@ async function cargarClasificador(progreso) {
     clasificador = await pipeline('zero-shot-image-classification', 'Xenova/clip-vit-base-patch32', {
       dtype: 'q8',
       progress_callback: e => {
-        if (e.status === 'progress') progreso(`Descargando el detector de tipos: ${Math.round(e.progress)}%`)
+        if (e.status === 'progress') progreso(tr('Descargando el detector de tipos: {n}%', { n: Math.round(e.progress) }))
       }
     })
   }
@@ -247,7 +248,7 @@ async function detectarTipo(canvas, progreso) {
  */
 export async function procesarFoto(archivo, { detectar = false, progreso = () => {} } = {}) {
   // 1. Reducir la foto (las del movil son enormes)
-  progreso('Preparando la foto...')
+  progreso(tr('Preparando la foto...'))
   const original = await createImageBitmap(archivo)
   const [ancho, alto] = escala(original.width, original.height, LADO_PROCESAR)
   const reducida = lienzo(ancho, alto)
@@ -255,14 +256,14 @@ export async function procesarFoto(archivo, { detectar = false, progreso = () =>
   original.close()
 
   // 2. Quitar el fondo (la primera vez descarga el modelo, unos 40 MB)
-  progreso('Quitando el fondo...')
+  progreso(tr('Quitando el fondo...'))
   const { removeBackground } = await import('@imgly/background-removal')
   const opciones = {
     model: 'isnet_quint8',
     output: { format: 'image/png' },
     progress: (clave, actual, total) => {
       if (!clave.startsWith('fetch') || !total) return
-      progreso(actual < total ? `Descargando el modelo: ${Math.round((actual / total) * 100)}%` : 'Quitando el fondo...')
+      progreso(actual < total ? tr('Descargando el modelo: {n}%', { n: Math.round((actual / total) * 100) }) : tr('Quitando el fondo...'))
     }
   }
   // Devuelve solo la transparencia (0-255) de cada pixel
@@ -282,7 +283,7 @@ export async function procesarFoto(archivo, { detectar = false, progreso = () =>
   // Se tapan las ya encontradas con el color del fondo y se vuelve a pasar
   const fondo = colorFondo(reducida)
   for (let pasada = 2; pasada <= PASADAS; pasada++) {
-    progreso(`Buscando mas prendas (pasada ${pasada} de ${PASADAS})...`)
+    progreso(tr('Buscando mas prendas (pasada {n} de {total})...', { n: pasada, total: PASADAS }))
     const tapada = lienzo(ancho, alto)
     const tc = tapada.getContext('2d')
     tc.drawImage(reducida, 0, 0)
@@ -343,9 +344,9 @@ export async function procesarFoto(archivo, { detectar = false, progreso = () =>
   sinFondo.getContext('2d').putImageData(datosSinFondo, 0, 0)
 
   // 3. Separar las prendas
-  progreso('Separando las prendas...')
+  progreso(tr('Separando las prendas...'))
   const { etiquetas, grandes, celda, mw, interior } = trozosGrandes(alfa, ancho, alto, 2)
-  if (!grandes.length) throw new Error('No se ha encontrado ropa en la foto. Prueba con un fondo liso y mas luz.')
+  if (!grandes.length) throw new Error(tr('No se ha encontrado ropa en la foto. Prueba con un fondo liso y mas luz.'))
 
   // 4. Recortar cada prenda, quitando los trozos de las otras que caigan dentro
   const datosTodo = sinFondo.getContext('2d').getImageData(0, 0, ancho, alto)
@@ -381,7 +382,7 @@ export async function procesarFoto(archivo, { detectar = false, progreso = () =>
     const color = colorPrincipal(final.getContext('2d').getImageData(0, 0, gw, gh))
     let tipo = ''
     if (detectar) {
-      progreso(`Detectando el tipo (${n + 1} de ${grandes.length})...`)
+      progreso(tr('Detectando el tipo ({n} de {total})...', { n: n + 1, total: grandes.length }))
       tipo = await detectarTipo(final, progreso)
     }
     // webp ocupa menos; si el navegador no sabe hacer webp, devuelve png

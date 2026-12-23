@@ -1,3 +1,5 @@
+import { tr } from './idioma.js'
+
 // Grupos de prendas. Un outfit lleva: arriba + abajo (o un vestido), calzado,
 // y si hace frio una sudadera/jersey (medio) y/o una chaqueta/abrigo
 export const SLOTS = [
@@ -69,5 +71,5 @@ export const COLORES = {
 }
 
 export function nombrePrenda(p) {
-  return p.nombre || `${TIPOS[p.tipo].nombre} - ${COLORES[p.color].nombre.toLowerCase()}`
+  return p.nombre || `${tr(TIPOS[p.tipo].nombre)} - ${tr(COLORES[p.color].nombre).toLowerCase()}`
 }

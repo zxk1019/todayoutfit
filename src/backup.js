@@ -1,5 +1,6 @@
 import { db } from './db.js'
 import { fechaLocal } from './fechas.js'
+import { tr } from './idioma.js'
 
 const TABLAS = ['prendas', 'outfits', 'valoraciones', 'ajustes']
 
@@ -31,7 +32,7 @@ export async function exportar() {
 export async function importar(archivo) {
   const datos = JSON.parse(await archivo.text())
   if (datos.app !== 'armario' || !Array.isArray(datos.prendas)) {
-    throw new Error('Este archivo no es una copia de TODAYOUTFIT')
+    throw new Error(tr('Este archivo no es una copia de TODAYOUTFIT'))
   }
   for (const p of datos.prendas) {
     if (typeof p.foto === 'string') p.foto = await (await fetch(p.foto)).blob()

@@ -1,5 +1,6 @@
 import { TIPOS, COLORES, nombrePrenda } from './catalogo.js'
 import { diasEntre } from './fechas.js'
+import { tr } from './idioma.js'
 
 // Cuanto abriga una prenda
 function calor(p) {
@@ -52,8 +53,8 @@ export function recomendar({ prendas, tiempo, usos, valoraciones, excluir, fecha
   let candidatas = prendas
   if (lluvia) {
     candidatas = prendas.filter(p => !p.evitaLluvia && !TIPOS[p.tipo].evitaLluvia)
-    notas.push('Va a llover: llevate paraguas.')
-    if (candidatas.length < prendas.length) notas.push('He quitado la ropa que no va bien con lluvia.')
+    notas.push(tr('Va a llover: llevate paraguas.'))
+    if (candidatas.length < prendas.length) notas.push(tr('He quitado la ropa que no va bien con lluvia.'))
   }
   // Reglas fijas: ropa de verano solo con calor, abrigo gordo solo con frio
   candidatas = candidatas.filter(p => {
@@ -67,7 +68,7 @@ export function recomendar({ prendas, tiempo, usos, valoraciones, excluir, fecha
   for (const a of por('arriba')) for (const b of por('abajo')) bases.push([a, b])
   for (const v of por('completo')) bases.push([v])
   if (!bases.length) {
-    return { error: 'Hace falta al menos una prenda de arriba y una de abajo disponibles (o un vestido).' }
+    return { error: tr('Hace falta al menos una prenda de arriba y una de abajo disponibles (o un vestido).') }
   }
   const medios = [null, ...por('medio')]
   const abrigos = [null, ...por('abrigo')]
@@ -152,7 +153,7 @@ export function recomendar({ prendas, tiempo, usos, valoraciones, excluir, fecha
     }
   }
 
-  if (!opciones.length) return { error: 'No quedan mas combinaciones con la ropa disponible.' }
+  if (!opciones.length) return { error: tr('No quedan mas combinaciones con la ropa disponible.') }
 
   // Elige entre las mejores, siempre la misma para el mismo dia
   opciones.sort((a, b) => b.puntos - a.puntos || a.desempate - b.desempate)
@@ -175,7 +176,7 @@ export function recomendar({ prendas, tiempo, usos, valoraciones, excluir, fecha
       const coste = Math.abs(calor(p) - diferencia) + 3 * Math.max(0, coloresFuertes([...elegida.outfit, p]) - 1)
       if (coste < mejor) { mejor = coste; extra = p }
     }
-    if (extra) notas.push(`Por la mañana hara ${Math.round(tManana)}°: llevate ${nombrePrenda(extra).toLowerCase()} y te la quitas luego.`)
+    if (extra) notas.push(tr('Por la mañana hara {grados}°: llevate {prenda} y te la quitas luego.', { grados: Math.round(tManana), prenda: nombrePrenda(extra).toLowerCase() }))
   }
 
   return { prendas: elegida.outfit, extra, notas, clave: elegida.clave }

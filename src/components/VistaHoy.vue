@@ -5,6 +5,7 @@ import { useLive } from '../useLive.js'
 import { fechaLocal, sumarDias } from '../fechas.js'
 import { cargarTiempo, recomendarManana } from '../manana.js'
 import { claveOutfit } from '../recomendar.js'
+import { tr } from '../idioma.js'
 import Outfit from './Outfit.vue'
 import RopaDelDia from './RopaDelDia.vue'
 
@@ -89,53 +90,53 @@ async function cambiarPlan() {
 </script>
 
 <template>
-  <p v-if="prendas === null || outfits === null" class="vacio">Cargando...</p>
+  <p v-if="prendas === null || outfits === null" class="vacio">{{ tr('Cargando...') }}</p>
 
   <section v-else-if="!prendas.length" class="bloque vacio">
-    <h2>Hola 👋</h2>
-    <p>Empieza añadiendo tu ropa. Para cada prenda basta con el tipo y el color.</p>
-    <button class="principal" @click="emit('ir', 'armario')">Ir al armario</button>
+    <h2>{{ tr('Hola 👋') }}</h2>
+    <p>{{ tr('Empieza añadiendo tu ropa. Para cada prenda basta con el tipo y el color.') }}</p>
+    <button class="principal" @click="emit('ir', 'armario')">{{ tr('Ir al armario') }}</button>
   </section>
 
   <template v-else>
     <section v-if="faltaAyer && !apuntandoAyer" class="bloque fila-titulo">
-      <p>Ayer no apuntaste la ropa.</p>
-      <button @click="apuntandoAyer = true">Apuntar ayer</button>
+      <p>{{ tr('Ayer no apuntaste la ropa.') }}</p>
+      <button @click="apuntandoAyer = true">{{ tr('Apuntar ayer') }}</button>
     </section>
     <RopaDelDia
       v-if="apuntandoAyer"
       :fecha="ayer"
-      titulo="Ayer"
-      pregunta="¿Que llevaste ayer y que pusiste en la cesta?"
+      :titulo="tr('Ayer')"
+      :pregunta="tr('¿Que llevaste ayer y que pusiste en la cesta?')"
       :prendas="prendas"
       :outfit="outfitDe(ayer)"
     />
 
     <RopaDelDia
       :fecha="hoy"
-      titulo="Lo que llevas"
-      pregunta="¿Que has llevado hoy y que has puesto en la cesta?"
+      :titulo="tr('Lo que llevas')"
+      :pregunta="tr('¿Que has llevado hoy y que has puesto en la cesta?')"
       :prendas="prendas"
       :outfit="outfitDe(hoy)"
     />
 
     <!-- Mañana -->
     <section class="bloque">
-      <h2>Mañana</h2>
+      <h2>{{ tr('Mañana') }}</h2>
 
       <template v-if="listaAjustes !== null && !ajustes.ubicacion">
-        <p>Para recomendarte segun el tiempo, elige tu ciudad.</p>
-        <button class="principal" @click="emit('ir', 'ajustes')">Elegir ciudad</button>
+        <p>{{ tr('Para recomendarte segun el tiempo, elige tu ciudad.') }}</p>
+        <button class="principal" @click="emit('ir', 'ajustes')">{{ tr('Elegir ciudad') }}</button>
       </template>
       <p v-else-if="errorTiempo" class="error">{{ errorTiempo }}</p>
-      <p v-else-if="!tiempo" class="vacio">Cargando el tiempo...</p>
+      <p v-else-if="!tiempo" class="vacio">{{ tr('Cargando el tiempo...') }}</p>
 
       <template v-else>
         <p class="tiempo">
           {{ tiempo.icono }} {{ Math.round(tiempo.min) }}° / {{ Math.round(tiempo.max) }}°
-          · lluvia {{ tiempo.prob }}% · {{ ajustes.ubicacion.nombre }}
+          · {{ tr('lluvia {n}%', { n: tiempo.prob }) }} · {{ ajustes.ubicacion.nombre }}
         </p>
-        <p class="credito">Datos del tiempo: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0)</p>
+        <p class="credito">{{ tr('Datos del tiempo:') }} <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0)</p>
 
         <template v-if="planManana">
           <Outfit :prendas="buscar(planManana.prendaIds)" :extra="planManana.extraId ? porId.get(planManana.extraId) : null" />
@@ -143,14 +144,14 @@ async function cambiarPlan() {
             <li v-for="n in planManana.notas" :key="n">{{ n }}</li>
           </ul>
           <div class="botones">
-            <span class="ok">✓ Decidido</span>
-            <button class="enlace" @click="cambiarPlan">Cambiar</button>
+            <span class="ok">{{ tr('✓ Decidido') }}</span>
+            <button class="enlace" @click="cambiarPlan">{{ tr('Cambiar') }}</button>
           </div>
         </template>
 
         <template v-else-if="rec?.error">
           <p class="error">{{ rec.error }}</p>
-          <button v-if="excluir.size" @click="excluir = new Set()">Volver a empezar</button>
+          <button v-if="excluir.size" @click="excluir = new Set()">{{ tr('Volver a empezar') }}</button>
         </template>
 
         <template v-else-if="rec">
@@ -159,9 +160,9 @@ async function cambiarPlan() {
             <li v-for="n in rec.notas" :key="n">{{ n }}</li>
           </ul>
           <div class="botones">
-            <button class="principal" @click="aceptar">👍 Me lo pongo</button>
-            <button @click="otra">Otra</button>
-            <button @click="noMeGusta">👎 No me gusta</button>
+            <button class="principal" @click="aceptar">{{ tr('👍 Me lo pongo') }}</button>
+            <button @click="otra">{{ tr('Otra') }}</button>
+            <button @click="noMeGusta">{{ tr('👎 No me gusta') }}</button>
           </div>
         </template>
       </template>

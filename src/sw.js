@@ -1,6 +1,7 @@
 import { precacheAndRoute, cleanupOutdatedCaches } from 'workbox-precaching'
 import { clientsClaim } from 'workbox-core'
 import { textoAviso } from './textoAviso.js'
+import { tr } from './idioma.js'
 
 self.skipWaiting()
 clientsClaim()
@@ -13,7 +14,7 @@ self.addEventListener('push', evento => {
   const limite = new Promise((_, ko) => setTimeout(() => ko(new Error('Tarda demasiado')), 8000))
   evento.waitUntil(
     Promise.race([textoAviso(), limite])
-      .catch(() => ({ titulo: '¿Que te pones mañana?', cuerpo: 'Abre la app para verlo y apunta que va a la cesta.' }))
+      .catch(() => ({ titulo: tr('¿Que te pones mañana?'), cuerpo: tr('Abre la app para verlo y apunta que va a la cesta.') }))
       .then(({ titulo, cuerpo }) => self.registration.showNotification(titulo, {
         body: cuerpo,
         icon: '/icon-192.png',

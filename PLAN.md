@@ -98,7 +98,7 @@ En local el cron no salta solo: hay que abrir `http://localhost:8787/cdn-cgi/han
 - [ ] Diario con selfie: detecta prendas nuevas y enseña outfits que ya llevaste.
 - [ ] Sincronizar ordenador y móvil con la nube de cada usuario (Google Drive / Dropbox), sin guardar nada nosotros.
 - [ ] Importar ropa desde el enlace de la tienda.
-- [ ] App en español e inglés. README en inglés.
+- [x] App en español e inglés. README en inglés.
 
 ### Extras para pros (opcionales, en ajustes)
 

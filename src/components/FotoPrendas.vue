@@ -4,6 +4,7 @@ import { db, setAjuste, pedirPersistencia } from '../db.js'
 import { useLive } from '../useLive.js'
 import { TIPOS, COLORES, SLOTS } from '../catalogo.js'
 import { procesarFoto } from '../fotos.js'
+import { tr } from '../idioma.js'
 import IconoPrenda from './IconoPrenda.vue'
 
 const emit = defineEmits(['cerrar'])
@@ -32,7 +33,7 @@ async function elegirFoto(e) {
     estado.value = 'revisar'
   } catch (err) {
     console.error(err)
-    error.value = err.message || 'No se ha podido procesar la foto.'
+    error.value = err.message || tr('No se ha podido procesar la foto.')
     estado.value = 'inicio'
   }
 }
@@ -58,27 +59,27 @@ async function guardar() {
 <template>
   <section class="bloque">
     <div class="fila-titulo">
-      <h2>Añadir con foto</h2>
-      <button type="button" class="enlace" @click="emit('cerrar')">Cancelar</button>
+      <h2>{{ tr('Añadir con foto') }}</h2>
+      <button type="button" class="enlace" @click="emit('cerrar')">{{ tr('Cancelar') }}</button>
     </div>
 
     <template v-if="estado === 'inicio'">
-      <p>Puedes meter varias prendas con una sola foto:</p>
+      <p>{{ tr('Puedes meter varias prendas con una sola foto:') }}</p>
       <ul class="consejos">
-        <li>Extiende la ropa en la cama o en el suelo, <strong>sin que se toquen</strong>.</li>
-        <li>Haz la foto desde arriba, con buena luz.</li>
-        <li>Mejor un fondo liso que contraste con la ropa.</li>
+        <li>{{ tr('Extiende la ropa en la cama o en el suelo,') }} <strong>{{ tr('sin que se toquen') }}</strong>.</li>
+        <li>{{ tr('Haz la foto desde arriba, con buena luz.') }}</li>
+        <li>{{ tr('Mejor un fondo liso que contraste con la ropa.') }}</li>
       </ul>
-      <p class="nota">La foto se procesa en tu dispositivo y no se sube a ningun sitio. La primera vez se descarga el modelo (unos 40 MB).</p>
+      <p class="nota">{{ tr('La foto se procesa en tu dispositivo y no se sube a ningun sitio. La primera vez se descarga el modelo (unos 40 MB).') }}</p>
 
       <label class="opcion">
         <input type="checkbox" :checked="detectar" @change="setAjuste('detectarTipo', $event.target.checked)" />
-        Detectar el tipo de prenda solo (descarga unos 150 MB mas la primera vez)
+        {{ tr('Detectar el tipo de prenda solo (descarga unos 150 MB mas la primera vez)') }}
       </label>
 
       <div class="botones">
         <label class="boton principal">
-          📷 Hacer o elegir foto
+          {{ tr('📷 Hacer o elegir foto') }}
           <input type="file" accept="image/*" hidden @change="elegirFoto" />
         </label>
       </div>
@@ -91,35 +92,35 @@ async function guardar() {
 
     <template v-else>
       <p>
-        He encontrado {{ piezas.length }} {{ piezas.length === 1 ? 'prenda' : 'prendas' }}.
-        Revisa el tipo y el color{{ detectar ? ' (pueden fallar)' : '' }}.
+        {{ piezas.length === 1 ? tr('He encontrado 1 prenda.') : tr('He encontrado {n} prendas.', { n: piezas.length }) }}
+        {{ tr(detectar ? 'Revisa el tipo y el color (pueden fallar).' : 'Revisa el tipo y el color.') }}
       </p>
       <ul class="piezas">
         <li v-for="(p, i) in piezas" :key="i" :class="{ apagada: !p.guardar }">
           <IconoPrenda :prenda="{ ...p, tipo: p.tipo || 'camiseta' }" :tam="96" />
           <div class="campos">
-            <select v-model="p.tipo" :aria-label="`Tipo de la prenda ${i + 1}`">
-              <option value="" disabled>Elige el tipo</option>
-              <optgroup v-for="g in tiposPorSlot" :key="g.id" :label="g.nombre">
-                <option v-for="[id, t] in g.tipos" :key="id" :value="id">{{ t.nombre }}</option>
+            <select v-model="p.tipo" :aria-label="tr('Tipo de la prenda {n}', { n: i + 1 })">
+              <option value="" disabled>{{ tr('Elige el tipo') }}</option>
+              <optgroup v-for="g in tiposPorSlot" :key="g.id" :label="tr(g.nombre)">
+                <option v-for="[id, t] in g.tipos" :key="id" :value="id">{{ tr(t.nombre) }}</option>
               </optgroup>
             </select>
-            <select v-model="p.color" :aria-label="`Color de la prenda ${i + 1}`">
-              <option v-for="(c, id) in COLORES" :key="id" :value="id">{{ c.nombre }}</option>
+            <select v-model="p.color" :aria-label="tr('Color de la prenda {n}', { n: i + 1 })">
+              <option v-for="(c, id) in COLORES" :key="id" :value="id">{{ tr(c.nombre) }}</option>
             </select>
             <label class="opcion">
-              <input v-model="p.guardar" type="checkbox" /> Guardar
+              <input v-model="p.guardar" type="checkbox" /> {{ tr('Guardar') }}
             </label>
           </div>
         </li>
       </ul>
       <div class="botones">
         <button class="principal" :disabled="!aGuardar.length || faltaTipo" @click="guardar">
-          Guardar {{ aGuardar.length }}
+          {{ tr('Guardar {n}', { n: aGuardar.length }) }}
         </button>
-        <button @click="estado = 'inicio'">Otra foto</button>
+        <button @click="estado = 'inicio'">{{ tr('Otra foto') }}</button>
       </div>
-      <p v-if="faltaTipo" class="nota">Elige el tipo de cada prenda que vayas a guardar.</p>
+      <p v-if="faltaTipo" class="nota">{{ tr('Elige el tipo de cada prenda que vayas a guardar.') }}</p>
     </template>
   </section>
 </template>

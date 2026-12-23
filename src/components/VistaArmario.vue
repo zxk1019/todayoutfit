@@ -4,6 +4,7 @@ import { db, disponible } from '../db.js'
 import { useLive } from '../useLive.js'
 import { TIPOS, SLOTS, nombrePrenda } from '../catalogo.js'
 import { fechaLocal, sumarDias, diasEntre } from '../fechas.js'
+import { tr } from '../idioma.js'
 import IconoPrenda from './IconoPrenda.vue'
 import FormPrenda from './FormPrenda.vue'
 import FotoPrendas from './FotoPrendas.vue'
@@ -20,7 +21,7 @@ const grupos = computed(() =>
 
 function vuelve(p) {
   const dias = diasEntre(hoy, sumarDias(p.cesta, p.diasSecado))
-  return dias === 1 ? 'vuelve mañana' : `vuelve en ${dias} dias`
+  return dias === 1 ? tr('🧺 En la cesta, vuelve mañana') : tr('🧺 En la cesta, vuelve en {n} dias', { n: dias })
 }
 </script>
 
@@ -30,25 +31,25 @@ function vuelve(p) {
 
   <template v-else>
     <div class="fila-titulo">
-      <p class="nota">{{ prendas.length }} {{ prendas.length === 1 ? 'prenda' : 'prendas' }}</p>
+      <p class="nota">{{ prendas.length === 1 ? tr('1 prenda') : tr('{n} prendas', { n: prendas.length }) }}</p>
       <div class="botones-titulo">
-        <button @click="editando = 'foto'">📷 Con foto</button>
-        <button class="principal" @click="editando = 'nueva'">+ Añadir</button>
+        <button @click="editando = 'foto'">{{ tr('📷 Con foto') }}</button>
+        <button class="principal" @click="editando = 'nueva'">{{ tr('+ Añadir') }}</button>
       </div>
     </div>
 
     <p v-if="!prendas.length" class="bloque vacio">
-      Todavia no hay ropa. Añade prendas con el tipo y el color, o haz una foto con varias prendas a la vez.
+      {{ tr('Todavia no hay ropa. Añade prendas con el tipo y el color, o haz una foto con varias prendas a la vez.') }}
     </p>
 
     <section v-for="g in grupos" :key="g.id">
-      <h3>{{ g.nombre }}</h3>
+      <h3>{{ tr(g.nombre) }}</h3>
       <ul class="rejilla">
         <li v-for="p in g.prendas" :key="p.id">
           <button class="tarjeta" :class="{ apagada: !disponible(p, hoy) }" @click="editando = p">
             <IconoPrenda :prenda="p" :tam="64" />
             <span class="nombre">{{ nombrePrenda(p) }}</span>
-            <span v-if="!disponible(p, hoy)" class="aviso">🧺 En la cesta, {{ vuelve(p) }}</span>
+            <span v-if="!disponible(p, hoy)" class="aviso">{{ vuelve(p) }}</span>
           </button>
         </li>
       </ul>

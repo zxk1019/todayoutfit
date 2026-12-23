@@ -2,6 +2,7 @@
 import { ref, computed } from 'vue'
 import { db } from '../db.js'
 import { TIPOS, SLOTS, nombrePrenda } from '../catalogo.js'
+import { tr } from '../idioma.js'
 import Outfit from './Outfit.vue'
 import IconoPrenda from './IconoPrenda.vue'
 
@@ -88,12 +89,12 @@ async function guardar() {
   <section class="bloque">
     <div class="fila-titulo">
       <h2>{{ titulo }}</h2>
-      <button v-if="!mostrarEditor" class="enlace" @click="editar">Editar</button>
+      <button v-if="!mostrarEditor" class="enlace" @click="editar">{{ tr('Editar') }}</button>
     </div>
 
     <template v-if="!mostrarEditor">
       <Outfit :prendas="buscar(outfit.prendaIds)" />
-      <p class="nota">🧺 A la cesta: {{ buscar(outfit.prendaIds).filter(p => p.cesta === fecha).map(nombrePrenda).join(', ') || 'nada' }}</p>
+      <p class="nota">{{ tr('🧺 A la cesta: {ropa}', { ropa: buscar(outfit.prendaIds).filter(p => p.cesta === fecha).map(nombrePrenda).join(', ') || tr('nada') }) }}</p>
     </template>
 
     <template v-else>
@@ -103,15 +104,15 @@ async function guardar() {
           <IconoPrenda :prenda="p" :tam="40" />
           <span class="nombre">{{ nombrePrenda(p) }}</span>
           <label class="opcion">
-            <input type="checkbox" :checked="cesta.has(p.id)" @change="cambiarCesta(p.id)" /> 🧺 Cesta
+            <input type="checkbox" :checked="cesta.has(p.id)" @change="cambiarCesta(p.id)" /> {{ tr('🧺 Cesta') }}
           </label>
         </li>
       </ul>
 
       <details :open="listaAbierta" @toggle="listaAbierta = $event.target.open">
-        <summary>{{ seleccionadas.length ? 'Cambiar prendas' : 'Elegir prendas' }}</summary>
+        <summary>{{ tr(seleccionadas.length ? 'Cambiar prendas' : 'Elegir prendas') }}</summary>
         <div v-for="g in grupos" :key="g.id" class="grupo-chips">
-          <h4>{{ g.nombre }}</h4>
+          <h4>{{ tr(g.nombre) }}</h4>
           <button
             v-for="p in g.prendas"
             :key="p.id"
@@ -128,8 +129,8 @@ async function guardar() {
       </details>
 
       <div class="botones">
-        <button class="principal" :disabled="!seleccionadas.length" @click="guardar">Guardar</button>
-        <button v-if="editando" class="enlace" @click="editando = false">Cancelar</button>
+        <button class="principal" :disabled="!seleccionadas.length" @click="guardar">{{ tr('Guardar') }}</button>
+        <button v-if="editando" class="enlace" @click="editando = false">{{ tr('Cancelar') }}</button>
       </div>
     </template>
   </section>

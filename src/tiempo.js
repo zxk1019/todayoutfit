@@ -1,4 +1,5 @@
 // Tiempo con Open-Meteo (gratis y sin clave)
+import { idioma, tr } from './idioma.js'
 
 function icono(codigo) {
   if (codigo === 0) return '☀️'
@@ -47,9 +48,9 @@ export async function obtenerTiempo({ lat, lon }, fecha) {
 }
 
 export async function buscarCiudad(nombre) {
-  const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(nombre)}&count=5&language=es`
+  const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(nombre)}&count=5&language=${idioma}`
   const r = await fetch(url)
-  if (!r.ok) throw new Error('No se ha podido buscar la ciudad')
+  if (!r.ok) throw new Error(tr('No se ha podido buscar la ciudad'))
   const d = await r.json()
   return (d.results ?? []).map(c => ({
     nombre: [c.name, c.admin1, c.country].filter(Boolean).join(', '),

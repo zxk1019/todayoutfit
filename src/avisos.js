@@ -1,6 +1,8 @@
 // Activar y quitar la notificacion de la noche en este dispositivo.
 // Lo ultimo enviado al servidor va en localStorage y no en la base de datos:
 // es de este dispositivo y no tiene que ir en la copia de seguridad
+import { tr } from './idioma.js'
+
 const CLAVE = 'avisos'
 
 export const avisosSoportados =
@@ -11,7 +13,7 @@ const zonaActual = () => Intl.DateTimeFormat().resolvedOptions().timeZone
 
 async function api(metodo, datos) {
   const r = await fetch('/api/avisos', { method: metodo, body: datos && JSON.stringify(datos) })
-  if (!r.ok) throw new Error('El servidor de avisos no responde. Prueba mas tarde.')
+  if (!r.ok) throw new Error(tr('El servidor de avisos no responde. Prueba mas tarde.'))
   return r
 }
 
@@ -37,7 +39,7 @@ export function horaAviso() {
 export async function activarAvisos(hora) {
   // Lo primero, pedir permiso: el iPhone solo deja justo despues de pulsar
   if (await Notification.requestPermission() !== 'granted') {
-    throw new Error('Has bloqueado las notificaciones. Activalas en los ajustes del navegador para esta web.')
+    throw new Error(tr('Has bloqueado las notificaciones. Activalas en los ajustes del navegador para esta web.'))
   }
   await suscribir(hora)
 }

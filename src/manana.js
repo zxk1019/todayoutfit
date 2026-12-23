@@ -2,6 +2,7 @@
 import { setAjuste, disponible } from './db.js'
 import { obtenerTiempo } from './tiempo.js'
 import { recomendar } from './recomendar.js'
+import { tr } from './idioma.js'
 
 export async function cargarTiempo(ajustes, manana) {
   const u = ajustes.ubicacion
@@ -13,7 +14,7 @@ export async function cargarTiempo(ajustes, manana) {
     // Sin conexion: usa el ultimo tiempo guardado si es de mañana y del mismo sitio
     const c = ajustes.cacheTiempo
     if (c && c.fecha === manana && c.lat === u.lat && c.lon === u.lon) return c
-    throw new Error('No se ha podido cargar el tiempo. Revisa la conexion.')
+    throw new Error(tr('No se ha podido cargar el tiempo. Revisa la conexion.'))
   }
 }
 
