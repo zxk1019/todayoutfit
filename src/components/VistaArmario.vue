@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, watch, nextTick } from 'vue'
 import { db, disponible } from '../db.js'
 import { useLive } from '../useLive.js'
 import { TIPOS, SLOTS, nombrePrenda } from '../catalogo.js'
@@ -13,6 +13,14 @@ import FotoPrendas from './FotoPrendas.vue'
 const prendas = useLive(() => db.prendas.toArray(), [])
 const editando = ref(hayCompartida ? 'foto' : null) // null, 'nueva', 'foto' o la prenda
 const hoy = fechaLocal()
+
+// Al abrir una prenda se ve desde arriba, y al cerrarla se vuelve al mismo sitio de la lista
+let altura = 0
+watch(editando, async ahora => {
+  if (ahora) altura = window.scrollY
+  await nextTick()
+  window.scrollTo(0, ahora ? 0 : altura)
+})
 
 const grupos = computed(() =>
   SLOTS

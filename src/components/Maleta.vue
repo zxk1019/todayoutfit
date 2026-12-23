@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { disponible } from '../db.js'
 import { nombrePrenda } from '../catalogo.js'
 import { fechaLocal, sumarDias, diasEntre, fechaLarga } from '../fechas.js'
@@ -16,6 +16,9 @@ const props = defineProps({
   ajustes: { type: Object, required: true }
 })
 const emit = defineEmits(['cerrar'])
+
+// El boton que la abre esta al final de Hoy
+onMounted(() => window.scrollTo(0, 0))
 
 const hoy = fechaLocal()
 const ultimo = sumarDias(hoy, 13) // mas alla el pronostico ya no sirve

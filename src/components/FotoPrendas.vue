@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { db, setAjuste, pedirPersistencia } from '../db.js'
 import { useLive } from '../useLive.js'
 import { TIPOS, COLORES, SLOTS } from '../catalogo.js'
@@ -14,6 +14,7 @@ const listaAjustes = useLive(() => db.ajustes.toArray(), [])
 const detectar = computed(() => listaAjustes.value.find(a => a.clave === 'detectarTipo')?.valor ?? false)
 
 const estado = ref('inicio') // inicio | procesando | revisar
+watch(estado, () => window.scrollTo(0, 0), { flush: 'post' })
 const mensaje = ref('')
 const error = ref('')
 const piezas = ref([]) // { foto, tipo, color, guardar }
