@@ -98,7 +98,7 @@ En local el cron no salta solo: hay que abrir `http://localhost:8787/cdn-cgi/han
 - [x] Diario: lo que llevaste cada día, con foto si quieres.
 - Descartado: detectar en la foto del diario la ropa que llevas. Se midieron dos modelos con licencia libre (YOLOS entrenados con Fashionpedia) con 72 fotos etiquetadas y, como mucho, el 45 % salía entero bien. Elegirla a mano son tres toques.
 - [ ] Sincronizar ordenador y móvil con la nube de cada usuario (Google Drive / Dropbox), sin guardar nada nosotros.
-- [ ] Importar ropa desde el enlace de la tienda.
+- [x] Importar ropa de una tienda con la foto del producto: compartirla (Android) o pegarla (ordenador). Con el enlace no: de 18 tiendas probadas, solo 3 daban datos; las demás bloquean a los robots.
 - [x] App en español e inglés. README en inglés.
 
 ### Extras para pros (opcionales, en ajustes)

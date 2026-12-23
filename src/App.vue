@@ -2,6 +2,7 @@
 import { ref, computed, watch } from 'vue'
 import { fechaLocal } from './fechas.js'
 import { sincronizarAvisos } from './avisos.js'
+import { hayCompartida } from './compartida.js'
 import { tr } from './idioma.js'
 import VistaHoy from './components/VistaHoy.vue'
 import VistaArmario from './components/VistaArmario.vue'
@@ -14,7 +15,7 @@ const VISTAS = [
   { id: 'diario', nombre: 'Diario', icono: 'M6 4h12a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM9 4v16M12 9h4M12 13h4' },
   { id: 'ajustes', nombre: 'Ajustes', icono: 'M4 7h9M19 7h1M4 17h1M11 17h9M13 7a3 3 0 1 0 6 0a3 3 0 1 0-6 0M5 17a3 3 0 1 0 6 0a3 3 0 1 0-6 0' }
 ]
-const vista = ref('hoy')
+const vista = ref(hayCompartida ? 'armario' : 'hoy')
 const titulo = computed(() => tr(VISTAS.find(v => v.id === vista.value).nombre))
 watch(vista, () => window.scrollTo(0, 0), { flush: 'post' })
 

@@ -4,13 +4,14 @@ import { db, disponible } from '../db.js'
 import { useLive } from '../useLive.js'
 import { TIPOS, SLOTS, nombrePrenda } from '../catalogo.js'
 import { fechaLocal, sumarDias, diasEntre } from '../fechas.js'
+import { hayCompartida } from '../compartida.js'
 import { tr } from '../idioma.js'
 import IconoPrenda from './IconoPrenda.vue'
 import FormPrenda from './FormPrenda.vue'
 import FotoPrendas from './FotoPrendas.vue'
 
 const prendas = useLive(() => db.prendas.toArray(), [])
-const editando = ref(null) // null, 'nueva', 'foto' o la prenda
+const editando = ref(hayCompartida ? 'foto' : null) // null, 'nueva', 'foto' o la prenda
 const hoy = fechaLocal()
 
 const grupos = computed(() =>

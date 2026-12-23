@@ -1,9 +1,10 @@
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { db, setAjuste, pedirPersistencia } from '../db.js'
 import { useLive } from '../useLive.js'
 import { TIPOS, COLORES, SLOTS } from '../catalogo.js'
 import { procesarFoto } from '../fotos.js'
+import { hayCompartida, recogerCompartida } from '../compartida.js'
 import { tr } from '../idioma.js'
 import IconoPrenda from './IconoPrenda.vue'
 
@@ -21,10 +22,27 @@ const tiposPorSlot = SLOTS.map(s => ({ ...s, tipos: Object.entries(TIPOS).filter
 const aGuardar = computed(() => piezas.value.filter(p => p.guardar))
 const faltaTipo = computed(() => aGuardar.value.some(p => !p.tipo))
 
-async function elegirFoto(e) {
+function elegirFoto(e) {
   const archivo = e.target.files[0]
   e.target.value = ''
-  if (!archivo) return
+  if (archivo) procesar(archivo)
+}
+
+// Pegar una foto copiada (por ejemplo, la del producto en la web de la tienda)
+function pegar(e) {
+  const archivo = [...e.clipboardData.files].find(f => f.type.startsWith('image/'))
+  if (archivo && estado.value === 'inicio') procesar(archivo)
+}
+
+onMounted(async () => {
+  window.addEventListener('paste', pegar)
+  if (!hayCompartida) return
+  const foto = await recogerCompartida()
+  if (foto) procesar(foto)
+})
+onUnmounted(() => window.removeEventListener('paste', pegar))
+
+async function procesar(archivo) {
   estado.value = 'procesando'
   error.value = ''
   try {
@@ -70,6 +88,9 @@ async function guardar() {
         <li>{{ tr('Haz la foto desde arriba, con buena luz.') }}</li>
         <li>{{ tr('Mejor un fondo liso que contraste con la ropa.') }}</li>
       </ul>
+      <p>
+        {{ tr('¿La has comprado por internet? Usa la foto de la tienda en la que salga') }} <strong>{{ tr('solo la prenda') }}</strong>{{ tr(', sin modelo. En el ordenador, copiala y pegala aqui. En Android, con la app instalada, compartela con TODAYOUTFIT.') }}
+      </p>
       <p class="nota">{{ tr('La foto se procesa en tu dispositivo y no se sube a ningun sitio. La primera vez se descarga el modelo (unos 40 MB).') }}</p>
 
       <label class="opcion">
