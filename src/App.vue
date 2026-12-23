@@ -5,11 +5,13 @@ import { sincronizarAvisos } from './avisos.js'
 import { tr } from './idioma.js'
 import VistaHoy from './components/VistaHoy.vue'
 import VistaArmario from './components/VistaArmario.vue'
+import VistaDiario from './components/VistaDiario.vue'
 import VistaAjustes from './components/VistaAjustes.vue'
 
 const VISTAS = [
   { id: 'hoy', nombre: 'Hoy', icono: 'M4 7.5A2.5 2.5 0 0 1 6.5 5h11A2.5 2.5 0 0 1 20 7.5v10a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5zM4 10h16M8 3v4M16 3v4' },
   { id: 'armario', nombre: 'Armario', icono: 'M9 4 4 6.5 2.5 11 6 12v8h12v-8l3.5-1L20 6.5 15 4a3 3 0 0 1-6 0z' },
+  { id: 'diario', nombre: 'Diario', icono: 'M6 4h12a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM9 4v16M12 9h4M12 13h4' },
   { id: 'ajustes', nombre: 'Ajustes', icono: 'M4 7h9M19 7h1M4 17h1M11 17h9M13 7a3 3 0 1 0 6 0a3 3 0 1 0-6 0M5 17a3 3 0 1 0 6 0a3 3 0 1 0-6 0' }
 ]
 const vista = ref('hoy')
@@ -38,6 +40,7 @@ sincronizarAvisos().catch(() => {})
       <h1>{{ titulo }}</h1>
       <VistaHoy v-if="vista === 'hoy'" :key="dia" @ir="vista = $event" />
       <VistaArmario v-else-if="vista === 'armario'" />
+      <VistaDiario v-else-if="vista === 'diario'" @ir="vista = $event" />
       <VistaAjustes v-else />
     </main>
 

@@ -2,6 +2,7 @@ export const EN = {
   // Menu
   'Hoy': 'Today',
   'Armario': 'Wardrobe',
+  'Diario': 'Diary',
   'Ajustes': 'Settings',
 
   // Comunes
@@ -10,6 +11,7 @@ export const EN = {
   'Guardar': 'Save',
   'Editar': 'Edit',
   'Borrar': 'Delete',
+  'Quitar': 'Remove',
   'Cambiar foto': 'Change photo',
   'Añadir foto': 'Add photo',
 
@@ -107,6 +109,15 @@ export const EN = {
   'Separando las prendas...': 'Separating the items...',
   'Detectando el tipo ({n} de {total})...': 'Detecting the type ({n} of {total})...',
   'No se ha encontrado ropa en la foto. Prueba con un fondo liso y mas luz.': 'No clothes found in the photo. Try a plain background and more light.',
+
+  // Diario
+  'Aqui saldra lo que llevas cada dia. Apunta tu ropa en Hoy y, si quieres, hazte una foto.': 'What you wear each day will show up here. Log your clothes in Today and, if you like, take a photo.',
+  'Ir a Hoy': 'Go to Today',
+  'Las fotos se guardan solo en este dispositivo.': 'Photos are stored only on this device.',
+  'La ropa de este dia ya no esta en tu armario.': 'The clothes from this day are no longer in your wardrobe.',
+  'Foto de lo que llevabas': 'Photo of what you were wearing',
+  'No se ha podido abrir la foto.': 'Could not open the photo.',
+  'Quitar la foto de este dia?': 'Remove the photo for this day?',
 
   // Ajustes
   'Ubicacion': 'Location',

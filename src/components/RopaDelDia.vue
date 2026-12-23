@@ -4,6 +4,7 @@ import { db } from '../db.js'
 import { TIPOS, SLOTS, nombrePrenda } from '../catalogo.js'
 import { tr } from '../idioma.js'
 import Outfit from './Outfit.vue'
+import FotoDia from './FotoDia.vue'
 import IconoPrenda from './IconoPrenda.vue'
 
 // Que has llevado un dia (hoy o ayer) y que ha ido a la cesta
@@ -95,6 +96,7 @@ async function guardar() {
     <template v-if="!mostrarEditor">
       <Outfit :prendas="buscar(outfit.prendaIds)" />
       <p class="nota">{{ tr('🧺 A la cesta: {ropa}', { ropa: buscar(outfit.prendaIds).filter(p => p.cesta === fecha).map(nombrePrenda).join(', ') || tr('nada') }) }}</p>
+      <FotoDia :outfit="outfit" />
     </template>
 
     <template v-else>

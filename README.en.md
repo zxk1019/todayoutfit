@@ -14,6 +14,7 @@ It runs in the browser on your phone and computer, and you can install it as an 
 - **Laundry:** mark what you put in the wash and it is not suggested until it is ready again (1 or 2 days). If you forget, you can log it the next day.
 - **Rule-based suggestions, no AI:** temperature, rain, colors, formality and not repeating what you wore recently. It learns from your 👍 and 👎.
 - **Evening reminder:** a notification with tomorrow's outfit, at the time you choose.
+- **Diary:** what you wore each day, with a photo if you like.
 - **Backup:** export and import everything in one file.
 - **In English and Spanish.**
 

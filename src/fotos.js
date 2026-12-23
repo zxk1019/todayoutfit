@@ -4,6 +4,7 @@ import { tr } from './idioma.js'
 
 const LADO_PROCESAR = 1024 // lado maximo al quitar el fondo
 const LADO_GUARDAR = 512 // lado maximo de la foto guardada de cada prenda
+const LADO_DIARIO = 1080 // lado maximo de la foto de cada dia
 const LADO_MASCARA = 256 // rejilla para separar las prendas
 const AREA_MINIMA = 0.01 // trozos mas pequeños que el 1% de la foto se ignoran
 const PASADAS = 3 // veces como mucho que se pasa el modelo buscando prendas
@@ -23,6 +24,16 @@ function escala(ancho, alto, lado) {
 
 function aBlob(canvas, tipo, calidad) {
   return new Promise(ok => canvas.toBlob(ok, tipo, calidad))
+}
+
+// Foto del diario: mas pequeña y sin los datos ocultos del movil (como la ubicacion), porque se vuelve a dibujar
+export async function reducirFoto(archivo) {
+  const original = await createImageBitmap(archivo)
+  const [ancho, alto] = escala(original.width, original.height, LADO_DIARIO)
+  const c = lienzo(ancho, alto)
+  c.getContext('2d').drawImage(original, 0, 0, ancho, alto)
+  original.close()
+  return aBlob(c, 'image/jpeg', 0.82)
 }
 
 // Color del fondo: la mediana de los pixeles del borde de arriba y de abajo

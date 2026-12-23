@@ -1,3 +1,5 @@
+import { idioma } from './idioma.js'
+
 // Fechas en formato 'YYYY-MM-DD' segun la hora local
 
 export function fechaLocal(d = new Date()) {
@@ -9,6 +11,12 @@ export function fechaLocal(d = new Date()) {
 export function sumarDias(fecha, n) {
   const [y, m, d] = fecha.split('-').map(Number)
   return fechaLocal(new Date(y, m - 1, d + n))
+}
+
+// 'lunes, 21 de diciembre de 2026'
+export function fechaLarga(fecha) {
+  const [y, m, d] = fecha.split('-').map(Number)
+  return new Date(y, m - 1, d).toLocaleDateString(idioma, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
 }
 
 // Dias que van de a hasta b (b - a)

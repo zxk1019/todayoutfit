@@ -17,7 +17,7 @@ function blobATexto(blob) {
 export async function exportar() {
   const datos = { app: 'armario', version: 1, exportado: new Date().toISOString() }
   for (const t of TABLAS) datos[t] = await db[t].toArray()
-  for (const p of datos.prendas) {
+  for (const p of [...datos.prendas, ...datos.outfits]) {
     if (p.foto) p.foto = await blobATexto(p.foto)
   }
   const blob = new Blob([JSON.stringify(datos)], { type: 'application/json' })
@@ -34,7 +34,7 @@ export async function importar(archivo) {
   if (datos.app !== 'armario' || !Array.isArray(datos.prendas)) {
     throw new Error(tr('Este archivo no es una copia de TODAYOUTFIT'))
   }
-  for (const p of datos.prendas) {
+  for (const p of [...datos.prendas, ...(datos.outfits ?? [])]) {
     if (typeof p.foto === 'string') p.foto = await (await fetch(p.foto)).blob()
   }
   await db.transaction('rw', TABLAS.map(t => db[t]), async () => {

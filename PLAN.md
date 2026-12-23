@@ -95,7 +95,8 @@ En local el cron no salta solo: hay que abrir `http://localhost:8787/cdn-cgi/han
 
 ### Fase 2
 
-- [ ] Diario con selfie: detecta prendas nuevas y enseña outfits que ya llevaste.
+- [x] Diario: lo que llevaste cada día, con foto si quieres.
+- Descartado: detectar en la foto del diario la ropa que llevas. Se midieron dos modelos con licencia libre (YOLOS entrenados con Fashionpedia) con 72 fotos etiquetadas y, como mucho, el 45 % salía entero bien. Elegirla a mano son tres toques.
 - [ ] Sincronizar ordenador y móvil con la nube de cada usuario (Google Drive / Dropbox), sin guardar nada nosotros.
 - [ ] Importar ropa desde el enlace de la tienda.
 - [x] App en español e inglés. README en inglés.
