@@ -6,6 +6,7 @@ import { volverDeDropbox, conectado } from './dropbox.js'
 import { estado, empezarASincronizar } from './sincronizar.js'
 
 await cargarIdioma()
+// No va fijo en index.html: con otro idioma, Chrome ofrece traducir la app
 document.documentElement.lang = idioma
 
 const vuelta = await volverDeDropbox()
