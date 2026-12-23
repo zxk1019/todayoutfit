@@ -1,6 +1,6 @@
 <script setup>
 import { reactive, computed, ref } from 'vue'
-import { db, pedirPersistencia } from '../db.js'
+import { db, borrar, pedirPersistencia } from '../db.js'
 import { TIPOS, COLORES, SLOTS, nombrePrenda } from '../catalogo.js'
 import { procesarFoto } from '../fotos.js'
 import { tr } from '../idioma.js'
@@ -18,7 +18,9 @@ const llevaGrosor = computed(() => ['medio', 'abrigo'].includes(TIPOS[f.tipo].sl
 async function guardar(otra) {
   const datos = { ...f, nombre: f.nombre.trim() }
   if (props.prenda) {
-    await db.prendas.put(datos)
+    // Solo lo que ha cambiado: lo demas puede haber llegado de otro dispositivo mientras editabas
+    const cambios = Object.fromEntries(Object.entries(datos).filter(([k, v]) => v !== props.prenda[k]))
+    await db.prendas.update(props.prenda.id, cambios)
   } else {
     delete datos.id
     datos.creada = new Date().toISOString()
@@ -56,9 +58,9 @@ async function cambiarFoto(e) {
   }
 }
 
-async function borrar() {
+async function borrarPrenda() {
   if (!confirm(tr('Borrar "{nombre}"?', { nombre: nombrePrenda(f) }))) return
-  await db.prendas.delete(props.prenda.id)
+  await borrar('prendas', props.prenda)
   emit('cerrar')
 }
 </script>
@@ -142,7 +144,7 @@ async function borrar() {
     <div class="botones">
       <button type="submit" class="principal">{{ tr('Guardar') }}</button>
       <button v-if="!prenda" type="button" @click="guardar(true)">{{ tr('Guardar y añadir otra') }}</button>
-      <button v-if="prenda" type="button" class="peligro" @click="borrar">{{ tr('Borrar') }}</button>
+      <button v-if="prenda" type="button" class="peligro" @click="borrarPrenda">{{ tr('Borrar') }}</button>
     </div>
   </form>
 </template>

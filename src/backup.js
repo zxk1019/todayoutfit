@@ -1,5 +1,6 @@
-import { db } from './db.js'
+import { db, AJUSTES_LOCALES } from './db.js'
 import { fechaLocal } from './fechas.js'
+import { CAMPO } from './mezclar.js'
 import { tr } from './idioma.js'
 
 const TABLAS = ['prendas', 'outfits', 'valoraciones', 'ajustes']
@@ -37,8 +38,12 @@ export async function importar(archivo) {
   for (const p of [...datos.prendas, ...(datos.outfits ?? [])]) {
     if (typeof p.foto === 'string') p.foto = await (await fetch(p.foto)).blob()
   }
-  await db.transaction('rw', TABLAS.map(t => db[t]), async () => {
+  await db.transaction('rw', [...TABLAS, 'borrados'].map(t => db[t]), async () => {
+    // Lo que habia queda como borrado, para que al sincronizar no vuelva desde Dropbox
+    const mod = Date.now()
     for (const t of TABLAS) {
+      const claves = (await db[t].toArray()).map(r => r[CAMPO[t]]).filter(k => !AJUSTES_LOCALES.includes(k))
+      await db.borrados.bulkPut(claves.map(k => ({ clave: `${t}:${k}`, mod })))
       await db[t].clear()
       await db[t].bulkAdd(datos[t] ?? [])
     }

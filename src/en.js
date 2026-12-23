@@ -137,7 +137,7 @@ export const EN = {
   'Si, siempre tengo frio': 'Yes, I am always cold',
   'No, siempre tengo calor': 'No, I am always warm',
   'Aviso de la noche': 'Evening reminder',
-  'Te digo que ponerte mañana y te pregunto que has puesto en la cesta. El servidor solo guarda la hora, tu zona horaria y la direccion para mandarte el aviso. Tu ropa no sale de aqui.': 'I tell you what to wear tomorrow and ask what went in the laundry. The server only stores the time, your time zone and the address to send you the reminder. Your clothes never leave this device.',
+  'Te digo que ponerte mañana y te pregunto que has puesto en la cesta. El servidor solo guarda la hora, tu zona horaria y la direccion para mandarte el aviso. Tu ropa no le llega.': 'I tell you what to wear tomorrow and ask what went in the laundry. The server only stores the time, your time zone and the address to send you the reminder. It never gets your clothes.',
   'Este navegador no puede recibir avisos. En iPhone, primero instala la app: Compartir → Añadir a pantalla de inicio.': 'This browser cannot receive notifications. On iPhone, install the app first: Share → Add to Home Screen.',
   'Activando...': 'Turning on...',
   '🔔 Activar a las 21:00': '🔔 Turn on at 21:00',
@@ -156,6 +156,23 @@ export const EN = {
   '✓ El navegador no borrara tus datos solo.': '✓ The browser will not delete your data on its own.',
   'El navegador podria borrar los datos si le falta espacio. Instalar la app ayuda a evitarlo.': 'The browser could delete your data if it runs out of space. Installing the app helps prevent that.',
   'Idioma': 'Language',
+
+  // Dropbox
+  'Sincronizar': 'Sync',
+  'Ten la misma ropa en el movil y en el ordenador. Se guarda en una carpeta de tu Dropbox, la unica que puede ver esta app. No pasa por ningun servidor nuestro.': 'Have the same clothes on your phone and computer. They are stored in a folder of your Dropbox, the only one this app can see. They never go through a server of ours.',
+  'Conectar con Dropbox': 'Connect to Dropbox',
+  'Sincronizando...': 'Syncing...',
+  '✓ Sincronizado con Dropbox a las {hora}': '✓ Synced with Dropbox at {hora}',
+  'Sincronizar ahora': 'Sync now',
+  'Desconectar': 'Disconnect',
+  '¿Dejar de sincronizar este dispositivo? Tu ropa se queda aqui y en tu Dropbox.': 'Stop syncing this device? Your clothes stay here and in your Dropbox.',
+  'No se ha conectado con Dropbox.': 'Could not connect to Dropbox.',
+  'Dropbox ya no da permiso. Vuelve a conectar.': 'Dropbox no longer grants access. Connect again.',
+  'Sin conexion. Se sincronizara mas tarde.': 'No connection. It will sync later.',
+  'No se ha podido sincronizar: {error}': 'Could not sync: {error}',
+  'Otro dispositivo tiene una version mas nueva de la app. Recarga esta para actualizarla.': 'Another device has a newer version of the app. Reload this one to update it.',
+  'Tu ropa esta en este dispositivo y en tu Dropbox. Lo que borres se borra en los dos sitios: haz una copia de vez en cuando.': 'Your clothes are on this device and in your Dropbox. What you delete is deleted in both places: make a backup now and then.',
+  'Las fotos se guardan en este dispositivo y en tu Dropbox.': 'Photos are stored on this device and in your Dropbox.',
 
   // Notificacion
   '¿Que has puesto hoy en la cesta?': 'What went in the laundry today?',

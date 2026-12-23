@@ -4,7 +4,10 @@ import { db, setAjuste } from '../db.js'
 import { useLive } from '../useLive.js'
 import { buscarCiudad } from '../tiempo.js'
 import { exportar, importar } from '../backup.js'
+import { dropboxDisponible } from '../dropbox.js'
+import SeccionDropbox from './SeccionDropbox.vue'
 import { avisosSoportados, horaAviso, activarAvisos, quitarAvisos } from '../avisos.js'
+import { estado } from '../sincronizar.js'
 import { idioma, tr } from '../idioma.js'
 
 const listaAjustes = useLive(() => db.ajustes.toArray(), [])
@@ -115,7 +118,7 @@ async function importarArchivo(e) {
   <section class="bloque">
     <h3>{{ tr('Aviso de la noche') }}</h3>
     <p class="nota">
-      {{ tr('Te digo que ponerte mañana y te pregunto que has puesto en la cesta. El servidor solo guarda la hora, tu zona horaria y la direccion para mandarte el aviso. Tu ropa no sale de aqui.') }}
+      {{ tr('Te digo que ponerte mañana y te pregunto que has puesto en la cesta. El servidor solo guarda la hora, tu zona horaria y la direccion para mandarte el aviso. Tu ropa no le llega.') }}
     </p>
     <p v-if="!avisosSoportados">
       {{ tr('Este navegador no puede recibir avisos. En iPhone, primero instala la app: Compartir → Añadir a pantalla de inicio.') }}
@@ -142,10 +145,14 @@ async function importarArchivo(e) {
     </select>
   </section>
 
+  <SeccionDropbox v-if="dropboxDisponible" />
+
   <section class="bloque">
     <h3>{{ tr('Copia de seguridad') }}</h3>
     <p class="nota">
-      {{ tr('Tu ropa solo se guarda en este dispositivo. Si borras los datos del navegador o cambias de movil, la pierdes. Haz una copia de vez en cuando.') }}
+      {{ estado.conectado
+        ? tr('Tu ropa esta en este dispositivo y en tu Dropbox. Lo que borres se borra en los dos sitios: haz una copia de vez en cuando.')
+        : tr('Tu ropa solo se guarda en este dispositivo. Si borras los datos del navegador o cambias de movil, la pierdes. Haz una copia de vez en cuando.') }}
     </p>
     <div class="botones">
       <button @click="exportar">{{ tr('Descargar copia') }}</button>

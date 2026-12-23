@@ -25,6 +25,7 @@ Una app de armario gratis y open source. Sabe qué ropa tienes y cuál está en 
 | Servidor | Solo un Cloudflare Worker pequeño para las notificaciones | No hace falta más backend |
 | Notificaciones | Web Push de la PWA | Telegram descartado: cada usuario tendría que crear su bot |
 | Tiempo | Open-Meteo | Gratis y sin clave |
+| Sincronizar | El Dropbox de cada usuario, opcional | Se conecta directo desde el navegador, sin servidor ni clave secreta (OAuth con PKCE), y mantiene la sesión abierta |
 | Diseño | Human Interface Guidelines de Apple, con cristal (tipo Liquid Glass) solo en el menú y la barra del título | Se lee bien y parece una app nativa. El efecto de lente de Apple no se puede hacer igual en todos los navegadores |
 | Licencia | AGPL-3.0 | Nadie puede hacer una copia cerrada y de pago. @imgly/background-removal también es AGPL-3.0 (comprobado) |
 
@@ -71,6 +72,24 @@ En local el cron no salta solo: hay que abrir `http://localhost:8787/cdn-cgi/han
 
 `.dev.vars` tiene la clave privada: no se sube a git y hay que guardar una copia. Si se pierde, todos tienen que volver a activar los avisos.
 
+## Sincronizar con Dropbox
+
+En la carpeta de la app hay un `datos.json` con todo menos las fotos, y cada foto aparte en `fotos/`, con su huella como nombre.
+
+- Al sincronizar se junta registro a registro (una prenda, un día, un ajuste) y de cada uno gana el cambio más nuevo. Lo borrado se apunta para que no vuelva desde otro dispositivo.
+- Si dos dispositivos suben a la vez, Dropbox rechaza al segundo, que vuelve a bajar, juntar y subir.
+- "El más nuevo" depende del reloj de cada dispositivo: si uno va muy mal de hora, puede ganar el cambio que no toca.
+- No se sincronizan el idioma, el detector de tipos ni el aviso de la noche: son de cada dispositivo.
+
+Para tener la opción en tu propia copia:
+
+1. En https://www.dropbox.com/developers/apps, **Create app** → **Scoped access** → **App folder**
+2. En **Permissions**, marcar `files.content.read` y `files.content.write`, y **Submit**
+3. En **Settings**, dejar activado **Allow public clients** y añadir en **Redirect URIs** la dirección de la app acabada en `/` (y `http://localhost:5180/` para probar con `npm run dev -- --port 5180`)
+4. Poner la **App key** en `VITE_DROPBOX_KEY`, en `.env`, y volver a compilar. La **App secret** no se usa
+
+Una app nueva de Dropbox solo deja conectarse a su dueño hasta que se pulsa **Enable additional users** (hasta 500). Al llegar a 50 personas hay dos semanas para pedir la revisión de Dropbox.
+
 ## Fases
 
 ### Fase 1: lo mínimo para usarla cada día
@@ -97,7 +116,7 @@ En local el cron no salta solo: hay que abrir `http://localhost:8787/cdn-cgi/han
 
 - [x] Diario: lo que llevaste cada día, con foto si quieres.
 - Descartado: detectar en la foto del diario la ropa que llevas. Se midieron dos modelos con licencia libre (YOLOS entrenados con Fashionpedia) con 72 fotos etiquetadas y, como mucho, el 45 % salía entero bien. Elegirla a mano son tres toques.
-- [ ] Sincronizar ordenador y móvil con la nube de cada usuario (Google Drive / Dropbox), sin guardar nada nosotros.
+- [ ] Sincronizar ordenador y móvil con el Dropbox de cada usuario, sin guardar nada nosotros. Programado y probado con un Dropbox simulado; falta probarlo con el de verdad.
 - [x] Importar ropa de una tienda con la foto del producto: compartirla (Android) o pegarla (ordenador). Con el enlace no: de 18 tiendas probadas, solo 3 daban datos; las demás bloquean a los robots.
 - [x] App en español e inglés. README en inglés.
 
@@ -115,7 +134,7 @@ En local el cron no salta solo: hay que abrir `http://localhost:8787/cdn-cgi/han
 
 ## Pegas conocidas
 
-1. **Ordenador y móvil no comparten armario hasta la fase 2.** En la fase 1 solo con exportar / importar.
+1. **Ordenador y móvil solo comparten armario si conectas los dos a Dropbox.** Se sincroniza con la app abierta: si aceptas el outfit de mañana en el ordenador y no abres la app en el móvil, su aviso no lo sabrá.
 2. **En iPhone las notificaciones solo funcionan si añades la web a la pantalla de inicio** (iOS 16.4 o más). Hay que explicarlo en la app.
-3. **Los datos solo están en el dispositivo.** Por eso la copia de seguridad y el almacenamiento persistente.
+3. **Sin Dropbox, los datos solo están en el dispositivo.** Por eso la copia de seguridad y el almacenamiento persistente.
 4. **El riesgo principal es la pereza:** si meter ropa o contestar la notificación cuesta más de unos segundos, la gente la deja. La fase 1 prioriza que eso sea rápido.

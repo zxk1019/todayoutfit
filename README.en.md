@@ -15,25 +15,28 @@ It runs in the browser on your phone and computer, and you can install it as an 
 - **Rule-based suggestions, no AI:** temperature, rain, colors, formality and not repeating what you wore recently. It learns from your 👍 and 👎.
 - **Evening reminder:** a notification with tomorrow's outfit, at the time you choose.
 - **Diary:** what you wore each day, with a photo if you like.
+- **Phone and computer in sync (optional):** through your own Dropbox.
 - **Backup:** export and import everything in one file.
 - **In English and Spanish.**
 
 ## Privacy
 
-Your clothes, photos and history are stored only on your device. This is all that leaves it:
+Your clothes, photos and history are stored on your device, not on a server of ours. This is all that leaves it:
 
 | What | Where to | When |
 |---|---|---|
 | The coordinates of your city and the cities you search for | [Open-Meteo](https://open-meteo.com/) | When checking the weather |
 | The address to send you the reminder, the time and the time zone | The app's server (Cloudflare) and your browser's notification service | Only if you turn on the reminder |
+| Your clothes, photos and history | A folder in your Dropbox, the only one the app can see | Only if you connect Dropbox |
 | Nothing of yours: the AI models are just downloaded | IMG.LY's CDN; also Hugging Face and jsDelivr if you turn on type detection | The first time you use photos |
 
-Since the data is only on your device, clearing your browser data deletes it. Make a backup now and then.
+If you do not connect Dropbox, the data is only on your device: clearing your browser data deletes it. Make a backup now and then.
 
 ## Status
 
 In development. Tested in Chrome on Windows; it still needs thorough testing on Android and iPhone.
 
+- Dropbox sync has been tested with a simulated Dropbox; it still needs testing with the real one.
 - On iPhone, notifications only work with the app added to the Home Screen (iOS 16.4 or later).
 - A light item photographed on a light background comes out with holes.
 

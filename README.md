@@ -15,25 +15,28 @@ Funciona en el navegador del móvil y del ordenador, y se puede instalar como ap
 - **Recomendación por reglas, sin IA:** temperatura, lluvia, colores, formalidad y no repetir lo de hace poco. Aprende de tus 👍 y 👎.
 - **Aviso de la noche:** a la hora que elijas, una notificación con el outfit de mañana.
 - **Diario:** lo que llevaste cada día, con una foto si quieres.
+- **Móvil y ordenador sincronizados (opcional):** con tu propio Dropbox.
 - **Copia de seguridad:** exporta e importa todo en un archivo.
 - **En español y en inglés.**
 
 ## Privacidad
 
-Tu ropa, tus fotos y tu historial se guardan solo en tu dispositivo. Esto es lo único que sale de él:
+Tu ropa, tus fotos y tu historial se guardan en tu dispositivo, no en un servidor nuestro. Esto es lo único que sale de él:
 
 | Qué | A dónde | Cuándo |
 |---|---|---|
 | Las coordenadas de tu ciudad y las ciudades que buscas | [Open-Meteo](https://open-meteo.com/) | Al mirar el tiempo |
 | La dirección para mandarte el aviso, la hora y la zona horaria | El servidor de la app (Cloudflare) y el servicio de avisos de tu navegador | Solo si activas el aviso |
+| Tu ropa, tus fotos y tu historial | Una carpeta de tu Dropbox, la única que puede ver la app | Solo si conectas Dropbox |
 | Nada tuyo: solo se descargan los modelos de IA | CDN de IMG.LY; también Hugging Face y jsDelivr si activas detectar el tipo | La primera vez que usas fotos |
 
-Como los datos están solo en tu dispositivo, si borras los datos del navegador los pierdes. Haz una copia de vez en cuando.
+Si no conectas Dropbox, los datos están solo en tu dispositivo: si borras los del navegador, los pierdes. Haz una copia de vez en cuando.
 
 ## Estado
 
 En desarrollo. Está probada en Chrome para Windows; falta probarla a fondo en Android y iPhone.
 
+- La sincronización con Dropbox está probada con un Dropbox simulado; falta probarla con el de verdad.
 - En iPhone los avisos solo funcionan con la app añadida a la pantalla de inicio (iOS 16.4 o posterior).
 - Una prenda clara fotografiada sobre un fondo claro sale con huecos.
 

@@ -1,6 +1,6 @@
 <script setup>
 import { ref, computed, watch } from 'vue'
-import { db } from '../db.js'
+import { db, borrar } from '../db.js'
 import { useLive } from '../useLive.js'
 import { fechaLocal, sumarDias } from '../fechas.js'
 import { cargarTiempo, recomendarManana } from '../manana.js'
@@ -85,7 +85,7 @@ async function noMeGusta() {
 async function cambiarPlan() {
   const plan = planManana.value
   excluir.value = new Set([...excluir.value, claveOutfit(plan.prendaIds)])
-  await db.outfits.delete(plan.id)
+  await borrar('outfits', plan)
 }
 </script>
 
