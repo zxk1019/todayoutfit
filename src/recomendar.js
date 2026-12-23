@@ -64,15 +64,9 @@ export function recomendar({ prendas, tiempo, usos, valoraciones, excluir, fecha
   })
 
   const por = s => candidatas.filter(p => slot(p) === s)
-  const bases = []
-  for (const a of por('arriba')) for (const b of por('abajo')) bases.push([a, b])
-  for (const v of por('completo')) bases.push([v])
-  if (!bases.length) {
+  if (!(por('arriba').length && por('abajo').length) && !por('completo').length) {
     return { error: tr('Hace falta al menos una prenda de arriba y una de abajo disponibles (o un vestido).') }
   }
-  const medios = [null, ...por('medio')]
-  const abrigos = [null, ...por('abrigo')]
-  const calzados = por('calzado').length ? por('calzado') : [null]
 
   // Cuando se llevo cada prenda por ultima vez, y que outfits se llevaron hace poco
   const ultimoUso = new Map()
@@ -103,31 +97,64 @@ export function recomendar({ prendas, tiempo, usos, valoraciones, excluir, fecha
   // Outfits descartados con "Otra": tampoco quiere uno casi igual
   const descartados = [...excluir].map(k => new Set(k.split('-').map(Number)))
 
+  // Lo que suma cada prenda, calculado una sola vez: con mucha ropa hay millones de combinaciones
+  const NADA = { prendas: [], calor: 0, formales: 0, fuertes: 0, puntos: 0, azar: 0 }
+  const fichas = s => por(s).map(p => {
+    const dias = ultimoUso.get(p.id)
+    const tabla = REPETIR[slot(p)]
+    return {
+      prendas: [p],
+      calor: calor(p),
+      formales: 1 << TIPOS[p.tipo].formal, // un bit por nivel
+      fuertes: coloresFuertes([p]),
+      puntos: (dias && tabla && dias <= 6 ? -tabla[Math.min(dias, 3) - 1] : 0) + (lluvia && TIPOS[p.tipo].impermeable ? 1.5 : 0),
+      azar: azar(fecha + ':' + p.id)
+    }
+  })
+  const juntar = (a, b) => ({
+    prendas: [...a.prendas, ...b.prendas],
+    calor: a.calor + b.calor,
+    formales: a.formales | b.formales,
+    fuertes: a.fuertes + b.fuertes,
+    puntos: a.puntos + b.puntos,
+    azar: a.azar + b.azar
+  })
+  // No mezclar deporte (bit 1) con arreglado (bit 4)
+  const chocan = formales => (formales & 5) === 5
+
+  const abajos = fichas('abajo')
+  const bases = [...fichas('arriba').flatMap(a => abajos.map(b => juntar(a, b))), ...fichas('completo')]
+  const medios = [NADA, ...fichas('medio')]
+  const abrigos = [NADA, ...fichas('abrigo')]
+  const calzados = por('calzado').length ? fichas('calzado') : [NADA]
+
   const necesario = calorNecesario(tDia)
-  const opciones = []
+  const maxGustos = 1.5 * Math.min(Math.max(0, ...pares.values()), 3)
+  const mejorQue = (a, b) => b.puntos - a.puntos || a.desempate - b.desempate
+  const opciones = [] // las 5 mejores, en orden
 
   for (const base of bases) {
     for (const medio of medios) {
+      const conMedio = juntar(base, medio)
+      if (chocan(conMedio.formales)) continue
       for (const abrigo of abrigos) {
+        const vestido = juntar(conMedio, abrigo)
+        if (chocan(vestido.formales)) continue
         for (const calzado of calzados) {
-          const outfit = [...base, medio, abrigo, calzado].filter(Boolean)
-          const formales = outfit.map(p => TIPOS[p.tipo].formal)
-          if (Math.max(...formales) - Math.min(...formales) > 1) continue
+          if (chocan(vestido.formales | calzado.formales)) continue
+
+          let puntos = vestido.puntos + calzado.puntos
+          puntos -= 1.5 * Math.abs(vestido.calor + calzado.calor - necesario)
+          puntos -= 3 * Math.max(0, vestido.fuertes + calzado.fuertes - 1)
+          const desempate = (vestido.azar + calzado.azar) % 1
+          // Lo que falta solo puede sumar maxGustos: si ni asi entra entre las 5, no hace falta seguir
+          if (opciones.length === 5 && mejorQue({ puntos: puntos + maxGustos, desempate }, opciones[4]) >= 0) continue
+
+          const outfit = [...vestido.prendas, ...calzado.prendas]
           const ids = outfit.map(p => p.id).sort((a, b) => a - b)
           const clave = ids.join('-')
           if (excluir.has(clave)) continue
 
-          let puntos = 0
-          const total = outfit.reduce((s, p) => s + calor(p), 0)
-          puntos -= 1.5 * Math.abs(total - necesario)
-          puntos -= 3 * Math.max(0, coloresFuertes(outfit) - 1)
-          if (lluvia && abrigo && TIPOS[abrigo.tipo].impermeable) puntos += 1.5
-
-          for (const p of outfit) {
-            const dias = ultimoUso.get(p.id)
-            const tabla = REPETIR[slot(p)]
-            if (dias && tabla && dias <= 6) puntos -= tabla[Math.min(dias, 3) - 1]
-          }
           if (recientes.has(clave)) puntos -= 3
           for (const d of descartados) {
             const comunes = ids.filter(id => d.has(id)).length
@@ -147,7 +174,9 @@ export function recomendar({ prendas, tiempo, usos, valoraciones, excluir, fecha
           if (numPares) puntos += 1.5 * (gustos / numPares)
           if ((exactos.get(clave) ?? 0) < 0) puntos -= 5
 
-          opciones.push({ outfit, clave, puntos, desempate: azar(fecha + ':' + clave) })
+          opciones.push({ outfit, clave, puntos, desempate })
+          opciones.sort(mejorQue)
+          if (opciones.length > 5) opciones.pop()
         }
       }
     }
@@ -156,8 +185,7 @@ export function recomendar({ prendas, tiempo, usos, valoraciones, excluir, fecha
   if (!opciones.length) return { error: tr('No quedan mas combinaciones con la ropa disponible.') }
 
   // Elige entre las mejores, siempre la misma para el mismo dia
-  opciones.sort((a, b) => b.puntos - a.puntos || a.desempate - b.desempate)
-  const mejores = opciones.filter(o => o.puntos >= opciones[0].puntos - 1.5).slice(0, 5)
+  const mejores = opciones.filter(o => o.puntos >= opciones[0].puntos - 1.5)
   const elegida = mejores[Math.floor(azar(fecha + ':' + excluir.size) * mejores.length)]
 
   // Si por la mañana hace bastante mas frio, una prenda extra que te puedas quitar
