@@ -2,7 +2,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { db, setAjuste } from '../db.js'
 import { useLive } from '../useLive.js'
-import { buscarCiudad } from '../tiempo.js'
+import BuscarCiudad from './BuscarCiudad.vue'
 import { exportar, importar } from '../backup.js'
 import { dropboxDisponible } from '../dropbox.js'
 import SeccionDropbox from './SeccionDropbox.vue'
@@ -14,25 +14,10 @@ const listaAjustes = useLive(() => db.ajustes.toArray(), [])
 const ajustes = computed(() => Object.fromEntries(listaAjustes.value.map(a => [a.clave, a.valor])))
 
 // ---------- Ubicacion ----------
-const texto = ref('')
-const resultados = ref([])
 const mensaje = ref('')
 
-async function buscar() {
-  mensaje.value = ''
-  try {
-    resultados.value = await buscarCiudad(texto.value.trim())
-    if (!resultados.value.length) mensaje.value = tr('No se ha encontrado ninguna ciudad con ese nombre.')
-  } catch (e) {
-    mensaje.value = e.message
-  }
-}
-
-async function elegir({ nombre, lat, lon }) {
-  // Copia normal: IndexedDB no puede guardar los objetos reactivos de Vue
-  await setAjuste('ubicacion', { nombre, lat, lon })
-  resultados.value = []
-  texto.value = ''
+async function elegir(ubicacion) {
+  await setAjuste('ubicacion', ubicacion)
 }
 
 function usarMiUbicacion() {
@@ -93,15 +78,7 @@ async function importarArchivo(e) {
     <h3>{{ tr('Ubicacion') }}</h3>
     <p v-if="ajustes.ubicacion">{{ tr('Ahora:') }} <strong>{{ ajustes.ubicacion.nombre }}</strong></p>
     <p v-else>{{ tr('Elige tu ciudad para ver el tiempo de mañana.') }}</p>
-    <form class="buscador" @submit.prevent="buscar">
-      <input v-model="texto" type="search" :placeholder="tr('Nombre de la ciudad')" :aria-label="tr('Nombre de la ciudad')" required />
-      <button type="submit">{{ tr('Buscar') }}</button>
-    </form>
-    <ul v-if="resultados.length" class="resultados">
-      <li v-for="c in resultados" :key="c.lat + ',' + c.lon">
-        <button class="enlace" @click="elegir(c)">{{ c.nombre }}</button>
-      </li>
-    </ul>
+    <BuscarCiudad @elegir="elegir" />
     <button class="enlace" @click="usarMiUbicacion">{{ tr('📍 Usar mi ubicacion') }}</button>
     <p v-if="mensaje" class="error">{{ mensaje }}</p>
   </section>

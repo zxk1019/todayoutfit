@@ -7,6 +7,7 @@ import { estado } from '../sincronizar.js'
 import { tr } from '../idioma.js'
 import Outfit from './Outfit.vue'
 import FotoDia from './FotoDia.vue'
+import Estadisticas from './Estadisticas.vue'
 
 const emit = defineEmits(['ir'])
 
@@ -27,6 +28,7 @@ const buscar = ids => ids.map(id => porId.value.get(id)).filter(Boolean)
 
   <template v-else>
     <p class="nota">{{ tr(estado.conectado ? 'Las fotos se guardan en este dispositivo y en tu Dropbox.' : 'Las fotos se guardan solo en este dispositivo.') }}</p>
+    <Estadisticas :prendas="prendas" :outfits="dias" />
     <section v-for="d in dias" :key="d.id" class="bloque">
       <h2>{{ fechaLarga(d.fecha) }}</h2>
       <Outfit v-if="buscar(d.prendaIds).length" :prendas="buscar(d.prendaIds)" />

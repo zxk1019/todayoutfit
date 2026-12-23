@@ -8,6 +8,7 @@ import { claveOutfit } from '../recomendar.js'
 import { tr } from '../idioma.js'
 import Outfit from './Outfit.vue'
 import RopaDelDia from './RopaDelDia.vue'
+import Maleta from './Maleta.vue'
 
 const emit = defineEmits(['ir'])
 const hoy = fechaLocal()
@@ -46,6 +47,8 @@ watch(() => ajustes.value.ubicacion, async (u, antes) => {
     errorTiempo.value = e.message
   }
 })
+
+const haciendoMaleta = ref(false)
 
 const excluir = ref(new Set())
 const planManana = computed(() => outfits.value?.find(o => o.fecha === manana))
@@ -97,6 +100,8 @@ async function cambiarPlan() {
     <p>{{ tr('Empieza añadiendo tu ropa. Para cada prenda basta con el tipo y el color.') }}</p>
     <button class="principal" @click="emit('ir', 'armario')">{{ tr('Ir al armario') }}</button>
   </section>
+
+  <Maleta v-else-if="haciendoMaleta" :prendas="prendas" :valoraciones="valoraciones" :ajustes="ajustes" @cerrar="haciendoMaleta = false" />
 
   <template v-else>
     <section v-if="faltaAyer && !apuntandoAyer" class="bloque fila-titulo">
@@ -166,6 +171,11 @@ async function cambiarPlan() {
           </div>
         </template>
       </template>
+    </section>
+
+    <section class="bloque fila-titulo">
+      <p>{{ tr('¿Te vas de viaje?') }}</p>
+      <button @click="haciendoMaleta = true">{{ tr('🧳 Preparar maleta') }}</button>
     </section>
   </template>
 </template>

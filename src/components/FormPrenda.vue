@@ -3,20 +3,26 @@ import { reactive, computed, ref } from 'vue'
 import { db, borrar, pedirPersistencia } from '../db.js'
 import { TIPOS, COLORES, SLOTS, nombrePrenda } from '../catalogo.js'
 import { procesarFoto } from '../fotos.js'
+import { contarOutfits } from '../recomendar.js'
+import { useLive } from '../useLive.js'
 import { tr } from '../idioma.js'
 import IconoPrenda from './IconoPrenda.vue'
 
 const props = defineProps({ prenda: { type: Object, default: null } })
 const emit = defineEmits(['cerrar'])
 
-const NUEVA = { nombre: '', tipo: 'camiseta', color: 'negro', foto: null, grosor: 'normal', evitaLluvia: false, diasSecado: 1, cesta: null }
+const NUEVA = { nombre: '', tipo: 'camiseta', color: 'negro', foto: null, grosor: 'normal', evitaLluvia: false, diasSecado: 1, cesta: null, precio: null }
 const f = reactive(props.prenda ? { ...props.prenda } : { ...NUEVA })
 
 const tiposPorSlot = SLOTS.map(s => ({ ...s, tipos: Object.entries(TIPOS).filter(([, t]) => t.slot === s.id) }))
+// Para saber si merece la pena antes de comprarla
+const otras = useLive(() => db.prendas.toArray(), [])
+const combinaciones = computed(() => contarOutfits(otras.value, f))
+
 const llevaGrosor = computed(() => ['medio', 'abrigo'].includes(TIPOS[f.tipo].slot))
 
 async function guardar(otra) {
-  const datos = { ...f, nombre: f.nombre.trim() }
+  const datos = { ...f, nombre: f.nombre.trim(), precio: f.precio || null }
   if (props.prenda) {
     // Solo lo que ha cambiado: lo demas puede haber llegado de otro dispositivo mientras editabas
     const cambios = Object.fromEntries(Object.entries(datos).filter(([k, v]) => v !== props.prenda[k]))
@@ -77,6 +83,11 @@ async function borrarPrenda() {
       <span>{{ nombrePrenda(f) }}</span>
     </div>
 
+    <p v-if="!prenda && otras.length" class="nota">
+      {{ combinaciones === 1 ? tr('Se combina de 1 forma con tu ropa.') : tr('Se combina de {n} formas con tu ropa.', { n: combinaciones }) }}
+      {{ tr('¿Aun no la has comprado? Elige el tipo y el color, miralo y no la guardes.') }}
+    </p>
+
     <div class="botones foto-botones">
       <label class="boton" :class="{ desactivado: procesando }">
         📷 {{ tr(f.foto ? 'Cambiar foto' : 'Añadir foto') }}
@@ -117,6 +128,11 @@ async function borrarPrenda() {
     <label>
       {{ tr('Nombre (opcional)') }}
       <input v-model="f.nombre" type="text" :placeholder="nombrePrenda({ ...f, nombre: '' })" />
+    </label>
+
+    <label>
+      {{ tr('Precio (opcional)') }}
+      <input v-model.number="f.precio" type="number" min="0" step="0.01" inputmode="decimal" />
     </label>
 
     <fieldset v-if="llevaGrosor">

@@ -4,7 +4,7 @@ import { sumarDias } from './fechas.js'
 // No cambiar este nombre: la ropa guardada dejaria de verse
 export const db = new Dexie('armario')
 
-// prendas: { nombre, tipo, color, grosor, evitaLluvia, diasSecado, cesta: 'YYYY-MM-DD' | null, foto }
+// prendas: { nombre, tipo, color, grosor, evitaLluvia, diasSecado, cesta: 'YYYY-MM-DD' | null, precio, foto }
 // outfits: un outfit por dia { fecha, prendaIds, extraId, notas, estado: 'plan' | 'llevado', foto }
 // valoraciones: { prendaIds, valor: 1 | -1, fecha }
 // ajustes: { clave, valor }

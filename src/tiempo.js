@@ -11,17 +11,25 @@ function icono(codigo) {
   return '⛈️'
 }
 
-// Resumen del tiempo de un dia: sensacion termica a las 8h y de 10h a 20h, y si llueve de 8h a 21h
-export async function obtenerTiempo({ lat, lon }, fecha) {
+// Pide el tiempo de los proximos dias. Devuelve una funcion que da el resumen de cada fecha
+export async function obtenerPronostico({ lat, lon }, dias) {
   const url = 'https://api.open-meteo.com/v1/forecast'
     + `?latitude=${lat}&longitude=${lon}`
     + '&hourly=apparent_temperature,precipitation_probability,precipitation'
     + '&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code'
-    + '&timezone=auto&forecast_days=3'
+    + `&timezone=auto&past_days=1&forecast_days=${dias}` // past_days: en el destino puede ser ya mañana
   const r = await fetch(url)
   if (!r.ok) throw new Error('No se ha podido cargar el tiempo')
   const d = await r.json()
+  return fecha => resumen(d, fecha)
+}
 
+export async function obtenerTiempo(sitio, fecha) {
+  return (await obtenerPronostico(sitio, 3))(fecha)
+}
+
+// Resumen de un dia: sensacion termica a las 8h y de 10h a 20h, y si llueve de 8h a 21h
+function resumen(d, fecha) {
   const horas = d.hourly.time
     .map((t, i) => ({
       fecha: t.slice(0, 10),

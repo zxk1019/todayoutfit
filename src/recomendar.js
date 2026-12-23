@@ -207,5 +207,25 @@ export function recomendar({ prendas, tiempo, usos, valoraciones, excluir, fecha
     if (extra) notas.push(tr('Por la mañana hara {grados}°: llevate {prenda} y te la quitas luego.', { grados: Math.round(tManana), prenda: nombrePrenda(extra).toLowerCase() }))
   }
 
-  return { prendas: elegida.outfit, extra, notas, clave: elegida.clave }
+  return { prendas: elegida.outfit, extra, notas, clave: elegida.clave, puntos: elegida.puntos }
+}
+
+// De cuantas formas se combina una prenda con las demas: arriba + abajo (o vestido) + calzado,
+// y ella encima si es sudadera o abrigo. Mismas reglas de formalidad y colores que al recomendar
+export function contarOutfits(prendas, nueva) {
+  const por = s => (slot(nueva) === s ? [nueva] : prendas.filter(p => p.id !== nueva.id && slot(p) === s))
+  const bases = []
+  if (slot(nueva) !== 'completo') for (const a of por('arriba')) for (const b of por('abajo')) bases.push([a, b])
+  if (!['arriba', 'abajo'].includes(slot(nueva))) for (const v of por('completo')) bases.push([v])
+  const calzados = por('calzado').length ? por('calzado').map(c => [c]) : [[]]
+  const encima = ['medio', 'abrigo'].includes(slot(nueva)) ? [nueva] : []
+  let n = 0
+  for (const base of bases) {
+    for (const calzado of calzados) {
+      const outfit = [...base, ...calzado, ...encima]
+      const formales = outfit.map(p => TIPOS[p.tipo].formal)
+      if (Math.max(...formales) - Math.min(...formales) <= 1 && coloresFuertes(outfit) <= 1) n++
+    }
+  }
+  return n
 }

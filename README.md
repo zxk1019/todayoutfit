@@ -15,6 +15,9 @@ Funciona en el navegador del móvil y del ordenador, y se puede instalar como ap
 - **Recomendación por reglas, sin IA:** temperatura, lluvia, colores, formalidad y no repetir lo de hace poco. Aprende de tus 👍 y 👎.
 - **Aviso de la noche:** a la hora que elijas, una notificación con el outfit de mañana.
 - **Diario:** lo que llevaste cada día, con una foto si quieres.
+- **Maleta:** para un viaje, te dice qué llevarte y qué ponerte cada día según el tiempo del destino.
+- **Antes de comprar:** mira de cuántas formas se combina una prenda con lo que ya tienes.
+- **Estadísticas:** lo que más te pones, lo que no usas y el coste por uso.
 - **Móvil y ordenador sincronizados (opcional):** con tu propio Dropbox.
 - **Copia de seguridad:** exporta e importa todo en un archivo.
 - **En español y en inglés.**
@@ -25,7 +28,7 @@ Tu ropa, tus fotos y tu historial se guardan en tu dispositivo, no en un servido
 
 | Qué | A dónde | Cuándo |
 |---|---|---|
-| Las coordenadas de tu ciudad y las ciudades que buscas | [Open-Meteo](https://open-meteo.com/) | Al mirar el tiempo |
+| Las coordenadas de tu ciudad y del destino de tus viajes, y las ciudades que buscas | [Open-Meteo](https://open-meteo.com/) | Al mirar el tiempo |
 | La dirección para mandarte el aviso, la hora y la zona horaria | El servidor de la app (Cloudflare) y el servicio de avisos de tu navegador | Solo si activas el aviso |
 | Tu ropa, tus fotos y tu historial | Una carpeta de tu Dropbox, la única que puede ver la app | Solo si conectas Dropbox |
 | Nada tuyo: solo se descargan los modelos de IA | CDN de IMG.LY; también Hugging Face y jsDelivr si activas detectar el tipo | La primera vez que usas fotos |

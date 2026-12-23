@@ -127,9 +127,9 @@ Una app nueva de Dropbox solo deja conectarse a su dueño hasta que se pulsa **E
 
 ### Fase 3
 
-- [ ] Probar una prenda antes de comprarla (cuántos outfits nuevos te da).
-- [ ] Estadísticas: coste por uso, ropa que no te pones.
-- [ ] Modo maleta para viajes.
+- [x] Probar una prenda antes de comprarla: al añadirla dice de cuántas formas se combina con tu ropa. Basta con no guardarla.
+- [x] Estadísticas (en Diario): lo que más te pones, lo que llevas 60 días sin usar y el coste por uso. El precio es opcional.
+- [x] Maleta para viajes (en Hoy): un outfit por día según el tiempo del destino, llevando la menor ropa posible. Repite pantalón hasta 3 días y no repite lo de arriba. Máximo 14 días, que es lo que llega el pronóstico.
 - [ ] Muñeco 3D (Three.js + Blender), solo si apetece aprenderlo.
 
 ## Pegas conocidas
