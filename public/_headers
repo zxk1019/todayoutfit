@@ -1,0 +1,4 @@
+# Sin estas dos cabeceras el navegador solo deja usar un hilo y las fotos tardan unas 6 veces mas
+/*
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: require-corp

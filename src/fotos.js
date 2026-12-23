@@ -261,7 +261,8 @@ export async function procesarFoto(archivo, { detectar = false, progreso = () =>
     model: 'isnet_quint8',
     output: { format: 'image/png' },
     progress: (clave, actual, total) => {
-      if (clave.startsWith('fetch') && total) progreso(`Descargando el modelo: ${Math.round((actual / total) * 100)}%`)
+      if (!clave.startsWith('fetch') || !total) return
+      progreso(actual < total ? `Descargando el modelo: ${Math.round((actual / total) * 100)}%` : 'Quitando el fondo...')
     }
   }
   // Devuelve solo la transparencia (0-255) de cada pixel
