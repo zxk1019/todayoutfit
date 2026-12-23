@@ -22,7 +22,7 @@ export async function exportar() {
   const blob = new Blob([JSON.stringify(datos)], { type: 'application/json' })
   const a = document.createElement('a')
   a.href = URL.createObjectURL(blob)
-  a.download = `armario-${fechaLocal()}.json`
+  a.download = `todayoutfit-${fechaLocal()}.json`
   a.click()
   setTimeout(() => URL.revokeObjectURL(a.href), 1000)
 }
@@ -31,7 +31,7 @@ export async function exportar() {
 export async function importar(archivo) {
   const datos = JSON.parse(await archivo.text())
   if (datos.app !== 'armario' || !Array.isArray(datos.prendas)) {
-    throw new Error('Este archivo no es una copia de Armario')
+    throw new Error('Este archivo no es una copia de TODAYOUTFIT')
   }
   for (const p of datos.prendas) {
     if (typeof p.foto === 'string') p.foto = await (await fetch(p.foto)).blob()

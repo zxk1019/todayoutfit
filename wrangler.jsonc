@@ -1,14 +1,14 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "armario",
+  "name": "todayoutfit",
   "main": "worker/index.js",
   "compatibility_date": "2026-12-01",
   // La web (dist) y los avisos van en el mismo Worker
   "assets": { "directory": "./dist" },
   "triggers": { "crons": ["* * * * *"] },
   "d1_databases": [
-    { "binding": "DB", "database_name": "armario-avisos", "migrations_dir": "worker/migrations" }
+    { "binding": "DB", "database_name": "todayoutfit-avisos", "database_id": "7cec1269-d2b4-469e-acdd-ac3ac4211cd0", "migrations_dir": "worker/migrations" }
   ],
   // Los servicios de push piden un contacto: pon la direccion de tu app
-  "vars": { "CONTACTO": "https://example.com" }
+  "vars": { "CONTACTO": "https://todayoutfit.iamzxk1019.workers.dev" }
 }

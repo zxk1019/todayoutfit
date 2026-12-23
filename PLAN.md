@@ -1,6 +1,4 @@
-# Plan: Armario
-
-> "Armario" es un nombre provisional.
+# Plan: TODAYOUTFIT
 
 ## La idea
 
@@ -65,7 +63,7 @@ En local el cron no salta solo: hay que abrir `http://localhost:8787/cdn-cgi/han
 ### Publicar (hace falta una cuenta gratis de Cloudflare)
 
 1. `npx wrangler login`
-2. `npx wrangler d1 create armario-avisos` y copiar el `database_id` que da en `wrangler.jsonc`, junto a `database_name`
+2. `npx wrangler d1 create todayoutfit-avisos` y copiar el `database_id` que da en `wrangler.jsonc`, junto a `database_name`
 3. `npx wrangler d1 migrations apply DB --remote`
 4. `npm run deploy` (al acabar dice la dirección de la app)
 5. `npx wrangler secret bulk .dev.vars`

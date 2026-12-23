@@ -16,9 +16,9 @@ export default defineConfig({
         globIgnores: ['**/*.wasm']
       },
       manifest: {
-        name: 'Armario',
-        short_name: 'Armario',
-        description: 'Tu armario y que ponerte manana segun el tiempo',
+        name: 'TODAYOUTFIT',
+        short_name: 'TODAYOUTFIT',
+        description: 'Tu armario y que ponerte mañana segun el tiempo',
         lang: 'es',
         theme_color: '#f2f2f7',
         background_color: '#f2f2f7',

@@ -1,6 +1,4 @@
-# Armario
-
-> Nombre provisional.
+# TODAYOUTFIT
 
 App gratis y open source que sabe qué ropa tienes y cuál está en la cesta, y cada noche te propone qué ponerte mañana según el tiempo.
 

@@ -1,6 +1,7 @@
 import Dexie from 'dexie'
 import { sumarDias } from './fechas.js'
 
+// No cambiar este nombre: la ropa guardada dejaria de verse
 export const db = new Dexie('armario')
 
 // prendas: { nombre, tipo, color, grosor, evitaLluvia, diasSecado, cesta: 'YYYY-MM-DD' | null }
