@@ -305,7 +305,13 @@ input[type='checkbox']:checked::before { transform: translateX(20px); }
 .botones-titulo button { white-space: nowrap; }
 .botones-titulo button:not(.principal) { background: var(--superficie); }
 
-.foto-prenda { object-fit: contain; display: block; }
+/* Con un borde como el de los iconos: si no, no se ve la ropa blanca en claro ni la negra en oscuro.
+   Sin fondo, porque entonces el borde saldria alrededor del cuadrado */
+.foto-prenda {
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(1px 0 0 var(--trazo)) drop-shadow(-1px 0 0 var(--trazo)) drop-shadow(0 1px 0 var(--trazo)) drop-shadow(0 -1px 0 var(--trazo));
+}
 .tarjeta .foto-prenda, .outfit .foto-prenda { margin-inline: auto; }
 
 /* ---------- Fotos ---------- */
@@ -334,16 +340,8 @@ input[type='checkbox']:checked::before { transform: translateX(20px); }
 }
 .piezas li.apagada .foto-prenda { opacity: 0.4; }
 .piezas .campos { flex: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.piezas .foto-prenda, .piezas svg { flex: none; background: var(--acento); border-radius: 16px; }
-
-/* En oscuro, las fotos llevan un borde claro como el de los iconos: si no, la ropa negra no se ve */
-@media (prefers-color-scheme: dark) {
-  .foto-prenda {
-    filter: drop-shadow(1px 0 0 var(--trazo)) drop-shadow(-1px 0 0 var(--trazo)) drop-shadow(0 1px 0 var(--trazo)) drop-shadow(0 -1px 0 var(--trazo));
-  }
-  .piezas .foto-prenda { background: none; } /* con fondo, el borde saldria alrededor del cuadrado */
-}
-
+.piezas .foto-prenda, .piezas svg { flex: none; }
+.piezas svg { background: var(--acento); border-radius: 16px; }
 .foto-botones { margin-top: 0; margin-bottom: 14px; }
 
 .rejilla {
