@@ -20,6 +20,7 @@ Funciona en el navegador del móvil y del ordenador, y se puede instalar como ap
 - **Estadísticas:** lo que más te pones, lo que no usas y el coste por uso.
 - **Móvil y ordenador sincronizados (opcional):** con tu propio Dropbox.
 - **Copia de seguridad:** exporta e importa todo en un archivo.
+- **Tu propia IA (extra opcional):** con tu clave o con Ollama, pide cosas como "algo para una cita". Sin esto la app funciona igual.
 - **En español y en inglés.**
 
 ## Privacidad
@@ -31,6 +32,7 @@ Tu ropa, tus fotos y tu historial se guardan en tu dispositivo, no en un servido
 | Las coordenadas de tu ciudad y del destino de tus viajes, y las ciudades que buscas | [Open-Meteo](https://open-meteo.com/) | Al mirar el tiempo |
 | La dirección para mandarte el aviso, la hora y la zona horaria | El servidor de la app (Cloudflare) y el servicio de avisos de tu navegador | Solo si activas el aviso |
 | Tu ropa, tus fotos y tu historial | Una carpeta de tu Dropbox, la única que puede ver la app | Solo si conectas Dropbox |
+| La lista de tu ropa disponible, lo que has llevado esta semana, el tiempo y lo que escribas (ni fotos ni ciudad) | El servicio de IA que elijas | Solo si pones tu propia IA y le preguntas |
 | Nada tuyo: solo se descargan los modelos de IA | CDN de IMG.LY; también Hugging Face y jsDelivr si activas detectar el tipo | La primera vez que usas fotos |
 
 Si no conectas Dropbox, los datos están solo en tu dispositivo: si borras los del navegador, los pierdes. Haz una copia de vez en cuando.
@@ -40,6 +42,7 @@ Si no conectas Dropbox, los datos están solo en tu dispositivo: si borras los d
 En desarrollo. Está probada en Chrome para Windows; falta probarla a fondo en Android y iPhone.
 
 - La sincronización está probada con un Dropbox real entre un ordenador y un móvil Android; falta probarla en un iPhone.
+- Usar tu propia IA está probado con DeepSeek; con Ollama y los demás servicios, no.
 - En iPhone los avisos solo funcionan con la app añadida a la pantalla de inicio (iOS 16.4 o posterior).
 - Una prenda clara fotografiada sobre un fondo claro sale con huecos.
 

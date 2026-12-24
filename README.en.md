@@ -20,6 +20,7 @@ It runs in the browser on your phone and computer, and you can install it as an 
 - **Statistics:** what you wear most, what you never wear and the cost per wear.
 - **Phone and computer in sync (optional):** through your own Dropbox.
 - **Backup:** export and import everything in one file.
+- **Your own AI (optional extra):** with your own key or Ollama, ask for things like "something for a date". The app works just as well without it.
 - **In English and Spanish.**
 
 ## Privacy
@@ -31,6 +32,7 @@ Your clothes, photos and history are stored on your device, not on a server of o
 | The coordinates of your city and your trip destinations, and the cities you search for | [Open-Meteo](https://open-meteo.com/) | When checking the weather |
 | The address to send you the reminder, the time and the time zone | The app's server (Cloudflare) and your browser's notification service | Only if you turn on the reminder |
 | Your clothes, photos and history | A folder in your Dropbox, the only one the app can see | Only if you connect Dropbox |
+| The list of your available clothes, what you wore this week, the weather and what you type (no photos, no city) | The AI service you choose | Only if you set up your own AI and ask it |
 | Nothing of yours: the AI models are just downloaded | IMG.LY's CDN; also Hugging Face and jsDelivr if you turn on type detection | The first time you use photos |
 
 If you do not connect Dropbox, the data is only on your device: clearing your browser data deletes it. Make a backup now and then.
@@ -40,6 +42,7 @@ If you do not connect Dropbox, the data is only on your device: clearing your br
 In development. Tested in Chrome on Windows; it still needs thorough testing on Android and iPhone.
 
 - Sync has been tested with a real Dropbox between a computer and an Android phone; it still needs testing on an iPhone.
+- Using your own AI has been tested with DeepSeek, but not with Ollama or the other services.
 - On iPhone, notifications only work with the app added to the Home Screen (iOS 16.4 or later).
 - A light item photographed on a light background comes out with holes.
 

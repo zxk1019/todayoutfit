@@ -90,6 +90,16 @@ Para tener la opción en tu propia copia:
 
 Una app nueva de Dropbox solo deja conectarse a su dueño hasta que se pulsa **Enable additional users** (hasta 500). Al llegar a 50 personas hay dos semanas para pedir la revisión de Dropbox.
 
+## Usar tu propia IA (opcional)
+
+En **Ajustes → Extra: usar tu propia IA** se pone la dirección de la API, el modelo y la clave. En Hoy aparece entonces una casilla para pedir el outfit de mañana.
+
+- El navegador llama directo al servicio, sin pasar por nosotros. Dejan hacerlo OpenAI, Gemini, OpenRouter, Groq, Mistral y DeepSeek (comprobado en diciembre de 2026). La API de Anthropic compatible con OpenAI, no.
+- La clave se guarda sin cifrar en ese dispositivo. No va en la copia de seguridad ni a Dropbox.
+- La app comprueba la respuesta: si faltan prendas, se las inventa o repite un outfit descartado, se le pide otra vez una sola vez. Si vuelve a fallar, sigue la recomendación por reglas.
+- El aviso de la noche no usa la IA: sale por reglas, o con el outfit que ya hayas aceptado.
+- **Ollama** funciona solo en el mismo ordenador (`http://localhost:11434/v1`) y tiene que dar permiso a la web de la app: hay que ponerla en su variable de entorno `OLLAMA_ORIGINS` (por ejemplo `https://todayoutfit.iamzxk1019.workers.dev`) y reiniciarlo.
+
 ## Fases
 
 ### Fase 1: lo mínimo para usarla cada día
@@ -122,7 +132,7 @@ Una app nueva de Dropbox solo deja conectarse a su dueño hasta que se pulsa **E
 
 ### Extras para pros (opcionales, en ajustes)
 
-- [ ] Su propia clave de IA (cualquier API compatible con OpenAI) u Ollama: recomendación con LLM y peticiones tipo "algo para una cita". La clave se guarda solo en su dispositivo.
+- [x] Su propia clave de IA (cualquier API compatible con OpenAI) u Ollama: peticiones tipo "algo para una cita" (ver abajo). Probado con DeepSeek; con Ollama y los demás servicios, no.
 - [ ] Try-on en local con su GPU (CatVTON o similar). Sin GPU: collage.
 
 ### Fase 3

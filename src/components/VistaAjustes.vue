@@ -6,6 +6,7 @@ import BuscarCiudad from './BuscarCiudad.vue'
 import { exportar, importar } from '../backup.js'
 import { dropboxDisponible } from '../dropbox.js'
 import SeccionDropbox from './SeccionDropbox.vue'
+import SeccionIA from './SeccionIA.vue'
 import { avisosSoportados, horaAviso, activarAvisos, quitarAvisos } from '../avisos.js'
 import { estado } from '../sincronizar.js'
 import { idioma, tr } from '../idioma.js'
@@ -145,4 +146,6 @@ async function importarArchivo(e) {
         : tr('El navegador podria borrar los datos si le falta espacio. Instalar la app ayuda a evitarlo.') }}
     </p>
   </section>
+
+  <SeccionIA />
 </template>

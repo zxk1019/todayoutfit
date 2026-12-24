@@ -1,10 +1,11 @@
 <script setup>
 import { ref, computed, watch } from 'vue'
-import { db, borrar } from '../db.js'
+import { db, borrar, disponible } from '../db.js'
 import { useLive } from '../useLive.js'
 import { fechaLocal, sumarDias } from '../fechas.js'
 import { cargarTiempo, recomendarManana } from '../manana.js'
 import { claveOutfit } from '../recomendar.js'
+import { iaGuardada, pedirOutfit } from '../ia.js'
 import { tr } from '../idioma.js'
 import Outfit from './Outfit.vue'
 import RopaDelDia from './RopaDelDia.vue'
@@ -53,8 +54,47 @@ const haciendoMaleta = ref(false)
 const excluir = ref(new Set())
 const planManana = computed(() => outfits.value?.find(o => o.fecha === manana))
 
+// ---------- Extra: pedirselo a la IA de cada uno ----------
+
+const ia = iaGuardada()
+const peticion = ref('')
+const pensando = ref(false)
+const errorIA = ref('')
+const deIA = ref(null) // { ids, motivo }
+
+// Deja de valer si alguna prenda ya no esta disponible
+const outfitIA = computed(() => {
+  if (!deIA.value) return null
+  const { ids, motivo } = deIA.value
+  const elegidas = buscar(ids).filter(p => disponible(p, manana))
+  if (elegidas.length < ids.length) return null
+  return { prendas: elegidas, extra: null, notas: motivo ? [motivo] : [], clave: claveOutfit(ids) }
+})
+
+async function preguntar() {
+  errorIA.value = ''
+  deIA.value = null
+  pensando.value = true
+  const ajuste = ajustes.value.ajusteFrio ?? 0
+  try {
+    deIA.value = await pedirOutfit({
+      ia,
+      prendas: prendas.value.filter(p => disponible(p, manana)),
+      tiempo: { tDia: tiempo.value.tDia + ajuste, tManana: tiempo.value.tManana + ajuste, lluvia: tiempo.value.lluvia },
+      usos: outfits.value.filter(o => o.fecha < manana),
+      excluir: excluir.value,
+      fecha: manana,
+      peticion: peticion.value
+    })
+  } catch (e) {
+    errorIA.value = e.message
+  }
+  pensando.value = false
+}
+
 const rec = computed(() => {
   if (!tiempo.value || !prendas.value || !outfits.value || planManana.value) return null
+  if (outfitIA.value) return outfitIA.value
   return recomendarManana({
     prendas: prendas.value,
     outfits: outfits.value,
@@ -73,15 +113,21 @@ async function aceptar() {
     await db.outfits.add({ fecha: manana, prendaIds: ids, extraId: r.extra?.id ?? null, notas: r.notas, estado: 'plan' })
     await db.valoraciones.add({ prendaIds: ids, valor: 1, fecha: hoy })
   })
+  deIA.value = null
+}
+
+function descartar(clave) {
+  excluir.value = new Set([...excluir.value, clave])
+  if (outfitIA.value) preguntar()
 }
 
 function otra() {
-  excluir.value = new Set([...excluir.value, rec.value.clave])
+  descartar(rec.value.clave)
 }
 
 async function noMeGusta() {
   const r = rec.value
-  excluir.value = new Set([...excluir.value, r.clave])
+  descartar(r.clave)
   await db.valoraciones.add({ prendaIds: r.prendas.map(p => p.id), valor: -1, fecha: hoy })
 }
 
@@ -169,6 +215,15 @@ async function cambiarPlan() {
             <button @click="otra">{{ tr('Otra') }}</button>
             <button @click="noMeGusta">{{ tr('👎 No me gusta') }}</button>
           </div>
+        </template>
+
+        <template v-if="ia && !planManana">
+          <p v-if="pensando" class="procesando" role="status"><span class="girando" aria-hidden="true"></span>{{ tr('Tu IA esta pensando...') }}</p>
+          <form v-else class="buscador pedir-ia" @submit.prevent="preguntar">
+            <input v-model="peticion" type="text" maxlength="200" :placeholder="tr('Algo para una cita...')" :aria-label="tr('¿Que plan tienes mañana?')" />
+            <button type="submit">{{ tr('✨ Preguntar') }}</button>
+          </form>
+          <p v-if="errorIA" class="error" role="alert">{{ errorIA }}</p>
         </template>
       </template>
     </section>

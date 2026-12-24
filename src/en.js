@@ -157,6 +157,28 @@ export const EN = {
   'El navegador podria borrar los datos si le falta espacio. Instalar la app ayuda a evitarlo.': 'The browser could delete your data if it runs out of space. Installing the app helps prevent that.',
   'Idioma': 'Language',
 
+  // IA propia
+  'Extra: usar tu propia IA': 'Extra: use your own AI',
+  '✓ Usando {modelo}. En Hoy puedes pedirle un outfit para un plan.': '✓ Using {modelo}. In Today you can ask it for an outfit for your plans.',
+  'Quitar la IA de este dispositivo': 'Remove the AI from this device',
+  'Opcional: la app funciona igual sin esto. Con tu clave de una IA, o con Ollama en tu ordenador, puedes pedir cosas como "algo para una cita". Lo que cueste lo pagas tu a ese servicio.': 'Optional: the app works just as well without this. With your own AI key, or Ollama on your computer, you can ask for things like "something for a date". You pay that service for whatever it costs.',
+  'Direccion de la API': 'API address',
+  'Modelo': 'Model',
+  'Clave (Ollama no necesita)': 'Key (not needed for Ollama)',
+  'A la IA le llega la lista de tu ropa disponible, lo que has llevado esta semana, el tiempo y lo que escribas. Ni tus fotos ni tu ciudad. La clave se guarda sin cifrar y solo en este dispositivo: ponle un limite de gasto.': 'The AI gets the list of your available clothes, what you wore this week, the weather and what you type. Not your photos or your city. The key is stored unencrypted and only on this device: set a spending limit for it.',
+  'Probar y guardar': 'Test and save',
+  'Probando...': 'Testing...',
+  'La direccion tiene que empezar por https:// (o http://localhost si la IA esta en este ordenador).': 'The address must start with https:// (or http://localhost if the AI is on this computer).',
+  'La IA tarda demasiado en contestar.': 'The AI is taking too long to answer.',
+  'No se ha podido conectar con la IA. Revisa la direccion y la conexion.': 'Could not connect to the AI. Check the address and your connection.',
+  'La IA no acepta la clave.': 'The AI does not accept the key.',
+  'La IA ha dado un error ({codigo}). {detalle}': 'The AI returned an error ({codigo}). {detalle}',
+  'La IA no ha dado un outfit que valga. Prueba otra vez o con otro modelo.': 'The AI did not give a valid outfit. Try again or use another model.',
+  'Tu IA esta pensando...': 'Your AI is thinking...',
+  'Algo para una cita...': 'Something for a date...',
+  '¿Que plan tienes mañana?': 'What are your plans for tomorrow?',
+  '✨ Preguntar': '✨ Ask',
+
   // Dropbox
   'Sincronizar': 'Sync',
   'Ten la misma ropa en el movil y en el ordenador. Se guarda en una carpeta de tu Dropbox, la unica que puede ver esta app. No pasa por ningun servidor nuestro.': 'Have the same clothes on your phone and computer. They are stored in a folder of your Dropbox, the only one this app can see. They never go through a server of ours.',

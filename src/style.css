@@ -223,7 +223,7 @@ button.enlace { background: none; padding: 8px 4px; }
 
 .botones { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 16px; }
 
-input[type='text'], input[type='search'], input[type='number'], input[type='date'], select {
+input[type='text'], input[type='password'], input[type='search'], input[type='number'], input[type='date'], select {
   font: inherit;
   width: 100%;
   padding: 10px 14px;
@@ -236,7 +236,7 @@ input[type='text'], input[type='search'], input[type='number'], input[type='date
 ::placeholder { color: var(--suave); opacity: 1; }
 
 .form label, .form fieldset { display: block; margin-bottom: 18px; }
-.form label > select, .form label > input[type='text'], .form label > input[type='number'] { margin-top: 6px; }
+.form label > select, .form label > input[type='text'], .form label > input[type='password'], .form label > input[type='number'] { margin-top: 6px; }
 fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 legend { padding: 0; margin-bottom: 8px; }
 
@@ -295,6 +295,8 @@ input[type='checkbox']:checked::before { transform: translateX(20px); }
 .color.elegido { outline: 3px solid var(--primario); outline-offset: 2px; }
 
 .buscador { display: flex; gap: 8px; margin-bottom: 8px; }
+.pedir-ia { margin-top: 16px; }
+.pedir-ia button { white-space: nowrap; }
 .resultados li { border-bottom: 1px solid var(--linea); }
 .fechas { display: flex; flex-wrap: wrap; gap: 8px 12px; margin: 12px 0; }
 .fechas label { flex: 1 1 130px; }
