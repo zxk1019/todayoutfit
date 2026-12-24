@@ -39,7 +39,7 @@ Si no conectas Dropbox, los datos están solo en tu dispositivo: si borras los d
 
 En desarrollo. Está probada en Chrome para Windows; falta probarla a fondo en Android y iPhone.
 
-- La sincronización con Dropbox está probada con un Dropbox simulado; falta probarla con el de verdad.
+- La sincronización está probada con un Dropbox real, pero simulando el segundo dispositivo; falta probarla entre un móvil y un ordenador de verdad.
 - En iPhone los avisos solo funcionan con la app añadida a la pantalla de inicio (iOS 16.4 o posterior).
 - Una prenda clara fotografiada sobre un fondo claro sale con huecos.
 

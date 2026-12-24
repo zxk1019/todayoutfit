@@ -39,7 +39,7 @@ If you do not connect Dropbox, the data is only on your device: clearing your br
 
 In development. Tested in Chrome on Windows; it still needs thorough testing on Android and iPhone.
 
-- Dropbox sync has been tested with a simulated Dropbox; it still needs testing with the real one.
+- Sync has been tested with a real Dropbox, but with a simulated second device; it still needs testing between a real phone and computer.
 - On iPhone, notifications only work with the app added to the Home Screen (iOS 16.4 or later).
 - A light item photographed on a light background comes out with holes.
 
