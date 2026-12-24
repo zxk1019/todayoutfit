@@ -116,7 +116,7 @@ Una app nueva de Dropbox solo deja conectarse a su dueño hasta que se pulsa **E
 
 - [x] Diario: lo que llevaste cada día, con foto si quieres.
 - Descartado: detectar en la foto del diario la ropa que llevas. Se midieron dos modelos con licencia libre (YOLOS entrenados con Fashionpedia) con 72 fotos etiquetadas y, como mucho, el 45 % salía entero bien. Elegirla a mano son tres toques.
-- [x] Sincronizar ordenador y móvil con el Dropbox de cada usuario, sin guardar nada nosotros. Probado con un Dropbox real desde un ordenador, simulando el segundo dispositivo; falta probarlo entre un ordenador y un móvil de verdad.
+- [x] Sincronizar ordenador y móvil con el Dropbox de cada usuario, sin guardar nada nosotros. Probado con un Dropbox real entre un ordenador y un móvil Android; falta probarlo en un iPhone.
 - [x] Importar ropa de una tienda con la foto del producto: compartirla (Android) o pegarla (ordenador). Con el enlace no: de 18 tiendas probadas, solo 3 daban datos; las demás bloquean a los robots.
 - [x] App en español e inglés. README en inglés.
 
