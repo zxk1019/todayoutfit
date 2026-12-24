@@ -28,7 +28,8 @@ export default defineConfig({
         short_name: 'TODAYOUTFIT',
         description: 'Tu armario y que ponerte mañana segun el tiempo',
         lang: 'es',
-        theme_color: '#f2f2f7',
+        // Android pinta con el la barra de abajo del movil, y solo admite un color para los dos modos
+        theme_color: '#000000',
         background_color: '#f2f2f7',
         display: 'standalone',
         // Compartir una foto desde otra app (Android con la app instalada)
