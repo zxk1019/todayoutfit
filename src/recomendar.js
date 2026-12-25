@@ -64,8 +64,12 @@ export function recomendar({ prendas, tiempo, usos, valoraciones, excluir, fecha
   })
 
   const por = s => candidatas.filter(p => slot(p) === s)
-  if (!(por('arriba').length && por('abajo').length) && !por('completo').length) {
-    return { error: tr('Hace falta al menos una prenda de arriba y una de abajo disponibles (o un vestido).') }
+  const hayArriba = por('arriba').length > 0
+  const hayAbajo = por('abajo').length > 0
+  if (!(hayArriba && hayAbajo) && !por('completo').length) {
+    if (hayArriba) return { error: tr('Falta algo de abajo: no hay nada limpio que vaya con este tiempo.') }
+    if (hayAbajo) return { error: tr('Falta algo de arriba: no hay nada limpio que vaya con este tiempo.') }
+    return { error: tr('Falta algo de arriba y algo de abajo: no hay nada limpio que vaya con este tiempo.') }
   }
 
   // Cuando se llevo cada prenda por ultima vez, y que outfits se llevaron hace poco

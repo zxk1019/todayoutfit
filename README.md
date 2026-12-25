@@ -4,7 +4,7 @@
 
 App gratis y open source que sabe qué ropa tienes y cuál está en la cesta, y cada noche te propone qué ponerte mañana según el tiempo.
 
-![Recomendación para mañana y armario, en claro y en oscuro](docs/captura.png)
+![Recomendación para mañana, muñeco 3D y armario](docs/captura.png)
 
 Funciona en el navegador del móvil y del ordenador, y se puede instalar como app. No hace falta cuenta, ni claves, ni IA de pago.
 
@@ -44,7 +44,7 @@ Si no conectas Dropbox, los datos están solo en tu dispositivo: si borras los d
 
 ## Estado
 
-En desarrollo. Está probada en Chrome para Windows; falta probarla a fondo en Android y iPhone.
+En desarrollo. Está probada en Windows (Chrome) y en un móvil Android (Brave); falta probarla en un iPhone.
 
 - La sincronización está probada con un Dropbox real entre un ordenador y un móvil Android; falta probarla en un iPhone.
 - Usar tu propia IA está probado con DeepSeek; con Ollama y los demás servicios, no.

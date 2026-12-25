@@ -4,7 +4,7 @@
 
 A free, open source app that knows which clothes you own and which are in the laundry, and every evening suggests what to wear tomorrow based on the weather.
 
-![Suggestion for tomorrow and wardrobe, in light and dark mode](docs/captura.png)
+![Suggestion for tomorrow, 3D model and wardrobe](docs/captura.png)
 
 It runs in the browser on your phone and computer, and you can install it as an app. No account, no keys and no paid AI needed.
 
@@ -44,7 +44,7 @@ If you do not connect Dropbox, the data is only on your device: clearing your br
 
 ## Status
 
-In development. Tested in Chrome on Windows; it still needs thorough testing on Android and iPhone.
+In development. Tested on Windows (Chrome) and on an Android phone (Brave); it still needs testing on an iPhone.
 
 - Sync has been tested with a real Dropbox between a computer and an Android phone; it still needs testing on an iPhone.
 - Using your own AI has been tested with DeepSeek, but not with Ollama or the other services.

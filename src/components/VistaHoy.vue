@@ -208,6 +208,7 @@ async function cambiarPlan() {
         <template v-else-if="rec?.error">
           <p class="error">{{ rec.error }}</p>
           <button v-if="excluir.size" @click="excluir = new Set()">{{ tr('Volver a empezar') }}</button>
+          <button v-else @click="emit('ir', 'armario')">{{ tr('Ir al armario') }}</button>
         </template>
 
         <template v-else-if="rec">

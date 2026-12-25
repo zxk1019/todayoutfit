@@ -131,7 +131,7 @@ Un programa aparte, en [`probador/`](probador/README.md), que se abre en el orde
 - [x] Meter ropa con foto: foto de cama con varias prendas, quitar el fondo y detectar el tipo (bonito). Guía de cómo hacer la foto.
   - Los `.wasm` de onnxruntime (uno pasa del límite de 25 MiB) no se suben: las librerías los cargan desde su CDN (`public/.assetsignore`).
 - [x] Cesta: la ropa marcada vuelve a estar disponible al cabo de 1 día (2 en prendas que tardan en secarse, ajustable por prenda). Nada de lavadora.
-- [x] Notificación de la noche (ver arriba). Probada en local; falta publicarla y probarla en un iPhone.
+- [x] Notificación de la noche (ver arriba). Publicada; falta probarla en un móvil de verdad y en un iPhone.
 - [x] Recomendación por reglas:
   - Temperatura → si va sudadera o abrigo encima.
   - Lluvia → nada de zapatillas blancas ni de ante.

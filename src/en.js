@@ -47,7 +47,9 @@ export const EN = {
   // Recomendacion y tiempo
   'Va a llover: llevate paraguas.': 'It is going to rain: take an umbrella.',
   'He quitado la ropa que no va bien con lluvia.': 'I left out clothes that do not do well in the rain.',
-  'Hace falta al menos una prenda de arriba y una de abajo disponibles (o un vestido).': 'You need at least one top and one bottom available (or a dress).',
+  'Falta algo de abajo: no hay nada limpio que vaya con este tiempo.': 'A bottom is missing: nothing clean suits this weather.',
+  'Falta algo de arriba: no hay nada limpio que vaya con este tiempo.': 'A top is missing: nothing clean suits this weather.',
+  'Falta algo de arriba y algo de abajo: no hay nada limpio que vaya con este tiempo.': 'A top and a bottom are missing: nothing clean suits this weather.',
   'No quedan mas combinaciones con la ropa disponible.': 'There are no more combinations with the clothes available.',
   'Por la mañana hara {grados}°: llevate {prenda} y te la quitas luego.': 'It will be {grados}° in the morning: take this along and remove it later: {prenda}.',
   'No se ha podido cargar el tiempo. Revisa la conexion.': 'Could not load the weather. Check your connection.',
