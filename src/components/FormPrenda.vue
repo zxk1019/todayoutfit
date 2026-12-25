@@ -1,7 +1,7 @@
 <script setup>
-import { reactive, computed, ref } from 'vue'
+import { reactive, computed, ref, watch } from 'vue'
 import { db, borrar, disponible, pedirPersistencia } from '../db.js'
-import { TIPOS, COLORES, SLOTS, PRENDA_NUEVA, nombrePrenda } from '../catalogo.js'
+import { TIPOS, COLORES, SLOTS, PRENDA_NUEVA, formasDe, nombrePrenda } from '../catalogo.js'
 import { fechaLocal, sumarDias } from '../fechas.js'
 import { procesarFoto } from '../fotos.js'
 import { contarOutfits } from '../recomendar.js'
@@ -20,6 +20,14 @@ const tiposPorSlot = SLOTS.map(s => ({ ...s, tipos: Object.entries(TIPOS).filter
 // Para saber si merece la pena antes de comprarla
 const otras = useLive(() => db.prendas.toArray(), [])
 const combinaciones = computed(() => contarOutfits(otras.value, f))
+
+// Como es en el muñeco 3D. Cada tipo tiene sus opciones: al cambiarlo, lo que no vale vuelve a lo normal
+const formas = computed(() => formasDe(f.tipo))
+const conForma = ref(['largo', 'ajuste', 'manga'].some(campo => f[campo]))
+watch(() => f.tipo, () => {
+  f.manga = 0
+  for (const { campo, opciones } of formas.value) if (!opciones.some(([v]) => v === (f[campo] ?? 0))) f[campo] = 0
+})
 
 const llevaGrosor = computed(() => ['medio', 'abrigo'].includes(TIPOS[f.tipo].slot))
 
@@ -46,24 +54,30 @@ async function guardar(otra) {
 const procesando = ref('')
 const errorFoto = ref('')
 
-async function cambiarFoto(e) {
+// campo: 'foto' o 'fotoDetras'
+async function cambiarFoto(e, campo) {
   const archivo = e.target.files[0]
   e.target.value = ''
   if (!archivo) return
   errorFoto.value = ''
   procesando.value = tr('Preparando la foto...')
   try {
-    const piezas = await procesarFoto(archivo, { progreso: m => { procesando.value = m } })
+    const piezas = await procesarFoto(archivo, { una: true, progreso: m => { procesando.value = m } })
     // Si salen varios trozos, la prenda es el mas grande
     const mayor = piezas.reduce((a, b) => (b.area > a.area ? b : a))
-    f.foto = mayor.foto
-    if (!props.prenda) f.color = mayor.color
+    f[campo] = mayor.foto
+    if (!props.prenda && campo === 'foto') f.color = mayor.color
   } catch (err) {
     console.error(err)
     errorFoto.value = err.message || tr('No se ha podido procesar la foto.')
   } finally {
     procesando.value = ''
   }
+}
+
+function quitarFoto() {
+  f.foto = null
+  if (f.fotoDetras) f.fotoDetras = null // sin la de delante no sirve
 }
 
 async function borrarPrenda() {
@@ -98,10 +112,21 @@ async function borrarPrenda() {
     <div class="botones foto-botones">
       <label class="boton" :class="{ desactivado: procesando }">
         <Icono nombre="camara" />{{ tr(f.foto ? 'Cambiar foto' : 'Añadir foto') }}
-        <input type="file" accept="image/*" hidden :disabled="!!procesando" @change="cambiarFoto" />
+        <input type="file" accept="image/*" hidden :disabled="!!procesando" @change="cambiarFoto($event, 'foto')" />
       </label>
-      <button v-if="f.foto && !procesando" type="button" class="enlace" @click="f.foto = null">{{ tr('Quitar foto') }}</button>
+      <button v-if="f.foto && !procesando" type="button" class="enlace" @click="quitarFoto">{{ tr('Quitar foto') }}</button>
     </div>
+    <template v-if="f.foto && formas.length">
+      <div class="botones foto-botones">
+        <IconoPrenda v-if="f.fotoDetras" :prenda="{ ...f, foto: f.fotoDetras }" :tam="64" />
+        <label class="boton" :class="{ desactivado: procesando }">
+          <Icono nombre="camara" />{{ tr(f.fotoDetras ? 'Cambiar foto por detras' : 'Añadir foto por detras') }}
+          <input type="file" accept="image/*" hidden :disabled="!!procesando" @change="cambiarFoto($event, 'fotoDetras')" />
+        </label>
+        <button v-if="f.fotoDetras && !procesando" type="button" class="enlace" @click="f.fotoDetras = null">{{ tr('Quitar foto por detras') }}</button>
+      </div>
+      <p v-if="!f.fotoDetras" class="nota">{{ tr('Opcional: para que el muñeco 3D lleve la espalda de verdad.') }}</p>
+    </template>
     <p v-if="procesando" class="procesando" role="status"><span class="girando" aria-hidden="true"></span>{{ procesando }}</p>
     <p v-if="errorFoto" class="error">{{ errorFoto }}</p>
     </div>
@@ -134,6 +159,18 @@ async function borrarPrenda() {
         />
       </div>
     </fieldset>
+
+    <details v-if="formas.length" :open="conForma" @toggle="conForma = $event.target.open">
+      <summary>{{ tr('Forma en el muñeco 3D') }}</summary>
+      <fieldset v-for="{ campo, nombre, opciones } in formas" :key="campo">
+        <legend>{{ tr(nombre) }}</legend>
+        <div class="opciones">
+          <label v-for="[valor, texto] in opciones" :key="valor" class="opcion">
+            <input type="radio" :name="campo" :value="valor" :checked="(f[campo] ?? 0) === valor" @change="f[campo] = valor" /> {{ tr(texto) }}
+          </label>
+        </div>
+      </fieldset>
+    </details>
 
     <label>
       {{ tr('Nombre (opcional)') }}

@@ -8,6 +8,7 @@ const LADO_DIARIO = 1080 // lado maximo de la foto de cada dia
 const LADO_MASCARA = 256 // rejilla para separar las prendas
 const AREA_MINIMA = 0.01 // trozos mas pequeños que el 1% de la foto se ignoran
 const PASADAS = 3 // veces como mucho que se pasa el modelo buscando prendas
+const HUECO = 6 // celdas de la rejilla que pueden separar dos trozos de la misma prenda
 const FUERZA_MINIMA = 200 // en las pasadas extra, lo que el modelo ve flojo se toma por ruido
 
 function lienzo(ancho, alto) {
@@ -284,6 +285,26 @@ function trozosGrandes(alfa, ancho, alto, unir = 0) {
   return { ...res, celda, mw, interior }
 }
 
+// Una manga de otro color puede salir en otra pasada, y entre las dos queda una franja sin ver: la rellena
+function juntarTrozos(alfa, ancho, alto) {
+  const { etiquetas, grandes, celda, mw } = trozosGrandes(alfa, ancho, alto)
+  if (grandes.length < 2) return
+  const ids = new Set(grandes.map(g => g.id))
+  const franja = etiquetas.map((e, k) => {
+    if (e) return 0
+    const x = k % mw, y = (k - x) / mw
+    let uno = 0
+    for (let dy = -HUECO; dy <= HUECO; dy++) for (let dx = -HUECO; dx <= HUECO; dx++) {
+      const v = x + dx >= 0 && x + dx < mw ? etiquetas[(y + dy) * mw + x + dx] : 0
+      if (!ids.has(v)) continue
+      if (uno && v !== uno) return 1
+      uno = v
+    }
+    return 0
+  })
+  for (let y = 0; y < alto; y++) for (let x = 0; x < ancho; x++) if (franja[celda(x, y)]) alfa[y * ancho + x] = 255
+}
+
 // ---------- Color principal ----------
 
 function aLab(r, g, b) {
@@ -394,8 +415,9 @@ async function detectarTipo(canvas, progreso) {
 /**
  * Quita el fondo de la foto y separa cada prenda.
  * Devuelve [{ foto: Blob, color, tipo, area }] (tipo es '' si no se detecta)
+ * una: en la foto solo hay una prenda, asi que los trozos cercanos se juntan
  */
-export async function procesarFoto(archivo, { detectar = false, progreso = () => {} } = {}) {
+export async function procesarFoto(archivo, { detectar = false, una = false, progreso = () => {} } = {}) {
   // 1. Reducir la foto (las del movil son enormes)
   progreso(tr('Preparando la foto...'))
   const original = await createImageBitmap(archivo)
@@ -485,6 +507,8 @@ export async function procesarFoto(archivo, { detectar = false, progreso = () =>
     if (nuevos < AREA_MINIMA * ancho * alto) break
     for (let i = 0; i < nueva.length; i++) if (nueva[i] > alfa[i]) alfa[i] = nueva[i]
   }
+
+  if (una) juntarTrozos(alfa, ancho, alto)
 
   // La foto original con la transparencia de todas las pasadas
   const sinFondo = lienzo(ancho, alto)

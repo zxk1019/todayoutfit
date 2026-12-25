@@ -311,11 +311,13 @@ export function marcar(f, H, m) {
   m.marcas = new Float32Array(n * 4)
   m.hueco = new Float32Array(n)
   m.foto = new Float32Array(n * 4)
+  m.brazo = new Float32Array(n * 3)
   for (let i = 0; i < n; i++) {
     const x = m.puntos[i * 3], y = m.puntos[i * 3 + 1], z = m.puntos[i * 3 + 2]
     const a = m.normales[i * 3], b = m.normales[i * 3 + 1], c = m.normales[i * 3 + 2]
     m.marcas.set(f.marcas ? f.marcas(x, y, z) : [LEJOS, LEJOS, -LEJOS, 0], i * 4)
     m.foto.set(f.foto ? f.foto(x, y, z) : [x / H, z / H, y / H, 3], i * 4)
+    if (f.brazo) m.brazo.set(f.brazo(x, y, z), i * 3)
     let tapado = 0
     for (const d of [0.018 * H, 0.05 * H]) tapado += Math.max(0, 1 - f(x + a * d, y + b * d, z + c * d) / d)
     m.hueco[i] = 1 - 0.42 * Math.min(2, tapado)
@@ -535,22 +537,78 @@ const CALZADO = {
   sandalias: { suela: 0.01, tiras: true }
 }
 
-const VESTIDO = { manga: 0.22, bajo: 0.585, bajoFoto: 0.33, gordo: 0.009, recto: 0, arruga: 0.6 } // la parte de arriba; la de abajo es una falda
+const VESTIDO = { manga: 0.22, bajo: 0.585, gordo: 0.009, recto: 0, arruga: 0.6 } // la parte de arriba; la de abajo es una falda
 
 const mezclar = (a, b, t) => a + (b - a) * t
 
+// ---------- La forma elegida para cada prenda ----------
+// Una prenda es { tipo, largo, ajuste, manga }. largo y ajuste: -1 corta o ceñida, 0 como la plantilla, 1 larga o ancha.
+// manga: en las de manga corta, -1 sin mangas y 1 hasta el codo; en las de manga larga, -2 hasta el codo y -1 tres cuartos
+
+const HOMBROS = 0.815
+const CINTURA = 0.605
+const estirar = (arriba, bajo, largo, menos, mas) => arriba - (arriba - bajo) * [menos, 1, mas][largo + 1]
+
+function arribaDe({ tipo, largo = 0, ajuste = 0, manga = 0 }) {
+  const o = tipo === 'vestido' ? VESTIDO : ARRIBA[tipo]
+  if (!o) return null
+  const conManga = { ...o, manga: (o.manga <= 0.5 ? { '-1': 0, 1: 0.5 } : { '-2': 0.5, '-1': 0.78 })[manga] ?? o.manga }
+  if (tipo === 'vestido') return { ...conManga, bajoFoto: faldaDe({ tipo, largo, ajuste }).bajo }
+  return {
+    ...conManga,
+    bajo: estirar(HOMBROS, o.bajo, largo, 0.72, 1.16),
+    gordo: o.gordo + [-0.4 * o.gordo, 0, 0.015][ajuste + 1],
+    recto: [o.recto * 0.4, o.recto, 1][ajuste + 1],
+    bolsillo: largo < 0 && o.bolsillo !== 'pecho' ? undefined : o.bolsillo // en una corta no caben los de abajo
+  }
+}
+
+function abajoDe({ tipo, largo = 0, ajuste = 0 }) {
+  const o = ABAJO[tipo]
+  if (!o) return null
+  return {
+    ...o,
+    bajo: tipo === 'pantalon_corto' ? o.bajo - largo * 0.045 : o.bajo + (largo < 0 ? 0.045 : 0),
+    gordo: o.gordo + [-0.4 * o.gordo, 0, 0.005][ajuste + 1],
+    pernera: [0.002, o.pernera, o.pernera + 0.023][ajuste + 1]
+  }
+}
+
+function faldaDe({ tipo, largo = 0, ajuste = 0 }) {
+  const o = FALDAS[tipo]
+  if (!o) return null
+  return { ...o, bajo: estirar(CINTURA, o.bajo, largo, 0.78, tipo === 'vestido' ? 1.7 : 1.15), vuelo: o.vuelo + [-0.6 * o.vuelo, 0, 0.035][ajuste + 1] }
+}
+
+/** Lo que hace falta para poner la foto (ver estampado.js), en tanto por uno de la altura: lo largo que es lo que se ve, lo que mide media vuelta y por donde va la entrepierna */
+export function medidasPrenda(prenda) {
+  const arriba = arribaDe(prenda), abajo = abajoDe(prenda)
+  return {
+    largo: arriba ? HOMBROS - (arriba.bajoFoto ?? arriba.bajo) : 0,
+    vuelta: 0.3 + 0.04 * (prenda.ajuste ?? 0),
+    entrepierna: abajo ? (ENTREPIERNA - abajo.bajo) / (CINTURA - abajo.bajo) : 0
+  }
+}
+
 // La medida de una prenda segun lo que lleva debajo: cada capa va mas ancha que la anterior, para que no la atraviese
-function porEncima(o, debajo) {
-  o = { ...o }
-  let gordo = 0
-  for (const tipo of debajo) {
-    const d = tipo === 'vestido' ? VESTIDO : ARRIBA[tipo]
-    if (FALDAS[tipo]) o.falda = FALDAS[tipo]
+function porEncima(p, prendaDe, debajo) {
+  const o = { ...arribaDe(prendaDe) }
+  let gordo = 0, capas = 0, abajo
+  for (const prenda of debajo) {
+    const d = arribaDe(prenda)
+    o.falda = faldaDe(prenda) ?? o.falda
+    if (ABAJO[prenda.tipo] || FALDAS[prenda.tipo]) abajo = prenda
+    if (d) capas++
     if (!d) continue
     gordo = Math.max(d.gordo, gordo) + 0.009
     o.recto = Math.max(o.recto, d.recto)
   }
   o.gordo = Math.max(o.gordo, gordo)
+  // Con las formas de la plantilla ya cabe. Con otras (una camiseta ceñida o larga, un pantalon ancho) se apoya en lo de abajo
+  if (abajo && abajo.tipo !== 'vestido' && [prendaDe, ...debajo].some(q => q.largo || q.ajuste)) {
+    const f = abajoDe(abajo) ? parteAbajo(p, abajoDe(abajo)) : parteFalda(p, faldaDe(abajo))
+    o.apoyo = (x, y, z) => f(x, y, z) - (0.005 + 0.006 * capas) * p.H
+  }
   return o
 }
 
@@ -562,7 +620,6 @@ function pliegues(t, largo, lado, fuerza) {
 
 // Que punto del patron de la foto (ver estampado.js) le toca a cada punto de la prenda. Devuelve [x, z, altura, modo].
 // Modo 0: se envuelve alrededor del tronco. 1: igual, pero con mangas. 2: perneras, con x ya calculada. 3: tela sin dibujo. 4: solo el color
-const HOMBROS = 0.815
 const enElPatron = (funda, bajo, arriba, H, modo) => (x, y, z) => {
   const [a, b, c] = funda.medidas(y)
   return [x / a, (z - c) / b, (y / H - bajo) / (arriba - bajo), modo]
@@ -613,6 +670,7 @@ function parteArriba(p, o) {
   const tronco = (x, y, z) => {
     let d = unir(funda(x, y, z), gluteo(x, y, z), 0.05 * H)
     if (busto) d = unir(d, busto(x, y, z), 0.04 * H)
+    if (o.apoyo && y < 0.65 * H) d = unir(d, o.apoyo(x, y, z), 0.03 * H)
     if (muslo && y < 0.54 * H) d = unir(d, muslo(x, y, z), 0.02 * H)
     return d
   }
@@ -622,10 +680,13 @@ function parteArriba(p, o) {
     m = unir(m, manga2(x, y, z), 0.008 * H)
     return m + pliegues(porElBrazo(y), y / H, z / H, Math.min(0.0034, 0.0014 + o.gordo * 0.1) * H)
   }
+  // Sin mangas se corta por la sisa, que por debajo de la axila ya no toca el tronco
+  const sisa = y => hombro[0] * 0.9 + Math.max(0, 0.765 * H - y) * 1.5
   const f = (lado, y, z) => {
     const x = Math.abs(lado)
     let d = tronco(x, y, z)
-    d = unir(d, cortar(manga(x, y, z), -alFinal(x, y, z), K), juntaBrazo(y / H, 0.01, 0.034) * H)
+    if (!o.manga) d = cortar(d, x - sisa(y), K)
+    else d = unir(d, cortar(manga(x, y, z), -alFinal(x, y, z), K), juntaBrazo(y / H, 0.01, 0.034) * H)
     if (o.puños) d += 0.004 * H * (1 - paso01(y / H, o.bajo + 0.022, o.bajo + 0.045)) * (1 - paso01(x, hombro[0], codo[0])) // el elastico de abajo
     d = cortar(d, o.bajo * H - y, K)
     d = cortar(d, -hueco(x, y, z), K)
@@ -640,9 +701,9 @@ function parteArriba(p, o) {
   }[o.bolsillo]
   f.marcas = (lado, y, z) => {
     const x = Math.abs(lado)
-    const esManga = manga(x, y, z) < tronco(x, y, z)
-    const borde = Math.min(esManga ? alFinal(x, y, z) : y - o.bajo * H, hueco(x, y, z) + (o.solapa ? H : o.puños ? 0.02 * H : 0))
-    const costura = x - hombro[0] * 0.965 - (esManga ? 0 : Math.max(0, 0.765 * H - y) * 1.2) // la sisa, que abajo se mete en la axila
+    const esManga = o.manga > 0 && Math.max(manga(x, y, z), -alFinal(x, y, z)) < tronco(x, y, z) // pasado el puño ya no hay manga
+    const borde = Math.min(esManga ? alFinal(x, y, z) : y - o.bajo * H, o.manga ? H : sisa(y) - x, hueco(x, y, z) + (o.solapa ? H : o.puños ? 0.02 * H : 0))
+    const costura = !o.manga ? LEJOS : x - hombro[0] * 0.965 - (esManga ? 0 : Math.max(0, 0.765 * H - y) * 1.2) // la sisa, que abajo se mete en la axila
     let capa = -1
     if (z > 0 && !esManga) {
       if (o.tapeta !== undefined) capa = Math.max(capa, Math.min(0.0105 * H - x, y - o.tapeta * H))
@@ -655,6 +716,18 @@ function parteArriba(p, o) {
     return [borde, costura, capa, esManga ? Math.min(1, Math.max(0.02, porElBrazo(y))) : 0]
   }
   f.foto = enElPatron(funda, o.bajoFoto ?? o.bajo, HOMBROS, H, 1)
+  // Por donde va de la manga (0 en el hombro, 1 en el puño), cuanto se ha dado la vuelta al brazo (0 por fuera, 1 por dentro) y si es por delante
+  const hastaCodo = Math.hypot(...[0, 1, 2].map(i => codo[i] - hombro[i]))
+  const total = Math.max(0.01 * H, t * largo + (corta ? 0 : hastaCodo))
+  f.brazo = (lado, y, z) => {
+    const [desde, hasta] = y > codo[1] ? [hombro, codo] : [codo, muneca]
+    const l = Math.hypot(...[0, 1, 2].map(i => hasta[i] - desde[i]))
+    const e = [0, 1, 2].map(i => (hasta[i] - desde[i]) / l)
+    const q = [Math.abs(lado) - desde[0], y - desde[1], z - desde[2]]
+    const k = q[0] * e[0] + q[1] * e[1] + q[2] * e[2]
+    const [a, b, c] = q.map((v, i) => v - k * e[i])
+    return [(k + (y > codo[1] ? 0 : hastaCodo)) / total, Math.abs(Math.atan2(c, b * e[0] - a * e[1])) / Math.PI, c / H]
+  }
   return f
 }
 
@@ -708,7 +781,7 @@ function parteAbajo(p, o) {
   const H = p.H
   const g = o.gordo * H
   const arriba = 0.006 * H // en la cadera va ceñido, para caber debajo de lo de arriba
-  const cintura = 0.605 * H
+  const cintura = CINTURA * H
   const base = columna(p.tronco)
   // Baja un poco mas que el cuerpo para tapar la entrepierna
   const funda = columna([0.435, 0.505, 0.56, 0.62].map(f => { const [a, b, c] = base.medidas(f * H); return [f * H, a + arriba, b + arriba, c] }))
@@ -825,15 +898,16 @@ function delante(f, y, H, x = 0) {
 
 /**
  * Las piezas que hay que dibujar para una prenda: [{ f, caja, tono }]
- * debajo: los tipos de lo que lleva por debajo, de dentro a fuera. tapada: si lleva algo encima
+ * prenda: { tipo, largo, ajuste, manga }. debajo: lo que lleva por debajo, de dentro a fuera. tapada: si lleva algo encima
  * tono: 'tela', 'clara' y 'oscura' (suelas, botones), segun el color de la prenda
  */
-export function vestir(p, tipo, debajo = [], tapada = false) {
+export function vestir(p, prenda, debajo = [], tapada = false) {
+  const { tipo } = prenda
   const H = p.H
   const lado = p.muneca[0] + 0.09 * H
   const caja = (y0, y1, x = lado, z = 0.26) => [x, y0 * H, y1 * H, z * H]
   const piezas = []
-  const o = ARRIBA[tipo] && porEncima(ARRIBA[tipo], debajo)
+  const o = ARRIBA[tipo] && porEncima(p, prenda, debajo)
   const arruga = (o?.arruga ?? 1) * (tapada ? 0.35 : 1)
   if (o) {
     const f = parteArriba(p, o)
@@ -851,9 +925,11 @@ export function vestir(p, tipo, debajo = [], tapada = false) {
     if (o.cierre && !o.abierta) piezas.push({ lineas: [baja(-0.008, 0.505, o.cierre + 0.01)], radio: 0.0012 * H, tono: 'oscura', arruga })
     if (o.cordones) piezas.push({ lineas: [baja(0.017, 0.715, 0.808), baja(-0.017, 0.705, 0.808)], radio: 0.0024 * H, tono: 'clara', arruga })
   }
-  if (ABAJO[tipo]) piezas.push({ f: parteAbajo(p, ABAJO[tipo]), caja: caja(ABAJO[tipo].bajo - 0.02, 0.63, 0.2 * H * Math.max(1, p.cadera[3] / (0.05 * H)), 0.24), tono: 'tela', fino: 0.8, arruga: ABAJO[tipo].arruga, elastico: ABAJO[tipo].puños && 0.024 })
-  if (FALDAS[tipo]) piezas.push({ f: parteFalda(p, FALDAS[tipo]), caja: caja(FALDAS[tipo].bajo - 0.02, 0.63, p.tronco[1][1] + 0.12 * H, 0.26), tono: 'tela', arruga: FALDAS[tipo].arruga })
-  if (tipo === 'vestido') piezas.push({ f: parteArriba(p, VESTIDO), caja: caja(0.57, 0.87), tono: 'tela', fino: 0.8, arruga: VESTIDO.arruga * (tapada ? 0.35 : 1) }, { f: Object.assign(parteCuello(p, { gordo: 0.009, cuello: 'redondo' }), soloColor), caja: caja(0.79, 0.88, 0.1 * H, 0.1), tono: 'tela', fino: 0.36 })
+  const abajo = abajoDe(prenda)
+  if (abajo) piezas.push({ f: parteAbajo(p, abajo), caja: caja(abajo.bajo - 0.02, 0.63, 0.2 * H * Math.max(1, p.cadera[3] / (0.05 * H)), 0.24), tono: 'tela', fino: 0.8, arruga: abajo.arruga, elastico: abajo.puños && 0.024 })
+  const falda = faldaDe(prenda)
+  if (falda) piezas.push({ f: parteFalda(p, falda), caja: caja(falda.bajo - 0.02, 0.63, p.tronco[1][1] + 0.12 * H, 0.26), tono: 'tela', arruga: falda.arruga })
+  if (tipo === 'vestido') piezas.push({ f: parteArriba(p, arribaDe(prenda)), caja: caja(0.57, 0.87), tono: 'tela', fino: 0.8, arruga: VESTIDO.arruga * (tapada ? 0.35 : 1) }, { f: Object.assign(parteCuello(p, { gordo: 0.009, cuello: 'redondo' }), soloColor), caja: caja(0.79, 0.88, 0.1 * H, 0.1), tono: 'tela', fino: 0.36 })
   const c = CALZADO[tipo]
   if (c) {
     const x = p.tobillo[0] + 0.07 * H

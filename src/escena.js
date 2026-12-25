@@ -29,6 +29,7 @@ function geometria({ malla: m, bolas, lineas, radio }) {
   g.setAttribute('marcas', new BufferAttribute(m.marcas, 4))
   g.setAttribute('hueco', new BufferAttribute(m.hueco, 1))
   g.setAttribute('foto', new BufferAttribute(m.foto, 4))
+  g.setAttribute('brazo', new BufferAttribute(m.brazo, 3))
   if (m.uv) g.setAttribute('uv', new BufferAttribute(m.uv, 2))
   g.setIndex(new BufferAttribute(m.caras, 1))
   return g
@@ -36,13 +37,17 @@ function geometria({ malla: m, bolas, lineas, radio }) {
 
 // Lo que lleva una prenda por debajo y por encima, para calcular su forma
 const CAPAS = ['abajo', 'arriba', 'completo', 'medio', 'abrigo']
-function capaDe({ tipo }, prendas) {
-  const capa = t => CAPAS.indexOf(TIPOS[t].slot)
-  const tipos = prendas.map(p => p.tipo).filter(t => capa(t) >= 0).sort((a, b) => capa(a) - capa(b))
-  // de abajo solo importan las faldas, que tienen vuelo
-  const debajo = capa(tipo) > 0 ? tipos.filter(t => capa(t) < capa(tipo) && (capa(t) > 0 || t.startsWith('falda'))) : []
-  const tapada = capa(tipo) > 0 && tipos.some(t => capa(t) > capa(tipo))
-  return { tipo, debajo, tapada, clave: [tipo, ...debajo, tapada].join() }
+const capa = p => CAPAS.indexOf(TIPOS[p.tipo].slot)
+function capaDe(prenda, prendas) {
+  const deTela = prendas.filter(p => capa(p) >= 0).sort((a, b) => capa(a) - capa(b))
+  // Debajo de otra cosa, una prenda ancha se aplasta
+  const forma = ({ tipo, largo = 0, ajuste = 0, manga = 0 }, tapada) => ({ tipo, largo, ajuste: tapada ? Math.min(0, ajuste) : ajuste, manga })
+  // de abajo solo importan las faldas, que tienen vuelo, o si alguna de las dos no es de la forma normal
+  const cambiada = p => p.largo || p.ajuste
+  const debajo = capa(prenda) > 0 ? deTela.filter(p => capa(p) < capa(prenda) && (capa(p) > 0 || p.tipo.startsWith('falda') || deTela.some(cambiada))).map(p => forma(p, capa(p) > 0)) : []
+  const tapada = capa(prenda) > 0 && deTela.some(p => capa(p) > capa(prenda))
+  const mia = forma(prenda, tapada)
+  return { tipo: prenda.tipo, forma: mia, debajo, tapada, clave: JSON.stringify([mia, debajo, tapada]) }
 }
 
 export function crearEscena(lienzo, fino) {
@@ -152,21 +157,26 @@ export function crearEscena(lienzo, fino) {
 
   // Los patrones sacados de las fotos: se guardan los del outfit que se ve
   const patrones = new Map()
-  const claveFoto = p => [p.id, p.foto.size, p.tipo, p.color].join()
+  const soltarPatron = t => {
+    t?.cuerpo.dispose()
+    t?.mangas?.dispose()
+  }
+  const claveFoto = p => [p.id, p.foto.size, p.fotoDetras?.size, p.tipo, p.color, p.largo, p.ajuste].join()
   async function traerPatrones(prendas) {
     const conFoto = prendas.filter(p => p.foto)
     const claves = conFoto.map(claveFoto)
     for (const [clave, t] of patrones) {
       if (claves.includes(clave)) continue
-      t?.textura.dispose()
+      soltarPatron(t)
       patrones.delete(clave)
     }
     await Promise.all(conFoto.map(async (p, i) => {
       if (patrones.has(claves[i])) return
       const patron = await leerEstampado(p).catch(e => console.error(e)) // si la foto falla, sale con su color
-      if (patron) {
-        patron.textura = new CanvasTexture(patron.lienzo)
-        patron.textura.colorSpace = SRGBColorSpace
+      for (const parte of ['cuerpo', 'mangas']) {
+        if (!patron?.[parte]) continue
+        patron[parte] = new CanvasTexture(patron[parte])
+        patron[parte].colorSpace = SRGBColorSpace
       }
       patrones.set(claves[i], patron)
     }))
@@ -187,8 +197,8 @@ export function crearEscena(lienzo, fino) {
     const pelo = { clave: ['pelo', aspecto.pelo, conCuello].join(), tipo: 'pelo', estilo: aspecto.pelo, tapada: conCuello }
     const pedidos = [{ clave: 'cuerpo', tipo: 'cuerpo' }, pelo, ...prendas.map(prenda => ({ prenda, ...capaDe(prenda, prendas) }))]
     const faltan = pedidos.filter((q, i) => !formas.has(q.clave) && pedidos.findIndex(o => o.clave === q.clave) === i)
-    await Promise.all([traerPatrones(prendas), ...faltan.map(async ({ clave, tipo, debajo, tapada, estilo }, i) => {
-      const piezas = await calcular(talleres[i % talleres.length], { medidas, tipo, debajo, tapada, estilo, puntos: fino ? 170 : 130 })
+    await Promise.all([traerPatrones(prendas), ...faltan.map(async ({ clave, tipo, forma, debajo, tapada, estilo }, i) => {
+      const piezas = await calcular(talleres[i % talleres.length], { medidas, tipo, prenda: forma, debajo, tapada, estilo, puntos: fino ? 170 : 130 })
       formas.set(clave, piezas.map(p => ({ g: geometria(p), tono: p.tono, aspereza: p.malla ? 0.75 : 0.5 })))
     })])
     if (mia !== vez) return false
@@ -231,7 +241,7 @@ export function crearEscena(lienzo, fino) {
       vaciar()
       for (const m of muestras) m.material.dispose()
       cara.dispose()
-      for (const t of patrones.values()) t?.textura.dispose()
+      for (const t of patrones.values()) soltarPatron(t)
       pintor.dispose()
       pintor.forceContextLoss()
     }

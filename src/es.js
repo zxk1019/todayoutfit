@@ -1,5 +1,8 @@
 // Los textos en español que llevan acento. En el codigo van sin el, y los que no estan aqui salen tal cual
 export const ES = {
+  'Añadir foto por detras': 'Añadir foto por detrás',
+  'Cambiar foto por detras': 'Cambiar foto por detrás',
+  'Quitar foto por detras': 'Quitar foto por detrás',
   '¿Que llevaste ayer y que pusiste en la cesta?': '¿Qué llevaste ayer y qué pusiste en la cesta?',
   '¿Que has llevado hoy y que has puesto en la cesta?': '¿Qué has llevado hoy y qué has puesto en la cesta?',
   'Para recomendarte segun el tiempo, elige tu ciudad.': 'Para recomendarte según el tiempo, elige tu ciudad.',

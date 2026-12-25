@@ -38,10 +38,12 @@ const VERTICE = /* glsl */ `
 attribute vec4 marcas;
 attribute float hueco;
 attribute vec4 foto;
+attribute vec3 brazo;
 varying vec4 vMarcas;
 varying float vHueco;
 varying vec3 vSitio;
 varying vec4 vFoto;
+varying vec3 vBrazo;
 `
 
 const FUNCIONES = /* glsl */ `
@@ -49,11 +51,12 @@ varying vec4 vMarcas; // hasta el bajo, hasta la costura, dentro de un bolsillo 
 varying float vHueco;
 varying vec3 vSitio;
 varying vec4 vFoto;
+varying vec3 vBrazo;
 uniform float uH, uTejido, uBanda, uElastico;
 uniform vec3 uHilo;
-uniform sampler2D uFoto;
+uniform sampler2D uFoto, uMangas;
 uniform vec3 uBase;
-uniform float uConFoto, uLisa;
+uniform float uConFoto, uLisa, uConDetras, uConMangas;
 
 float azar(vec3 p) { p = fract(p * vec3(0.1031, 0.1030, 0.0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
 float ruido(vec3 p) {
@@ -65,10 +68,21 @@ float ruido(vec3 p) {
 // Un dibujo repetido que se borra cuando es mas fino que los pixeles, para que no haga aguas
 float onda(float fase) { return sin(fase) * (1.0 - smoothstep(0.9, 2.2, fwidth(fase))); }
 
-// El color de la prenda en la foto. Delante, la foto tal cual. Detras y en las mangas no se sabe lo que hay:
-// se repite la tela de los lados, que no suele llevar el dibujo
-vec3 deLaFoto(bool manga) {
+// Un punto de una de las caras que hay puestas en fila en la textura, sin coger nada de la de al lado
+vec3 deLaCara(sampler2D t, float cara, float caras, vec2 c, float nivel) {
+  float margen = min(0.4, 0.5 * exp2(nivel) / 512.0);
+  c = clamp(c, vec2(margen * caras * 0.5, margen), 1.0 - vec2(margen * caras * 0.5, margen));
+  return textureLod(t, vec2((cara + c.x) / caras, c.y), nivel).rgb;
+}
+
+// El color de la prenda en la foto. Delante, la foto tal cual. Detras, la de la espalda; si no la hay no se sabe
+// lo que lleva, y se repite la tela de los lados, que no suele tener el dibujo. En las mangas, igual
+vec3 deLaFoto(bool manga, float costura) {
   if (vFoto.w > 3.5) return uBase;
+  if (manga && uConMangas > 0.5) {
+    float cara = (vSitio.x > 0.0 ? 1.0 : 0.0) + (vBrazo.z < 0.0 ? 2.0 : 0.0);
+    return deLaCara(uMangas, cara, 4.0, vec2(vBrazo.y, 1.0 - vBrazo.x), log2(max(1.0, fwidth(vBrazo.x) * 512.0)));
+  }
   float nivel = log2(max(1.0, fwidth(vFoto.z) * 512.0));
   vec2 c = vFoto.xz;
   c.y = 1.0 - abs(1.0 - c.y); // en lo alto del hombro la tela sigue hacia atras
@@ -78,12 +92,13 @@ vec3 deLaFoto(bool manga) {
   else if (vFoto.w < 1.5) {
     float vuelta = atan(vFoto.x, vFoto.y) / 3.14159265;
     vuelta += 0.028 * sin(vuelta * 6.2831853); // el cuerpo es mas ancho que hondo: por delante se avanza mas deprisa
+    if (uConDetras > 0.5 && abs(vuelta) > 0.5) return deLaCara(uFoto, 1.0, 2.0, vec2(vuelta > 0.0 ? vuelta - 0.5 : vuelta + 1.5, c.y), nivel);
     float detras = max(0.0, abs(vuelta) - 0.5);
-    tela = smoothstep(0.42, 0.5, abs(vuelta));
+    tela = uConDetras > 0.5 ? 0.0 : smoothstep(0.42, 0.5, abs(vuelta));
     c.x = 0.5 + sign(vuelta) * (detras > 0.0 ? 0.5 - 0.25 * (1.0 - abs(detras * 4.0 - 1.0)) : abs(vuelta));
   }
-  vec3 foto = textureLod(uFoto, clamp(c, 0.004, 0.996), nivel).rgb;
-  return mix(foto, uBase, tela * uLisa);
+  else if (uConDetras > 0.5 && costura < 0.0) return deLaCara(uFoto, 1.0, 2.0, vec2(1.0 - c.x, c.y), nivel); // el pantalon por detras
+  return mix(deLaCara(uFoto, 0.0, 2.0, c, nivel), uBase, tela * uLisa);
 }
 
 float raya(float d, float ancho) { return smoothstep(ancho, ancho * 0.3, abs(d)); }
@@ -117,7 +132,7 @@ vec4 m = vec4(vMarcas.xyz / uH, vMarcas.w);
 bool conFoto = uConFoto > 0.5;
 if (conFoto) { // los bolsillos y el tejido ya salen en la foto
   m.z = -1.0;
-  diffuseColor.rgb = deLaFoto(m.w > 0.001 && vFoto.w > 0.5);
+  diffuseColor.rgb = deLaFoto(m.w > 0.001 && vFoto.w > 0.5, m.y);
 }
 vec3 sitio = vSitio / uH;
 float grano = mix(azar(floor(sitio * 800.0)), 0.5, smoothstep(0.7, 2.0, length(fwidth(sitio)) * 800.0));
@@ -150,7 +165,7 @@ diffuseColor.rgb *= 1.0 - 0.35 * smoothstep(-0.0035, -0.0004, m.z) * step(m.z, 0
 diffuseColor.rgb *= mix(0.22, 1.0, smoothstep(0.0, 0.0011, m.x)); // el canto del bajo se ve oscuro, como si estuviera hueco
 `
 
-// patron: { textura, base, lisa } sacado de la foto de la prenda, si tiene (ver estampado.js)
+// patron: { cuerpo, mangas, detras, base, lisa } sacado de la foto de la prenda, si tiene (ver estampado.js)
 export function crearTela(tipo, color, H, patron = null) {
   const t = TELAS[tipo]
   const c = new Color(color)
@@ -158,7 +173,10 @@ export function crearTela(tipo, color, H, patron = null) {
   const material = new MeshStandardMaterial({ color: c, roughness: 0.92 - (t.brillo ?? 0) })
   const datos = {
     uH: { value: H },
-    uFoto: { value: patron?.textura ?? null },
+    uFoto: { value: patron?.cuerpo ?? null },
+    uMangas: { value: patron?.mangas ?? null },
+    uConDetras: { value: patron?.detras ? 1 : 0 },
+    uConMangas: { value: patron?.mangas ? 1 : 0 },
     uBase: { value: new Color(patron?.base ?? '#ffffff') },
     uLisa: { value: patron?.lisa ? 1 : 0 },
     uConFoto: { value: patron ? 1 : 0 },
@@ -169,7 +187,7 @@ export function crearTela(tipo, color, H, patron = null) {
   }
   material.onBeforeCompile = s => {
     Object.assign(s.uniforms, datos)
-    s.vertexShader = VERTICE + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvMarcas = marcas; vHueco = hueco; vSitio = position; vFoto = foto;')
+    s.vertexShader = VERTICE + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvMarcas = marcas; vHueco = hueco; vSitio = position; vFoto = foto; vBrazo = brazo;')
     s.fragmentShader = s.fragmentShader
       .replace('#include <common>', '#include <common>\n' + FUNCIONES)
       .replace('#include <color_fragment>', COLOR)

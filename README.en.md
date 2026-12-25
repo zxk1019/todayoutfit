@@ -25,7 +25,7 @@ It runs in the browser on your phone and computer, and you can install it as an 
 - **Phone and computer in sync (optional):** through your own Dropbox.
 - **Backup:** export and import everything in one file.
 - **Your own AI (optional extra):** with your own key or Ollama, ask for things like "something for a date". The app works just as well without it.
-- **3D model:** a mannequin with roughly your height, weight and any measurements you want to add, wearing the outfit. You also choose the skin, hair, eyes and mouth. Items with a photo show their print on the front; the back and sleeves, which the photo doesn't show, are approximate, and shoes only get their color.
+- **3D model:** a mannequin with roughly your height, weight and any measurements you want to add, wearing the outfit. You also choose the skin, hair, eyes and mouth. Items with a photo show their print, sleeves included, and a second photo adds the real back. You choose whether each item is short or long, tight or loose. Shoes only get their color.
 - **Virtual try-on (optional extra):** puts the clothes on a photo of you, using a [program](probador/README.md) (instructions in Spanish) for computers with an NVIDIA graphics card.
 - **In English, Spanish, French and Chinese.**
 

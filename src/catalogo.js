@@ -71,7 +71,21 @@ export const COLORES = {
   naranja: { nombre: 'Naranja', hex: '#e8772e', neutro: false }
 }
 
-export const PRENDA_NUEVA = { nombre: '', tipo: 'camiseta', color: 'negro', foto: null, grosor: 'normal', evitaLluvia: false, diasSecado: 1, cesta: null, precio: null }
+// Las formas que se pueden elegir para el muñeco (lo que hace cada una esta en muneco.js)
+const MANGA_CORTA = ['camiseta', 'polo', 'top_deporte', 'vestido']
+export function formasDe(tipo) {
+  const { slot } = TIPOS[tipo]
+  if (slot === 'calzado') return []
+  const pantalonLargo = slot === 'abajo' && tipo !== 'pantalon_corto' && !tipo.startsWith('falda')
+  const formas = [
+    { campo: 'largo', nombre: 'Largo de la prenda', opciones: pantalonLargo ? [[-1, 'Tobillero'], [0, 'Normal']] : [[-1, 'Corta'], [0, 'Normal'], [1, 'Larga']] },
+    { campo: 'ajuste', nombre: 'Ajuste', opciones: [[-1, 'Ceñida'], [0, 'Normal'], [1, 'Ancha']] }
+  ]
+  if (slot !== 'abajo') formas.push({ campo: 'manga', nombre: 'Mangas', opciones: MANGA_CORTA.includes(tipo) ? [[-1, 'Sin mangas'], [0, 'Normal'], [1, 'Por el codo']] : [[-2, 'Por el codo'], [-1, 'Tres cuartos'], [0, 'Normal']] })
+  return formas
+}
+
+export const PRENDA_NUEVA = { nombre: '', tipo: 'camiseta', color: 'negro', foto: null, fotoDetras: null, largo: 0, ajuste: 0, manga: 0, grosor: 'normal', evitaLluvia: false, diasSecado: 1, cesta: null, precio: null }
 
 export function nombrePrenda(p) {
   return p.nombre || `${tr(TIPOS[p.tipo].nombre)} - ${tr(COLORES[p.color].nombre).toLowerCase()}`

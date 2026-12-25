@@ -5,7 +5,8 @@ import { sumarDias } from './fechas.js'
 // strict: cada cambio se escribe en el disco al momento. Si no, un apagon puede romper la base de datos y Chrome la borra entera
 export const db = new Dexie('armario', { chromeTransactionDurability: 'strict' })
 
-// prendas: { nombre, tipo, color, grosor, evitaLluvia, diasSecado, cesta: 'YYYY-MM-DD' | null, precio, foto }
+// prendas: { nombre, tipo, color, grosor, evitaLluvia, diasSecado, cesta: 'YYYY-MM-DD' | null, precio, foto, fotoDetras }
+//   y para el muñeco: largo, ajuste, manga (ver muneco.js)
 // outfits: un outfit por dia { fecha, prendaIds, extraId, notas, estado: 'plan' | 'llevado', foto }
 // valoraciones: { prendaIds, valor: 1 | -1, fecha }
 // ajustes: { clave, valor }
@@ -17,7 +18,7 @@ db.version(1).stores({
 })
 
 // ---------- Para sincronizar (sincronizar.js) ----------
-// mod: cuando se cambio cada registro. fotoHash: nombre de su foto en Dropbox, null si aun no se ha calculado
+// mod: cuando se cambio cada registro. fotoHash y fotoDetrasHash: nombre de cada foto en Dropbox, null si aun no se ha calculado
 // borrados: { clave: 'prendas:12', mod }
 
 // Los ids tienen que ser distintos en cada dispositivo: salen de la hora, y asi siguen en orden
@@ -61,13 +62,14 @@ for (const t of ['prendas', 'outfits', 'valoraciones', 'ajustes']) {
     if (propio(clave ?? obj.clave, tx)) return
     obj.mod = Date.now()
     if (t === 'prendas' || t === 'outfits') obj.fotoHash = null
+    if (t === 'prendas') obj.fotoDetrasHash = null
     alCambiar()
     if (clave === undefined && t !== 'ajustes') return nuevoId()
   })
   db[t].hook('updating', (cambios, clave, obj, tx) => {
     if (propio(clave, tx)) return
     alCambiar()
-    return { mod: Date.now(), ...('foto' in cambios && { fotoHash: null }) }
+    return { mod: Date.now(), ...('foto' in cambios && { fotoHash: null }), ...('fotoDetras' in cambios && { fotoDetrasHash: null }) }
   })
 }
 

@@ -19,7 +19,7 @@ export async function exportar() {
   const datos = { app: 'armario', version: 1, exportado: new Date().toISOString() }
   for (const t of TABLAS) datos[t] = await db[t].toArray()
   for (const p of [...datos.prendas, ...datos.outfits]) {
-    if (p.foto) p.foto = await blobATexto(p.foto)
+    for (const campo of ['foto', 'fotoDetras']) if (p[campo] instanceof Blob) p[campo] = await blobATexto(p[campo])
   }
   const blob = new Blob([JSON.stringify(datos)], { type: 'application/json' })
   const a = document.createElement('a')
@@ -36,7 +36,7 @@ export async function importar(archivo) {
     throw new Error(tr('Este archivo no es una copia de TODAYOUTFIT'))
   }
   for (const p of [...datos.prendas, ...(datos.outfits ?? [])]) {
-    if (typeof p.foto === 'string') p.foto = await (await fetch(p.foto)).blob()
+    for (const campo of ['foto', 'fotoDetras']) if (typeof p[campo] === 'string') p[campo] = await (await fetch(p[campo])).blob()
   }
   await db.transaction('rw', [...TABLAS, 'borrados'].map(t => db[t]), async () => {
     // Lo que habia queda como borrado, para que al sincronizar no vuelva desde Dropbox

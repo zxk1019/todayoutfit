@@ -9,7 +9,9 @@ import { conectado, desconectar, bajar, subir, borrarArchivo, Conflicto, SinPerm
 const DATOS = '/datos.json'
 const VERSION = 1
 const TABLAS = ['prendas', 'outfits', 'valoraciones', 'ajustes', 'borrados']
-const CON_FOTO = ['prendas', 'outfits']
+// Las fotos de cada tabla. La huella de cada una esta en el mismo campo acabado en Hash
+const FOTOS = { prendas: ['foto', 'fotoDetras'], outfits: ['foto'] }
+const TODAS = Object.entries(FOTOS).flatMap(([t, campos]) => campos.map(campo => [t, campo, `${campo}Hash`]))
 const rutaFoto = hash => `/fotos/${hash}`
 
 export const estado = reactive({ conectado: conectado(), trabajando: false, error: '', ultima: null })
@@ -33,39 +35,40 @@ async function huella(foto) {
 }
 
 async function ponerHuellas() {
-  for (const t of CON_FOTO) {
-    for (const r of await db[t].filter(x => x.foto && !x.fotoHash).toArray()) {
-      const fotoHash = await huella(r.foto)
+  for (const [t, campo, conHash] of TODAS) {
+    for (const r of await db[t].filter(x => x[campo] && !x[conHash]).toArray()) {
+      // Una version antigua de la app guarda la huella de la foto de detras tal como viene de Dropbox, sin bajar la foto
+      const cambios = typeof r[campo] === 'string' ? { [campo]: null, [conHash]: r[campo] } : { [conHash]: await huella(r[campo]) }
       await transaccion([t], async () => {
         // Si mientras tanto ha cambiado, se hara en la siguiente vuelta
-        if ((await db[t].get(r.id))?.mod === r.mod) await db[t].update(r.id, { fotoHash })
+        if ((await db[t].get(r.id))?.mod === r.mod) await db[t].update(r.id, cambios)
       })
     }
   }
 }
 
-const fotosDe = datos => new Set(CON_FOTO.flatMap(t => (datos?.[t] ?? []).map(r => r.foto)).filter(Boolean))
+const fotosDe = datos => new Set(TODAS.flatMap(([t, campo]) => (datos?.[t] ?? []).map(r => r[campo])).filter(Boolean))
 
 async function buscarFoto(hash) {
-  for (const t of CON_FOTO) {
-    const r = await db[t].filter(x => x.foto && x.fotoHash === hash).first()
-    if (r) return r.foto
+  for (const [t, campo, conHash] of TODAS) {
+    const r = await db[t].filter(x => x[campo] && x[conHash] === hash).first()
+    if (r) return r[campo]
   }
   return null
 }
 
 // Las que aqui solo tienen la huella porque vienen de otro dispositivo
 async function bajarFotos() {
-  for (const t of CON_FOTO) {
-    for (const { id, fotoHash } of await db[t].filter(x => !x.foto && x.fotoHash).toArray()) {
-      let foto = await buscarFoto(fotoHash)
+  for (const [t, campo, conHash] of TODAS) {
+    for (const { id, [conHash]: hash } of await db[t].filter(x => !x[campo] && x[conHash]).toArray()) {
+      let foto = await buscarFoto(hash)
       if (!foto) {
-        const r = await bajar(rutaFoto(fotoHash))
+        const r = await bajar(rutaFoto(hash))
         if (!r) continue // otro dispositivo la acaba de quitar
-        foto = new Blob([r.blob], { type: `image/${fotoHash.split('.')[1]}` })
+        foto = new Blob([r.blob], { type: `image/${hash.split('.')[1]}` })
       }
       await transaccion([t], async () => {
-        if ((await db[t].get(id))?.fotoHash === fotoHash) await db[t].update(id, { foto })
+        if ((await db[t].get(id))?.[conHash] === hash) await db[t].update(id, { [campo]: foto })
       })
     }
   }
@@ -74,16 +77,18 @@ async function bajarFotos() {
 // ---------- Datos ----------
 
 // Como va cada registro en datos.json: la huella en vez de la foto. El id de un outfit no sale: lo identifica la fecha
-function paraSubir(tabla, { foto, fotoHash, ...r }) {
+function paraSubir(tabla, { foto, fotoHash, fotoDetras, fotoDetrasHash, ...r }) {
   if (tabla === 'outfits') delete r.id
-  return CON_FOTO.includes(tabla) ? { ...r, foto: fotoHash ?? null } : r
+  if (!FOTOS[tabla]) return r
+  // Sin foto de detras no se pone el campo: asi las prendas de antes siguen iguales
+  return { ...r, foto: fotoHash ?? null, ...(fotoDetrasHash && { fotoDetras: fotoDetrasHash }) }
 }
 
 function aplicar(remoto) {
   return transaccion(TABLAS, async () => {
     const local = {}
     for (const t of TABLAS) local[t] = await db[t].toArray()
-    if (CON_FOTO.some(t => local[t].some(r => r.foto && !r.fotoHash))) throw new Repetir()
+    if (TODAS.some(([t, campo, conHash]) => local[t].some(r => r[campo] && !r[conHash]))) throw new Repetir()
     local.ajustes = local.ajustes.filter(a => !AJUSTES_LOCALES.includes(a.clave))
 
     const res = mezclar(Object.fromEntries(TABLAS.map(t => [t, local[t].map(r => paraSubir(t, r))])), remoto)
@@ -96,9 +101,17 @@ function aplicar(remoto) {
     for (const a of res.quitar.ajustes) await db.ajustes.delete(a.clave)
 
     // La foto se conserva si es la misma; si no, la baja despues bajarFotos
-    const conFoto = (r, antes) => ({ ...r, fotoHash: r.foto, foto: r.foto && antes?.fotoHash === r.foto ? antes.foto : null })
-    await db.prendas.bulkPut(res.poner.prendas.map(p => conFoto(p, prendas.get(p.id))))
-    await db.outfits.bulkPut(res.poner.outfits.map(o => ({ ...conFoto(o, outfits.get(o.fecha)), id: outfits.get(o.fecha)?.id ?? nuevoId() })))
+    const conFotos = (t, r, antes) => {
+      const fotos = {}
+      for (const campo of FOTOS[t]) {
+        const hash = r[campo] ?? null
+        fotos[`${campo}Hash`] = hash
+        fotos[campo] = hash && antes?.[`${campo}Hash`] === hash ? antes[campo] : null
+      }
+      return { ...r, ...fotos }
+    }
+    await db.prendas.bulkPut(res.poner.prendas.map(p => conFotos('prendas', p, prendas.get(p.id))))
+    await db.outfits.bulkPut(res.poner.outfits.map(o => ({ ...conFotos('outfits', o, outfits.get(o.fecha)), id: outfits.get(o.fecha)?.id ?? nuevoId() })))
     await db.valoraciones.bulkPut(res.poner.valoraciones)
     await db.ajustes.bulkPut(res.poner.ajustes)
     await db.borrados.clear()

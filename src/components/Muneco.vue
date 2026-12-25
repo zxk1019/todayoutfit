@@ -91,7 +91,7 @@ async function dibujar() {
   }
   vistiendo.value = false
 }
-watch(() => [abierto.value, JSON.stringify(props.cuerpo), JSON.stringify(props.aspecto), props.prendas.map(p => p.tipo + p.color + (p.foto?.size ?? '')).join()], dibujar)
+watch(() => [abierto.value, JSON.stringify(props.cuerpo), JSON.stringify(props.aspecto), props.prendas.map(p => [p.id, p.tipo, p.color, p.foto?.size, p.fotoDetras?.size, p.largo, p.ajuste, p.manga]).join()], dibujar)
 
 function girar(cuanto) {
   angulo += cuanto
