@@ -28,7 +28,7 @@ export default defineConfig({
       manifest: {
         name: 'TODAYOUTFIT',
         short_name: 'TODAYOUTFIT',
-        description: 'Tu armario y que ponerte mañana segun el tiempo',
+        description: 'Tu armario y qué ponerte mañana según el tiempo',
         lang: 'es',
         // Android pinta con el la barra de abajo del movil, y solo admite un color para los dos modos
         theme_color: '#000000',
