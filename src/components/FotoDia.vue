@@ -3,6 +3,7 @@ import { ref, watch } from 'vue'
 import { db, pedirPersistencia } from '../db.js'
 import { reducirFoto } from '../fotos.js'
 import { tr } from '../idioma.js'
+import Icono from './Icono.vue'
 
 // La foto de un dia del diario (un selfie con la ropa puesta)
 const props = defineProps({ outfit: { type: Object, required: true } })
@@ -42,7 +43,7 @@ async function quitar() {
   <img v-if="url" :src="url" class="foto-dia" :alt="tr('Foto de lo que llevabas')" />
   <div class="botones">
     <label class="boton" tabindex="0" @keydown.enter="$event.currentTarget.click()">
-      📷 {{ tr(url ? 'Cambiar foto' : 'Añadir foto') }}
+      <Icono nombre="camara" />{{ tr(url ? 'Cambiar foto' : 'Añadir foto') }}
       <input type="file" accept="image/*" hidden @change="elegir" />
     </label>
     <button v-if="url" class="enlace" @click="quitar">{{ tr('Quitar') }}</button>

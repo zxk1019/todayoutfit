@@ -1,14 +1,19 @@
 // Tiempo con Open-Meteo (gratis y sin clave)
 import { idioma, tr } from './idioma.js'
 
+// En la app se dibujan (Icono.vue); en la notificacion solo cabe texto
+export const EMOJIS = {
+  sol: '☀️', sol_nube: '🌤️', nube: '☁️', niebla: '🌫️', lluvia: '🌧️', nieve: '❄️', tormenta: '⛈️'
+}
+
 function icono(codigo) {
-  if (codigo === 0) return '☀️'
-  if (codigo <= 2) return '🌤️'
-  if (codigo === 3) return '☁️'
-  if (codigo <= 48) return '🌫️'
-  if (codigo <= 67 || (codigo >= 80 && codigo <= 82)) return '🌧️'
-  if (codigo <= 86) return '❄️'
-  return '⛈️'
+  if (codigo === 0) return 'sol'
+  if (codigo <= 2) return 'sol_nube'
+  if (codigo === 3) return 'nube'
+  if (codigo <= 48) return 'niebla'
+  if (codigo <= 67 || (codigo >= 80 && codigo <= 82)) return 'lluvia'
+  if (codigo <= 86) return 'nieve'
+  return 'tormenta'
 }
 
 // Pide el tiempo de los proximos dias. Devuelve una funcion que da el resumen de cada fecha

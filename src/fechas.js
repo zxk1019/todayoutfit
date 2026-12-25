@@ -19,6 +19,12 @@ export function fechaLarga(fecha) {
   return new Date(y, m - 1, d).toLocaleDateString(idioma, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
 }
 
+// 'viernes 26'
+export function fechaCorta(fecha) {
+  const [y, m, d] = fecha.split('-').map(Number)
+  return `${new Date(y, m - 1, d).toLocaleDateString(idioma, { weekday: 'long' })} ${d}`
+}
+
 // Dias que van de a hasta b (b - a)
 export function diasEntre(a, b) {
   const [y1, m1, d1] = a.split('-').map(Number)

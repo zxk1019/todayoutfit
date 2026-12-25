@@ -7,6 +7,7 @@ import { obtenerPronostico } from '../tiempo.js'
 import { prepararMaleta } from '../maleta.js'
 import { tr } from '../idioma.js'
 import BuscarCiudad from './BuscarCiudad.vue'
+import Icono from './Icono.vue'
 import IconoPrenda from './IconoPrenda.vue'
 import Outfit from './Outfit.vue'
 
@@ -57,7 +58,8 @@ async function preparar() {
 </script>
 
 <template>
-  <section class="bloque">
+  <div class="filas">
+  <section class="bloque maleta">
     <div class="fila-titulo">
       <h2>{{ tr('Maleta') }}</h2>
       <button class="enlace" @click="emit('cerrar')">{{ tr('Cerrar') }}</button>
@@ -87,11 +89,12 @@ async function preparar() {
       </ul>
       <p v-if="maleta.dias.some(d => d.tiempo.lluvia)" class="nota">{{ tr('Algun dia llueve: mete tambien un paraguas.') }}</p>
     </section>
-    <section v-for="d in maleta.dias" :key="d.fecha" class="bloque">
+    <section v-for="d in maleta.dias" :key="d.fecha" class="bloque dia">
       <h2>{{ fechaLarga(d.fecha) }}</h2>
-      <p class="tiempo">{{ d.tiempo.icono }} {{ Math.round(d.tiempo.min) }}° / {{ Math.round(d.tiempo.max) }}° · {{ tr('lluvia {n}%', { n: d.tiempo.prob }) }}</p>
+      <p class="con-icono"><Icono :nombre="d.tiempo.icono" />{{ Math.round(d.tiempo.min) }}° / {{ Math.round(d.tiempo.max) }}°, {{ tr('lluvia {n}%', { n: d.tiempo.prob }) }}</p>
       <p v-if="d.error" class="error">{{ d.error }}</p>
       <Outfit v-else :prendas="d.prendas" :extra="d.extra" />
     </section>
   </template>
+  </div>
 </template>

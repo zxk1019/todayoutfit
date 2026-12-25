@@ -2,11 +2,15 @@
 import { ref, computed, watch, nextTick } from 'vue'
 import { db, disponible } from '../db.js'
 import { useLive } from '../useLive.js'
-import { TIPOS, SLOTS, nombrePrenda } from '../catalogo.js'
+import { TIPOS, SLOTS } from '../catalogo.js'
 import { fechaLocal, sumarDias, diasEntre } from '../fechas.js'
 import { hayCompartida } from '../compartida.js'
 import { tr } from '../idioma.js'
 import IconoPrenda from './IconoPrenda.vue'
+import NombrePrenda from './NombrePrenda.vue'
+import Icono from './Icono.vue'
+import Percha from './Percha.vue'
+import PerchasVacias from './PerchasVacias.vue'
 import FormPrenda from './FormPrenda.vue'
 import FotoPrendas from './FotoPrendas.vue'
 
@@ -30,7 +34,7 @@ const grupos = computed(() =>
 
 function vuelve(p) {
   const dias = diasEntre(hoy, sumarDias(p.cesta, p.diasSecado))
-  return dias === 1 ? tr('🧺 En la cesta, vuelve mañana') : tr('🧺 En la cesta, vuelve en {n} dias', { n: dias })
+  return dias === 1 ? tr('En la cesta, vuelve mañana') : tr('En la cesta, vuelve en {n} dias', { n: dias })
 }
 </script>
 
@@ -39,25 +43,29 @@ function vuelve(p) {
   <FormPrenda v-else-if="editando" :prenda="editando === 'nueva' ? null : editando" @cerrar="editando = null" />
 
   <template v-else>
-    <div class="fila-titulo">
+    <div class="fila-titulo armario-cabeza">
       <p class="nota">{{ prendas.length === 1 ? tr('1 prenda') : tr('{n} prendas', { n: prendas.length }) }}</p>
       <div class="botones-titulo">
-        <button @click="editando = 'foto'">{{ tr('📷 Con foto') }}</button>
-        <button class="principal" @click="editando = 'nueva'">{{ tr('+ Añadir') }}</button>
+        <button @click="editando = 'foto'"><Icono nombre="camara" />{{ tr('Con foto') }}</button>
+        <button class="principal" @click="editando = 'nueva'"><Icono nombre="mas" />{{ tr('Añadir') }}</button>
       </div>
     </div>
 
-    <p v-if="!prendas.length" class="bloque vacio">
-      {{ tr('Todavia no hay ropa. Añade prendas con el tipo y el color, o haz una foto con varias prendas a la vez.') }}
-    </p>
+    <section v-if="!prendas.length" class="bloque vacio">
+      <PerchasVacias />
+      <p>{{ tr('Todavia no hay ropa. Añade prendas con el tipo y el color, o haz una foto con varias prendas a la vez.') }}</p>
+    </section>
 
-    <section v-for="g in grupos" :key="g.id">
+    <section v-for="g in grupos" :key="g.id" class="perchero">
       <h3>{{ tr(g.nombre) }}</h3>
-      <ul class="rejilla">
+      <ul class="rejilla" :class="{ estante: g.id === 'calzado' }">
         <li v-for="p in g.prendas" :key="p.id">
           <button class="tarjeta" :class="{ apagada: !disponible(p, hoy) }" @click="editando = p">
-            <IconoPrenda :prenda="p" :tam="64" />
-            <span class="nombre">{{ nombrePrenda(p) }}</span>
+            <span class="colgada">
+              <Percha v-if="g.id !== 'calzado'" :pinzas="g.id === 'abajo'" />
+              <IconoPrenda :prenda="p" :tam="88" />
+            </span>
+            <span class="nombre"><NombrePrenda :prenda="p" /></span>
             <span v-if="!disponible(p, hoy)" class="aviso">{{ vuelve(p) }}</span>
           </button>
         </li>

@@ -1,53 +1,63 @@
-/* Sigue las Human Interface Guidelines de Apple: letra del sistema, un solo color para lo que se toca,
-   zonas de 44px como minimo y cristal solo en lo que flota (menu y barra del titulo), nunca en el contenido */
+/* Dos ideas mandan en el diseño:
+   1. El color sale de la temperatura de mañana (--tono, ver tono.js). Aqui solo se fija la claridad, y asi el contraste no cambia.
+   2. El armario es un perchero: la ropa cuelga de una barra y el calzado esta en un estante.
+   Sigue las guias de Apple: zonas de 44px como minimo y cristal solo en lo que flota (menu y barra del titulo) */
+
+@font-face {
+  font-family: 'Archivo';
+  src: url('./fuentes/archivo.woff2') format('woff2');
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+}
 
 :root {
-  --fondo: #f2f2f7;
-  --superficie: #ffffff;
-  --relleno: #ececf1;
-  --texto: #1c1c1e;
-  --suave: #63636a;
-  --linea: #d8d8dd;
-  --primario: #2f4858;
-  --primario-texto: #ffffff;
-  --acento: #edf2f1;
-  --error: #c4232b;
-  --ok: #1f7a46;
-  --interruptor: #2f9e57;
+  --tono: 240;
+  --fondo: oklch(0.962 0.006 var(--tono));
+  --superficie: oklch(0.995 0.002 var(--tono));
+  --relleno: oklch(0.935 0.01 var(--tono));
+  --escena: oklch(0.875 0.036 var(--tono));
+  --escena-relleno: oklch(0.935 0.02 var(--tono));
+  --texto: oklch(0.235 0.02 var(--tono));
+  --suave: oklch(0.47 0.022 var(--tono));
+  --linea: oklch(0.87 0.012 var(--tono));
+  --primario: oklch(0.335 0.062 var(--tono));
+  --primario-texto: oklch(0.985 0.008 var(--tono));
+  --barra: oklch(0.56 0.018 var(--tono));
+  --error: #b3202a;
   --trazo: #2a2f31;
-  --cristal: rgb(255 255 255 / 0.68);
-  --cristal-activo: rgb(47 72 88 / 0.12);
+  --cristal: oklch(0.985 0.004 var(--tono) / 0.7);
   --cristal-brillo: rgb(255 255 255 / 0.85);
-  --sombra: 0 8px 30px rgb(0 0 0 / 0.14);
+  --sombra: 0 10px 30px oklch(0.3 0.04 var(--tono) / 0.16);
   color-scheme: light;
 
-  /* Tamaños de letra de iOS, en rem para que respeten el tamaño que elija cada uno */
-  --titulo-grande: 2.125rem;
+  /* En rem, para que respeten el tamaño que elija cada uno */
+  --enorme: 2.75rem;
+  --titulo-grande: 1.875rem;
   --titulo: 1.375rem;
-  --cuerpo: 1.0625rem;
+  --cuerpo: 1rem;
   --secundario: 0.9375rem;
   --pie: 0.8125rem;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --fondo: #000000;
-    --superficie: #1c1c1e;
-    --relleno: #2c2c2e;
-    --texto: #f5f5f7;
-    --suave: #a1a1a8;
-    --linea: #38383a;
-    --primario: #8fb3c7;
-    --primario-texto: #10181d;
-    --acento: #3a3a3c;
-    --error: #ff7a73;
-    --ok: #6fd598;
-    --interruptor: #30b660;
+    --fondo: oklch(0.175 0.014 var(--tono));
+    --superficie: oklch(0.232 0.017 var(--tono));
+    --relleno: oklch(0.3 0.02 var(--tono));
+    --escena: oklch(0.325 0.04 var(--tono));
+    --escena-relleno: oklch(0.4 0.044 var(--tono));
+    --texto: oklch(0.955 0.006 var(--tono));
+    --suave: oklch(0.765 0.018 var(--tono));
+    --linea: oklch(0.345 0.02 var(--tono));
+    --primario: oklch(0.865 0.062 var(--tono));
+    --primario-texto: oklch(0.225 0.04 var(--tono));
+    --barra: oklch(0.6 0.02 var(--tono));
+    --error: #ff8a84;
     --trazo: #c9d1d4;
-    --cristal: rgb(40 40 43 / 0.66);
-    --cristal-activo: rgb(143 179 199 / 0.22);
-    --cristal-brillo: rgb(255 255 255 / 0.16);
-    --sombra: 0 8px 30px rgb(0 0 0 / 0.5);
+    --cristal: oklch(0.27 0.02 var(--tono) / 0.7);
+    --cristal-brillo: rgb(255 255 255 / 0.14);
+    --sombra: 0 10px 30px rgb(0 0 0 / 0.45);
     color-scheme: dark;
   }
 }
@@ -63,19 +73,27 @@ body {
   margin: 0;
   background: var(--fondo);
   color: var(--texto);
-  font-family: -apple-system, system-ui, 'Segoe UI', Roboto, sans-serif;
+  font-family: 'Archivo', -apple-system, system-ui, 'Segoe UI', Roboto, sans-serif;
   font-size: var(--cuerpo);
-  line-height: 1.4;
+  line-height: 1.45;
 }
 
-h1, h2, h3, h4 { margin: 0 0 8px; line-height: 1.2; }
-h1 { font-size: var(--titulo-grande); letter-spacing: -0.01em; }
+/* Los titulos usan la misma letra en su version ancha, como las etiquetas de la ropa */
+h1, h2, .marca { font-stretch: 122%; font-weight: 680; letter-spacing: -0.022em; }
+h1, h2, h3, h4 { margin: 0 0 8px; line-height: 1.15; text-wrap: balance; }
+h1 { font-size: var(--titulo-grande); }
 h2 { font-size: var(--titulo); }
-h3 { font-size: var(--cuerpo); font-weight: 600; margin-top: 24px; }
-h4 { font-size: var(--secundario); color: var(--suave); margin: 12px 0 4px; font-weight: 600; }
+h3 { font-size: var(--cuerpo); font-weight: 650; }
+h4 { font-size: var(--secundario); color: var(--suave); margin: 16px 0 6px; font-weight: 600; }
 small { color: var(--suave); font-weight: normal; }
-p { margin: 0 0 10px; }
+.de-color { display: block; font-weight: 450; color: var(--suave); }
+.manana .de-color { color: color-mix(in oklab, var(--suave), var(--texto) 45%); }
+.chip.elegido .de-color { color: inherit; }
+h1 small, h2 small { display: inline-block; font-size: var(--cuerpo); font-stretch: 100%; font-weight: 450; letter-spacing: 0; }
+p { margin: 0 0 10px; text-wrap: pretty; }
 ul { list-style: none; margin: 0; padding: 0; }
+
+.icono { width: 1.35em; height: 1.35em; flex: none; }
 
 /* ---------- Estructura ---------- */
 
@@ -91,10 +109,10 @@ ul { list-style: none; margin: 0; padding: 0; }
 .barra {
   position: fixed;
   inset: 0 0 auto 0;
-  z-index: 1;
+  z-index: 2;
   padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
   text-align: center;
-  font-weight: 600;
+  font-weight: 650;
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.2s;
@@ -102,68 +120,73 @@ ul { list-style: none; margin: 0; padding: 0; }
 .barra.visible { opacity: 1; }
 
 .contenido {
-  max-width: 720px;
+  max-width: 1160px;
   margin: 0 auto;
-  padding: calc(20px + env(safe-area-inset-top)) 16px calc(108px + env(safe-area-inset-bottom));
+  padding: calc(18px + env(safe-area-inset-top)) 12px calc(112px + env(safe-area-inset-bottom));
 }
+.contenido > h1 { margin: 0 6px 14px; }
 
 .menu {
   position: fixed;
   bottom: calc(14px + env(safe-area-inset-bottom));
   left: 50%;
   transform: translateX(-50%);
-  z-index: 1;
+  z-index: 2;
   display: flex;
-  width: min(calc(100% - 40px), 360px);
-  padding: 4px;
-  border-radius: 999px;
+  width: min(calc(100% - 32px), 380px);
+  padding: 5px;
+  border-radius: 24px;
   box-shadow: var(--sombra), inset 0 0 0 1px var(--cristal-brillo);
 }
+.marca { display: none; }
 .menu button {
   flex: 1;
   flex-direction: column;
-  gap: 1px;
+  gap: 2px;
   min-height: 54px;
   background: none;
-  border-radius: 999px;
+  border-radius: 19px;
   padding: 6px 4px;
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 600;
   color: var(--texto);
 }
-.menu svg { width: 26px; height: 26px; }
-.menu button.activo { color: var(--primario); background: var(--cristal-activo); }
+.menu svg { width: 24px; height: 24px; }
+.menu button.activo { color: var(--primario-texto); background: var(--primario); }
 
-/* En el ordenador, el menu flota arriba y no hace falta la barra del titulo */
+/* En el ordenador, el menu es una cabecera con el nombre y no hace falta la barra del titulo */
 @media (min-width: 768px) {
   .app { display: flex; flex-direction: column; }
   .barra { display: none; }
   .menu {
     position: sticky;
-    top: 12px;
+    top: 14px;
     bottom: auto;
     left: auto;
     transform: none;
     order: -1;
     align-self: center;
-    width: auto;
-    margin-top: 12px;
+    align-items: center;
+    gap: 4px;
+    width: min(calc(100% - 40px), 1160px);
+    margin-top: 14px;
+    padding: 7px 7px 7px 22px;
   }
-  .menu button { flex-direction: row; gap: 8px; min-height: 44px; padding: 6px 20px; font-size: var(--secundario); }
-  .menu svg { width: 22px; height: 22px; }
-  .contenido { width: 100%; padding: 24px 16px 40px; }
+  .marca { display: flex; align-items: center; gap: 10px; margin: 0 auto 0 0; font-size: 1.0625rem; }
+  .menu button { flex: none; flex-direction: row; gap: 8px; min-height: 44px; padding: 6px 18px; font-size: var(--secundario); }
+  .menu svg { width: 21px; height: 21px; }
+  .contenido { width: 100%; padding: 36px 20px 64px; }
+  .contenido > h1 { font-size: 2.5rem; margin: 0 2px 24px; }
 }
 
 /* ---------- Bloques ---------- */
 
 .bloque {
   background: var(--superficie);
-  border-radius: 24px;
-  padding: 20px;
-  margin-bottom: 16px;
+  border-radius: 26px;
+  padding: 20px 18px;
+  margin-bottom: 12px;
 }
-.bloque > h3 { margin-top: 0; }
-.bloque.fila-titulo { margin-bottom: 16px; }
 .bloque > :last-child { margin-bottom: 0; }
 
 .fila-titulo {
@@ -175,23 +198,40 @@ ul { list-style: none; margin: 0; padding: 0; }
   margin-bottom: 8px;
 }
 .fila-titulo > * { margin: 0; }
+.bloque.fila-titulo { margin-bottom: 12px; }
 
-.vacio { color: var(--suave); }
+.vacio > p { color: var(--suave); max-width: 52ch; }
 .error { color: var(--error); }
 .nota { color: var(--suave); font-size: var(--secundario); }
-.ok { color: var(--ok); font-weight: 600; }
+.con-icono { display: flex; gap: 8px; align-items: flex-start; }
+.ok { display: inline-flex; align-items: center; gap: 8px; font-weight: 650; }
 .pregunta { font-weight: 600; }
-.tiempo { margin-bottom: 0; }
 .credito { color: var(--suave); font-size: var(--pie); }
 .credito a, .nota a { color: inherit; }
 
-.notas { margin: 8px 0; }
+.notas { margin: 0 0 14px; }
 .notas li {
   background: var(--relleno);
   border-radius: 12px;
-  padding: 10px 12px;
+  padding: 10px 14px;
   margin-bottom: 6px;
   font-size: var(--secundario);
+}
+
+@media (min-width: 768px) {
+  .bloque { padding: 26px; margin-bottom: 16px; }
+}
+
+/* En el ordenador, listas largas con el titulo a la izquierda y el contenido a la derecha */
+@media (min-width: 900px) {
+  .filas > .bloque:not(details), .filas > details[open] {
+    display: grid;
+    grid-template-columns: 230px minmax(0, 1fr);
+    column-gap: 40px;
+  }
+  .filas > .bloque > * { grid-column: 2; }
+  .filas > .bloque > :is(h2, h3) { grid-column: 1; grid-row: 1 / span 12; align-self: start; }
+  .filas > .bloque > :is(button, .boton) { justify-self: start; }
 }
 
 /* ---------- Botones y formularios ---------- */
@@ -201,41 +241,61 @@ button, .boton {
   cursor: pointer;
   border: 0;
   background: var(--relleno);
-  color: var(--primario);
+  color: var(--texto);
   font-weight: 600;
-  border-radius: 999px;
+  border-radius: 14px;
   padding: 10px 18px;
-  min-height: 44px;
+  min-height: 46px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  transition: opacity 0.15s, transform 0.15s;
+  gap: 8px;
+  transition: opacity 0.15s, transform 0.15s, background 0.15s;
   -webkit-tap-highlight-color: transparent;
 }
-button:active:not(:disabled), .boton:active { opacity: 0.6; transform: scale(0.97); }
+button:active:not(:disabled), .boton:active { opacity: 0.7; transform: scale(0.98); }
 button:disabled { opacity: 0.4; cursor: default; }
 .principal { background: var(--primario); color: var(--primario-texto); }
 .boton.desactivado { opacity: 0.4; pointer-events: none; }
 button.peligro { color: var(--error); }
-button.enlace { background: none; padding: 8px 4px; }
+button.enlace { background: none; padding: 8px 6px; color: var(--primario); }
 :focus-visible { outline: 3px solid var(--primario); outline-offset: 2px; }
 
+@media (hover: hover) {
+  button:hover:not(:disabled, .principal, .activo, .enlace, .tarjeta, .color, .elegido), .boton:hover:not(.principal) {
+    background: color-mix(in oklab, var(--relleno), var(--texto) 7%);
+  }
+  .menu button:hover:not(.activo) { background: color-mix(in oklab, transparent, var(--texto) 8%) !important; }
+  .principal:hover:not(:disabled) { background: color-mix(in oklab, var(--primario), var(--fondo) 14%); }
+  button.enlace:hover { text-decoration: underline; text-underline-offset: 4px; }
+}
+
 .botones { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 16px; }
+.botones + p { margin-top: 12px; }
 
 input[type='text'], input[type='password'], input[type='search'], input[type='number'], input[type='date'], select {
   font: inherit;
   width: 100%;
   padding: 10px 14px;
-  min-height: 44px;
+  min-height: 46px;
   border: 0;
-  border-radius: 12px;
+  border-radius: 14px;
   background: var(--relleno);
   color: var(--texto);
 }
+select {
+  appearance: none;
+  padding-right: 40px;
+  text-overflow: ellipsis;
+  background-image: linear-gradient(45deg, transparent 50%, var(--suave) 50%), linear-gradient(-45deg, transparent 50%, var(--suave) 50%);
+  background-position: right 20px center, right 14px center;
+  background-size: 6px 6px;
+  background-repeat: no-repeat;
+}
+option, optgroup { background: var(--superficie); color: var(--texto); }
 ::placeholder { color: var(--suave); opacity: 1; }
 
-.form label, .form fieldset { display: block; margin-bottom: 18px; }
+.form label:not(.boton), .form fieldset { display: block; margin-bottom: 18px; }
 .form label > select, .form label > input[type='text'], .form label > input[type='password'], .form label > input[type='number'] { margin-top: 6px; }
 fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 legend { padding: 0; margin-bottom: 8px; }
@@ -243,7 +303,7 @@ legend { padding: 0; margin-bottom: 8px; }
 /* Casilla con forma de interruptor, como en los ajustes del iPhone */
 .opcion { display: inline-flex !important; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; }
 .opcion:has([type='checkbox']) { justify-content: space-between; }
-.bloque > .opcion { width: 100%; }
+.bloque > .opcion, .ficha .opcion:has([type='checkbox']) { width: 100%; }
 input[type='checkbox'] {
   appearance: none;
   order: 1;
@@ -253,7 +313,7 @@ input[type='checkbox'] {
   margin: 0;
   padding: 2px;
   border-radius: 999px;
-  background: var(--linea);
+  background: color-mix(in oklab, var(--linea), var(--suave) 35%);
   cursor: pointer;
   transition: background 0.2s;
 }
@@ -264,79 +324,296 @@ input[type='checkbox']::before {
   height: 27px;
   border-radius: 50%;
   background: #ffffff;
-  box-shadow: 0 2px 5px rgb(0 0 0 / 0.25);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.3);
   transition: transform 0.2s;
 }
-input[type='checkbox']:checked { background: var(--interruptor); }
-input[type='checkbox']:checked::before { transform: translateX(20px); }
+input[type='checkbox']:checked { background: var(--primario); }
+input[type='checkbox']:checked::before { transform: translateX(20px); background: var(--primario-texto); }
 
 /* Varias opciones cortas: control de segmentos */
-.opciones { display: flex; padding: 2px; border-radius: 999px; background: var(--relleno); }
+.opciones { display: flex; padding: 3px; border-radius: 14px; background: var(--relleno); }
 .form .opciones .opcion {
   position: relative;
   flex: 1;
   justify-content: center;
   margin: 0;
-  border-radius: 999px;
+  border-radius: 11px;
 }
-.opciones .opcion:has(:checked) { background: var(--superficie); font-weight: 600; box-shadow: 0 1px 4px rgb(0 0 0 / 0.15); }
+.opciones .opcion:has(:checked) { background: var(--superficie); font-weight: 650; box-shadow: 0 1px 4px rgb(0 0 0 / 0.15); }
 .opciones .opcion:has(:focus-visible) { outline: 3px solid var(--primario); }
 .opciones input { position: absolute; opacity: 0; }
 
-.vista-previa { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; font-weight: 600; }
-
-.colores { display: flex; flex-wrap: wrap; gap: 10px; }
+.colores { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 10px; }
 .color {
   width: 44px;
+  min-height: 44px;
   padding: 0;
   border-radius: 50%;
-  box-shadow: inset 0 0 0 1px rgb(128 128 128 / 0.4);
+  box-shadow: inset 0 0 0 1px rgb(128 128 128 / 0.45);
 }
 .color.elegido { outline: 3px solid var(--primario); outline-offset: 2px; }
 
 .buscador { display: flex; gap: 8px; margin-bottom: 8px; }
-.pedir-ia, .probador, .muneco { margin-top: 16px; }
+.buscador button { white-space: nowrap; }
+.resultados li { border-bottom: 1px solid var(--linea); }
+.resultados button { text-align: left; }
+.fechas { display: flex; flex-wrap: wrap; gap: 8px 12px; margin: 12px 0; }
+.fechas label { flex: 1 1 130px; }
+
+/* ---------- Hoy ---------- */
+
+/* La recomendacion de mañana: lo primero y con el color de la temperatura */
+.manana { background: var(--escena); container-type: inline-size; }
+.manana .nota, .manana .credito, .manana h2 small, .manana .cielo { color: color-mix(in oklab, var(--suave), var(--texto) 45%); }
+.manana .error { color: color-mix(in oklab, var(--error), var(--texto) 30%); }
+.manana .notas li, .manana button:not(.principal, .enlace), .manana .boton, .manana input[type='text'], .manana input[type='number'], .manana select { background-color: var(--escena-relleno); }
+.manana .muneco canvas { background: none; }
+.sin-tiempo { margin: 22px 0 14px; }
+
+.manana-cabeza { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.manana-cabeza h2 { font-size: 1.625rem; margin: 0; }
+.manana-cabeza h2 small { display: block; margin-top: 5px; }
+.manana-cabeza h2 small::first-letter, .bloque > h2::first-letter { text-transform: uppercase; }
+
+.tiempo { display: grid; grid-template-columns: auto auto; justify-content: end; align-items: center; gap: 2px 10px; margin: 0; text-align: right; }
+.tiempo > .icono { width: 34px; height: 34px; }
+.grados { font-size: 1.625rem; font-stretch: 112%; font-weight: 640; letter-spacing: -0.03em; line-height: 1.1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.grados span { font-weight: 420; margin-right: 0.3em; }
+.cielo { grid-column: 1 / -1; font-size: var(--secundario); }
+
+.acciones { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.acciones .principal { grid-column: 1 / -1; min-height: 54px; font-size: 1.0625rem; }
+.decidido { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+
+.extras { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.extras > * { flex: 1 1 100%; }
+.extras > .cerrado { flex: 1 1 auto; }
+.extras > .cerrado > button { width: 100%; }
+.pedir-ia { margin: 0; }
+.manana > .credito { margin-top: 14px; }
+
+@container (min-width: 560px) {
+  .manana-cabeza h2 { font-size: 2.25rem; }
+  .grados { font-size: var(--enorme); }
+  .tiempo > .icono { width: 46px; height: 46px; }
+  .acciones { grid-template-columns: 2fr 1fr 1fr; }
+  .acciones .principal { grid-column: auto; }
+}
+
+@media (min-width: 768px) { .manana { padding: 30px 32px 24px; border-radius: 34px; } }
+@media (min-width: 1024px) {
+  .hoy { display: grid; grid-template-columns: minmax(0, 1fr) 370px; gap: 16px; align-items: start; }
+  .hoy .bloque { margin-bottom: 0; }
+  .hoy > .manana { position: sticky; top: 90px; }
+  .hoy-lado { display: grid; gap: 16px; }
+}
+
+.lista-cesta li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--linea);
+}
+.lista-cesta li:last-child { border-bottom: 0; }
+.lista-cesta .nombre { flex: 1; }
+.lista-cesta .nota { margin: 0; }
+.lista-cesta .opcion { white-space: nowrap; color: var(--suave); font-size: var(--secundario); }
+
+details { margin-top: 8px; }
+details.bloque { padding-block: 10px; margin-top: 0; }
+summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; justify-content: space-between; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary::after {
+  content: '';
+  width: 8px;
+  height: 8px;
+  margin-right: 5px;
+  border: solid var(--suave);
+  border-width: 0 2px 2px 0;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform 0.2s;
+}
+details[open] > summary::after { transform: translateY(2px) rotate(-135deg); }
+
+/* Elegir ropa: fichas con el dibujo, que se reconoce antes que el nombre */
+.grupo-chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 6px; }
+.grupo-chips h4 { grid-column: 1 / -1; margin-bottom: 0; }
+.chip {
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 4px;
+  padding: 8px 4px;
+  font-size: 0.75rem;
+  line-height: 1.2;
+  font-weight: 500;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.chip.elegido { background: var(--escena); box-shadow: inset 0 0 0 2.5px var(--primario); font-weight: 650; }
+
+/* ---------- Outfit ---------- */
+
+/* Pequeño: una fila con las prendas. Grande (mañana): el cuerpo a un lado y lo de encima al otro */
+.outfit { display: flex; flex-wrap: wrap; gap: 10px 4px; margin: 10px 0 14px; }
+.outfit-cuerpo, .outfit-capas { display: contents; }
+.outfit figure { margin: 0; width: calc((100% - 16px) / 5); max-width: 84px; text-align: center; }
+.outfit figure > * { display: block; margin-inline: auto; }
+.outfit figcaption { font-size: 0.75rem; line-height: 1.25; margin-top: 4px; text-wrap: balance; }
+.outfit-extra { display: flex; align-items: center; gap: 10px; flex: 1 1 100%; font-size: var(--secundario); }
+
+.outfit.grande { display: grid; grid-template-columns: 1.15fr 1fr; align-items: center; gap: 4px 8px; margin: 10px 0 16px; }
+.grande .outfit-cuerpo, .grande .outfit-capas { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.grande figure { width: 100%; max-width: none; animation: colgar 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.15) backwards; }
+.grande figure > :is(svg, img) { width: auto; height: auto; }
+.grande .outfit-cuerpo figure > :is(svg, img) { width: min(100%, 134px); }
+.grande .outfit-capas figure > :is(svg, img) { width: min(100%, 104px); }
+.grande figure > img { aspect-ratio: 1; }
+.grande figcaption { font-size: 0.875rem; font-weight: 550; }
+.grande .es-calzado:not(.botas) > svg { margin-block: -26px -12px; }
+.grande .outfit-extra { grid-column: 1 / -1; justify-content: center; padding-top: 6px; }
+
+/* Al cambiar de outfit, solo se mueve la prenda que cambia */
+@keyframes colgar { from { opacity: 0; transform: translateY(-16px) rotate(-4deg); } }
+
+@container (min-width: 560px) {
+  .outfit.grande { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; gap: 18px 10px; margin: 34px 0 30px; }
+  .grande .outfit-cuerpo, .grande .outfit-capas { display: contents; }
+  .grande figure { flex: 1 1 100px; width: 0; max-width: 170px; }
+  /* De fuera a dentro y de arriba a abajo */
+  .grande .es-medio { order: 1; }
+  .grande :is(.es-arriba, .es-completo) { order: 2; }
+  .grande .es-abajo { order: 3; }
+  .grande .es-calzado { order: 4; }
+  .grande .outfit-extra { order: 5; }
+  .grande .outfit-cuerpo figure > :is(svg, img), .grande .outfit-capas figure > :is(svg, img) { width: 100%; }
+  .grande figcaption { min-height: 2.5em; margin-top: 10px; }
+}
+
+/* ---------- Muñeco y probador ---------- */
+
 .muneco canvas {
   display: block;
   width: 100%;
   height: min(70vh, 480px);
   border-radius: 16px;
-  background: var(--acento);
+  background: var(--escena);
   cursor: grab;
   touch-action: pan-y; /* girar de lado sin perder el poder bajar la pagina */
 }
 .muneco .form { margin-top: 12px; }
-.pedir-ia button { white-space: nowrap; }
-.resultados li { border-bottom: 1px solid var(--linea); }
-.fechas { display: flex; flex-wrap: wrap; gap: 8px 12px; margin: 12px 0; }
-.fechas label { flex: 1 1 130px; }
 
-/* ---------- Armario ---------- */
+/* ---------- Armario: perchero ---------- */
 
 .botones-titulo { display: flex; gap: 8px; }
 .botones-titulo button { white-space: nowrap; }
 .botones-titulo button:not(.principal) { background: var(--superficie); }
+.armario-cabeza { margin: 0 6px 18px; }
 
-/* Con un borde como el de los iconos: si no, no se ve la ropa blanca en claro ni la negra en oscuro.
+.perchero { margin-bottom: 26px; }
+.perchero h3 { margin: 0 6px 12px; }
+
+.rejilla {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  row-gap: 18px;
+  overflow: clip;
+  overflow-clip-margin: 6px;
+  padding-inline: 4px;
+}
+.rejilla li { position: relative; }
+/* La barra: cada prenda la pinta hasta el final de la fila, y lo que sobra se corta */
+.rejilla li::before {
+  content: '';
+  position: absolute;
+  top: 5px;
+  left: -4px;
+  right: -100vw;
+  height: 4px;
+  background: var(--barra);
+}
+
+.tarjeta {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 0;
+  padding: 0 4px 6px;
+  border-radius: 14px;
+  background: none;
+  font-weight: 500;
+  text-align: center;
+}
+.tarjeta .colgada { display: flex; flex-direction: column; align-items: center; transform-origin: 50% 4px; transition: transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.tarjeta .percha { display: block; width: 88px; height: 40px; margin-bottom: -20px; color: color-mix(in oklab, var(--barra), var(--texto) 45%); }
+.tarjeta .colgada > :is(svg:not(.percha), img) { position: relative; width: 88px; height: 88px; }
+.tarjeta .nombre { font-size: var(--pie); line-height: 1.25; margin-top: 6px; text-wrap: balance; }
+.tarjeta .aviso { font-size: 0.75rem; line-height: 1.25; color: var(--suave); margin-top: 3px; }
+.tarjeta.apagada .colgada > :is(svg:not(.percha), img) { opacity: 0.32; }
+.tarjeta:active:not(:disabled) .colgada { transform: rotate(4deg); }
+@media (hover: hover) { .tarjeta:hover .colgada { transform: rotate(4deg); } }
+
+/* El calzado no se cuelga: la barra pasa a ser un estante debajo */
+.estante li::before { top: 62px; }
+.estante .colgada { height: 62px; overflow: hidden; justify-content: flex-end; }
+.estante .colgada > :is(svg, img) { margin-bottom: -16px; }
+.estante .tarjeta .colgada > img { margin-bottom: 0; height: 60px; object-position: 50% 100%; }
+.estante .nombre { margin-top: 13px; }
+.estante .tarjeta:is(:hover, :active) .colgada { transform: none; }
+
+@media (min-width: 900px) {
+  .perchero { display: grid; grid-template-columns: 170px minmax(0, 1fr); margin-bottom: 34px; }
+  .perchero h3 { margin: 0; }
+  .rejilla { grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); }
+  .tarjeta .percha { width: 104px; height: 47px; margin-bottom: -24px; }
+  .tarjeta .colgada > :is(svg:not(.percha), img) { width: 104px; height: 104px; }
+  .estante li::before { top: 74px; }
+  .estante .colgada { height: 74px; }
+  .estante .colgada > svg { margin-bottom: -18px !important; }
+  .estante .tarjeta .colgada > img { height: 72px; }
+}
+
+/* Con un borde como el de los dibujos: si no, no se ve la ropa blanca en claro ni la negra en oscuro.
    Sin fondo, porque entonces el borde saldria alrededor del cuadrado */
 .foto-prenda {
   object-fit: contain;
   display: block;
   filter: drop-shadow(1px 0 0 var(--trazo)) drop-shadow(-1px 0 0 var(--trazo)) drop-shadow(0 1px 0 var(--trazo)) drop-shadow(0 -1px 0 var(--trazo));
 }
-.tarjeta .foto-prenda, .outfit .foto-prenda { margin-inline: auto; }
+
+/* Armario vacio: perchas sin ropa */
+.perchas-vacias { display: flex; justify-content: center; gap: 18px; border-top: 5px solid var(--barra); color: var(--barra); margin: 6px 0 22px; overflow: hidden; }
+.perchas-vacias svg { width: 110px; height: 50px; flex: none; }
+
+/* ---------- Ficha de una prenda ---------- */
+
+.ficha-vista { background: var(--escena); border-radius: 18px; padding: 18px; margin: 12px 0 20px; }
+.ficha-vista .nota { color: color-mix(in oklab, var(--suave), var(--texto) 45%); margin: 12px 0 0; }
+.ficha-vista .boton, .ficha-vista button:not(.enlace) { background: var(--escena-relleno); }
+.vista-previa { display: flex; flex-direction: column; align-items: center; gap: 8px; font-weight: 650; text-align: center; }
+.vista-previa > :is(svg, img) { width: 150px; height: 150px; }
+.foto-botones { justify-content: center; margin-top: 14px; }
+@media (min-width: 900px) {
+  .ficha { display: grid; grid-template-columns: 1fr 1.15fr; gap: 40px; align-items: start; margin-top: 16px; }
+  .ficha-vista { position: sticky; top: 90px; margin: 0; padding: 36px; border-radius: 26px; }
+  .vista-previa > :is(svg, img) { width: 280px; height: 280px; }
+}
 
 /* ---------- Fotos ---------- */
 
+.estrecho { max-width: 720px; margin-inline: auto; }
 .consejos { list-style: disc; padding-left: 20px; margin-bottom: 10px; }
 .consejos li { margin-bottom: 4px; }
 
 .procesando { display: flex; align-items: center; gap: 10px; color: var(--suave); }
+.manana .procesando { color: inherit; }
 .girando {
   width: 20px;
   height: 20px;
   flex: none;
-  border: 3px solid var(--linea);
+  border: 3px solid color-mix(in oklab, transparent, currentColor 25%);
   border-top-color: var(--primario);
   border-radius: 50%;
   animation: girar 0.9s linear infinite;
@@ -353,79 +630,23 @@ input[type='checkbox']:checked::before { transform: translateX(20px); }
 .piezas li.apagada .foto-prenda { opacity: 0.4; }
 .piezas .campos { flex: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .piezas .foto-prenda, .piezas svg { flex: none; }
-.piezas svg { background: var(--acento); border-radius: 16px; }
-.foto-botones { margin-top: 0; margin-bottom: 14px; }
-
-.rejilla {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
-  gap: 12px;
-}
-.tarjeta {
-  width: 100%;
-  height: 100%;
-  flex-direction: column;
-  justify-content: flex-start;
-  text-align: center;
-  padding: 16px 10px;
-  border-radius: 20px;
-  background: var(--superficie);
-  color: var(--texto);
-  font-weight: normal;
-}
-.tarjeta.apagada svg, .tarjeta.apagada .foto-prenda { opacity: 0.45; }
-.tarjeta .nombre { font-size: var(--secundario); }
-.tarjeta .aviso { font-size: var(--pie); color: var(--suave); }
+.piezas svg { background: var(--escena); border-radius: 16px; }
 
 /* ---------- Diario ---------- */
 
-.foto-dia { display: block; width: 100%; max-height: 70vh; object-fit: contain; border-radius: 16px; background: var(--acento); margin-top: 12px; }
-.bloque > h2::first-letter { text-transform: uppercase; }
-
-/* ---------- Hoy ---------- */
-
-.lista-cesta li {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 6px 0;
-  border-bottom: 1px solid var(--linea);
-}
-.lista-cesta .nombre { flex: 1; }
-.lista-cesta .opcion { white-space: nowrap; }
-
-details { margin-top: 8px; }
-details.bloque { padding-block: 10px; margin-top: 0; }
-summary { cursor: pointer; color: var(--primario); font-weight: 600; padding: 10px 0; }
-
-.grupo-chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.grupo-chips h4 { width: 100%; }
-.chip { padding: 4px 14px 4px 8px; font-size: var(--secundario); font-weight: normal; color: var(--texto); }
-.chip.elegido { background: var(--primario); color: var(--primario-texto); font-weight: 600; }
-
-/* ---------- Outfit (collage) ---------- */
-
-.outfit {
-  background: var(--acento);
-  border-radius: 16px;
-  padding: 16px 12px;
-  margin: 8px 0;
-}
-.outfit-fila { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
-.outfit figure { margin: 0; width: 100px; text-align: center; }
-.outfit figcaption { font-size: var(--pie); color: var(--texto); }
-.outfit-extra {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  margin-top: 12px;
-  padding-top: 12px;
-  border-top: 1px solid var(--linea);
-  font-size: var(--secundario);
+.foto-dia { display: block; width: 100%; max-height: 70vh; object-fit: contain; border-radius: 16px; background: var(--relleno); margin: 12px 0; }
+.dia .botones { margin-top: 0; }
+.dia > h2 { font-size: 1.125rem; }
+@media (min-width: 900px) {
+  .dia .outfit figure { width: 108px; max-width: none; }
+  .dia .outfit figcaption { font-size: var(--pie); }
+  .dia .outfit figure > :is(svg, img) { width: 88px; height: 88px; }
+  .dia .outfit { margin-top: 0; }
+  .foto-dia { max-width: 420px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  * { transition: none !important; }
+  *, *::before, *::after { transition: none !important; }
+  .grande figure { animation: none; }
   .girando { animation-duration: 3s; }
 }

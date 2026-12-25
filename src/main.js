@@ -2,9 +2,11 @@ import { createApp } from 'vue'
 import App from './App.vue'
 import './style.css'
 import { cargarIdioma, idioma } from './idioma.js'
+import { tonoGuardado } from './tono.js'
 import { volverDeDropbox, conectado } from './dropbox.js'
 import { estado, empezarASincronizar } from './sincronizar.js'
 
+tonoGuardado()
 await cargarIdioma()
 // No va fijo en index.html: con otro idioma, Chrome ofrece traducir la app
 document.documentElement.lang = idioma

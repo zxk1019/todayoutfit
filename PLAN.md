@@ -26,7 +26,7 @@ Una app de armario gratis y open source. Sabe qué ropa tienes y cuál está en 
 | Notificaciones | Web Push de la PWA | Telegram descartado: cada usuario tendría que crear su bot |
 | Tiempo | Open-Meteo | Gratis y sin clave |
 | Sincronizar | El Dropbox de cada usuario, opcional | Se conecta directo desde el navegador, sin servidor ni clave secreta (OAuth con PKCE), y mantiene la sesión abierta |
-| Diseño | Human Interface Guidelines de Apple, con cristal (tipo Liquid Glass) solo en el menú y la barra del título | Se lee bien y parece una app nativa. El efecto de lente de Apple no se puede hacer igual en todos los navegadores |
+| Diseño | Human Interface Guidelines de Apple, con cristal (tipo Liquid Glass) solo en el menú y la barra del título. Dos ideas propias: el color de la app sale de la temperatura de mañana (`src/tono.js`) y el armario es un perchero. Letra Archivo, dibujos e iconos propios en SVG, sin emojis | Se lee bien y no parece una plantilla. Lo primero que se ve es qué ponerse mañana. La claridad de los colores es fija y solo cambia el tono, así que el contraste se mantiene con cualquier temperatura |
 | Licencia | AGPL-3.0 | Nadie puede hacer una copia cerrada y de pago. @imgly/background-removal también es AGPL-3.0 (comprobado) |
 
 ## IA gratis en el navegador (para todos)

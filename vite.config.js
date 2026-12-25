@@ -21,7 +21,9 @@ export default defineConfig({
       filename: 'sw.js',
       injectManifest: {
         // Los .wasm de ONNX pesan mas de 20 MB: no van en la cache offline
-        globIgnores: ['**/*.wasm']
+        globIgnores: ['**/*.wasm'],
+        // La letra tambien, para que sin conexion se vea igual
+        globPatterns: ['**/*.{js,css,html,woff2}']
       },
       manifest: {
         name: 'TODAYOUTFIT',

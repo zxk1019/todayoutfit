@@ -3,6 +3,7 @@ import { ref, reactive, computed, watch, nextTick, onUnmounted } from 'vue'
 import { setAjuste } from '../db.js'
 import { nombrePrenda } from '../catalogo.js'
 import { tr } from '../idioma.js'
+import Icono from './Icono.vue'
 
 // Un muñeco 3D con tu altura y tu peso, vestido con un outfit
 const props = defineProps({
@@ -90,8 +91,8 @@ function arrastrar(e) {
 </script>
 
 <template>
-  <div class="muneco">
-    <button v-if="!abierto" @click="abrir">{{ tr('🧍 Ver en el muñeco') }}</button>
+  <div class="muneco" :class="{ cerrado: !abierto }">
+    <button v-if="!abierto" @click="abrir"><Icono nombre="muneco" />{{ tr('Ver en el muñeco') }}</button>
     <template v-else>
       <template v-if="cuerpo">
         <canvas

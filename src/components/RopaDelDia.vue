@@ -3,9 +3,11 @@ import { ref, computed } from 'vue'
 import { db } from '../db.js'
 import { TIPOS, SLOTS, nombrePrenda } from '../catalogo.js'
 import { tr } from '../idioma.js'
+import Icono from './Icono.vue'
 import Outfit from './Outfit.vue'
 import FotoDia from './FotoDia.vue'
 import IconoPrenda from './IconoPrenda.vue'
+import NombrePrenda from './NombrePrenda.vue'
 
 // Que has llevado un dia (hoy o ayer) y que ha ido a la cesta
 const props = defineProps({
@@ -95,7 +97,7 @@ async function guardar() {
 
     <template v-if="!mostrarEditor">
       <Outfit :prendas="buscar(outfit.prendaIds)" />
-      <p class="nota">{{ tr('🧺 A la cesta: {ropa}', { ropa: buscar(outfit.prendaIds).filter(p => p.cesta === fecha).map(nombrePrenda).join(', ') || tr('nada') }) }}</p>
+      <p class="nota con-icono"><Icono nombre="cesta" />{{ tr('A la cesta: {ropa}', { ropa: buscar(outfit.prendaIds).filter(p => p.cesta === fecha).map(nombrePrenda).join(', ') || tr('nada') }) }}</p>
       <FotoDia :outfit="outfit" />
     </template>
 
@@ -103,10 +105,10 @@ async function guardar() {
       <p class="pregunta">{{ pregunta }}</p>
       <ul v-if="seleccionadas.length" class="lista-cesta">
         <li v-for="p in seleccionadas" :key="p.id">
-          <IconoPrenda :prenda="p" :tam="40" />
+          <IconoPrenda :prenda="p" :tam="44" />
           <span class="nombre">{{ nombrePrenda(p) }}</span>
           <label class="opcion">
-            <input type="checkbox" :checked="cesta.has(p.id)" @change="cambiarCesta(p.id)" /> {{ tr('🧺 Cesta') }}
+            <input type="checkbox" :checked="cesta.has(p.id)" @change="cambiarCesta(p.id)" /> {{ tr('Cesta') }}
           </label>
         </li>
       </ul>
@@ -124,8 +126,8 @@ async function guardar() {
             :aria-pressed="seleccion.has(p.id)"
             @click="cambiarSeleccion(p)"
           >
-            <IconoPrenda :prenda="p" :tam="28" />
-            {{ nombrePrenda(p) }}
+            <IconoPrenda :prenda="p" :tam="46" />
+            <span><NombrePrenda :prenda="p" /></span>
           </button>
         </div>
       </details>

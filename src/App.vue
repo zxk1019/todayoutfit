@@ -1,9 +1,10 @@
 <script setup>
 import { ref, computed, watch } from 'vue'
-import { fechaLocal } from './fechas.js'
+import { fechaLocal, fechaCorta } from './fechas.js'
 import { sincronizarAvisos } from './avisos.js'
 import { hayCompartida } from './compartida.js'
 import { tr } from './idioma.js'
+import Icono from './components/Icono.vue'
 import VistaHoy from './components/VistaHoy.vue'
 import VistaArmario from './components/VistaArmario.vue'
 import VistaDiario from './components/VistaDiario.vue'
@@ -40,7 +41,7 @@ sincronizarAvisos().catch(() => {})
     <div class="barra cristal" :class="{ visible: bajado }" aria-hidden="true">{{ titulo }}</div>
 
     <main class="contenido">
-      <h1>{{ titulo }}</h1>
+      <h1>{{ titulo }} <small v-if="vista === 'hoy'">{{ fechaCorta(dia) }}</small></h1>
       <VistaHoy v-if="vista === 'hoy'" :key="dia" @ir="vista = $event" />
       <VistaArmario v-else-if="vista === 'armario'" />
       <VistaDiario v-else-if="vista === 'diario'" @ir="vista = $event" />
@@ -48,6 +49,7 @@ sincronizarAvisos().catch(() => {})
     </main>
 
     <nav class="menu cristal">
+      <p class="marca" aria-hidden="true"><Icono nombre="percha" />TODAYOUTFIT</p>
       <button
         v-for="v in VISTAS"
         :key="v.id"

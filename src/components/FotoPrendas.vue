@@ -6,6 +6,7 @@ import { TIPOS, COLORES, SLOTS } from '../catalogo.js'
 import { procesarFoto } from '../fotos.js'
 import { hayCompartida, recogerCompartida } from '../compartida.js'
 import { tr } from '../idioma.js'
+import Icono from './Icono.vue'
 import IconoPrenda from './IconoPrenda.vue'
 
 const emit = defineEmits(['cerrar'])
@@ -76,7 +77,7 @@ async function guardar() {
 </script>
 
 <template>
-  <section class="bloque">
+  <section class="bloque estrecho">
     <div class="fila-titulo">
       <h2>{{ tr('Añadir con foto') }}</h2>
       <button type="button" class="enlace" @click="emit('cerrar')">{{ tr('Cancelar') }}</button>
@@ -101,7 +102,7 @@ async function guardar() {
 
       <div class="botones">
         <label class="boton principal">
-          {{ tr('📷 Hacer o elegir foto') }}
+          <Icono nombre="camara" />{{ tr('Hacer o elegir foto') }}
           <input type="file" accept="image/*" hidden @change="elegirFoto" />
         </label>
       </div>

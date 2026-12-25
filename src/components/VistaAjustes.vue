@@ -11,6 +11,7 @@ import SeccionProbador from './SeccionProbador.vue'
 import { avisosSoportados, horaAviso, activarAvisos, quitarAvisos } from '../avisos.js'
 import { estado } from '../sincronizar.js'
 import { idioma, tr } from '../idioma.js'
+import Icono from './Icono.vue'
 
 const listaAjustes = useLive(() => db.ajustes.toArray(), [])
 const ajustes = computed(() => Object.fromEntries(listaAjustes.value.map(a => [a.clave, a.valor])))
@@ -76,12 +77,13 @@ async function importarArchivo(e) {
 </script>
 
 <template>
+  <div class="filas">
   <section class="bloque">
     <h3>{{ tr('Ubicacion') }}</h3>
     <p v-if="ajustes.ubicacion">{{ tr('Ahora:') }} <strong>{{ ajustes.ubicacion.nombre }}</strong></p>
     <p v-else>{{ tr('Elige tu ciudad para ver el tiempo de mañana.') }}</p>
     <BuscarCiudad @elegir="elegir" />
-    <button class="enlace" @click="usarMiUbicacion">{{ tr('📍 Usar mi ubicacion') }}</button>
+    <button class="enlace" @click="usarMiUbicacion"><Icono nombre="lugar" />{{ tr('Usar mi ubicacion') }}</button>
     <p v-if="mensaje" class="error">{{ mensaje }}</p>
   </section>
 
@@ -104,7 +106,7 @@ async function importarArchivo(e) {
     </p>
     <div v-else-if="hora === null" class="botones">
       <button class="principal" :disabled="cambiandoAviso" @click="cambiarAviso(21)">
-        {{ tr(cambiandoAviso ? 'Activando...' : '🔔 Activar a las 21:00') }}
+        <Icono nombre="campana" />{{ tr(cambiandoAviso ? 'Activando...' : 'Activar a las 21:00') }}
       </button>
     </div>
     <template v-else>
@@ -150,6 +152,7 @@ async function importarArchivo(e) {
 
   <SeccionIA />
   <SeccionProbador />
+  </div>
 
   <!-- La AGPL pide ofrecer el codigo a quien usa la app -->
   <p class="credito"><a href="https://github.com/zxk1019/todayoutfit" target="_blank" rel="noopener">{{ tr('Codigo fuente') }}</a> (AGPL-3.0)</p>

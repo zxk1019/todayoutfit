@@ -2,12 +2,15 @@
 import { ref, computed, watch } from 'vue'
 import { db, borrar, disponible } from '../db.js'
 import { useLive } from '../useLive.js'
-import { fechaLocal, sumarDias } from '../fechas.js'
+import { fechaLocal, sumarDias, fechaCorta } from '../fechas.js'
 import { cargarTiempo, recomendarManana } from '../manana.js'
+import { cambiarTono } from '../tono.js'
 import { claveOutfit } from '../recomendar.js'
 import { iaGuardada, pedirOutfit } from '../ia.js'
 import { tr } from '../idioma.js'
+import Icono from './Icono.vue'
 import Outfit from './Outfit.vue'
+import PerchasVacias from './PerchasVacias.vue'
 import RopaDelDia from './RopaDelDia.vue'
 import Maleta from './Maleta.vue'
 import Probador from './Probador.vue'
@@ -46,6 +49,7 @@ watch(() => ajustes.value.ubicacion, async (u, antes) => {
   errorTiempo.value = ''
   try {
     tiempo.value = await cargarTiempo(ajustes.value, manana)
+    cambiarTono(tiempo.value.tDia)
   } catch (e) {
     errorTiempo.value = e.message
   }
@@ -147,99 +151,107 @@ async function cambiarPlan() {
   <p v-if="prendas === null || outfits === null" class="vacio">{{ tr('Cargando...') }}</p>
 
   <section v-else-if="!prendas.length" class="bloque vacio">
-    <h2>{{ tr('Hola 👋') }}</h2>
+    <PerchasVacias />
+    <h2>{{ tr('Hola') }}</h2>
     <p>{{ tr('Empieza añadiendo tu ropa. Para cada prenda basta con el tipo y el color.') }}</p>
     <button class="principal" @click="emit('ir', 'armario')">{{ tr('Ir al armario') }}</button>
   </section>
 
   <Maleta v-else-if="haciendoMaleta" :prendas="prendas" :valoraciones="valoraciones" :ajustes="ajustes" @cerrar="haciendoMaleta = false" />
 
-  <template v-else>
-    <section v-if="faltaAyer && !apuntandoAyer" class="bloque fila-titulo">
-      <p>{{ tr('Ayer no apuntaste la ropa.') }}</p>
-      <button @click="apuntandoAyer = true">{{ tr('Apuntar ayer') }}</button>
-    </section>
-    <RopaDelDia
-      v-if="apuntandoAyer"
-      :fecha="ayer"
-      :titulo="tr('Ayer')"
-      :pregunta="tr('¿Que llevaste ayer y que pusiste en la cesta?')"
-      :prendas="prendas"
-      :outfit="outfitDe(ayer)"
-    />
-
-    <RopaDelDia
-      :fecha="hoy"
-      :titulo="tr('Lo que llevas')"
-      :pregunta="tr('¿Que has llevado hoy y que has puesto en la cesta?')"
-      :prendas="prendas"
-      :outfit="outfitDe(hoy)"
-    />
-
+  <div v-else class="hoy">
     <!-- Mañana -->
-    <section class="bloque">
-      <h2>{{ tr('Mañana') }}</h2>
+    <section class="bloque manana">
+      <header class="manana-cabeza">
+        <h2>{{ tr('Mañana') }} <small>{{ fechaCorta(manana) }}</small></h2>
+        <p v-if="tiempo" class="tiempo">
+          <Icono :nombre="tiempo.icono" />
+          <span class="grados"><span>{{ Math.round(tiempo.min) }}°</span>{{ Math.round(tiempo.max) }}°</span>
+          <span class="cielo">{{ tr('lluvia {n}%', { n: tiempo.prob }) }}</span>
+        </p>
+      </header>
 
       <template v-if="listaAjustes !== null && !ajustes.ubicacion">
-        <p>{{ tr('Para recomendarte segun el tiempo, elige tu ciudad.') }}</p>
+        <p class="sin-tiempo">{{ tr('Para recomendarte segun el tiempo, elige tu ciudad.') }}</p>
         <button class="principal" @click="emit('ir', 'ajustes')">{{ tr('Elegir ciudad') }}</button>
       </template>
-      <p v-else-if="errorTiempo" class="error">{{ errorTiempo }}</p>
-      <p v-else-if="!tiempo" class="vacio">{{ tr('Cargando el tiempo...') }}</p>
+      <p v-else-if="errorTiempo" class="error sin-tiempo">{{ errorTiempo }}</p>
+      <p v-else-if="!tiempo" class="nota sin-tiempo">{{ tr('Cargando el tiempo...') }}</p>
 
       <template v-else>
-        <p class="tiempo">
-          {{ tiempo.icono }} {{ Math.round(tiempo.min) }}° / {{ Math.round(tiempo.max) }}°
-          · {{ tr('lluvia {n}%', { n: tiempo.prob }) }} · {{ ajustes.ubicacion.nombre }}
-        </p>
-        <p class="credito">{{ tr('Datos del tiempo:') }} <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0)</p>
-
         <template v-if="planManana">
-          <Outfit :prendas="buscar(planManana.prendaIds)" :extra="planManana.extraId ? porId.get(planManana.extraId) : null" />
+          <Outfit grande :prendas="buscar(planManana.prendaIds)" :extra="planManana.extraId ? porId.get(planManana.extraId) : null" />
           <ul v-if="planManana.notas?.length" class="notas">
             <li v-for="n in planManana.notas" :key="n">{{ n }}</li>
           </ul>
-          <div class="botones">
-            <span class="ok">{{ tr('✓ Decidido') }}</span>
-            <button class="enlace" @click="cambiarPlan">{{ tr('Cambiar') }}</button>
+          <div class="decidido">
+            <span class="ok"><Icono nombre="visto" />{{ tr('Decidido') }}</span>
+            <button @click="cambiarPlan">{{ tr('Cambiar') }}</button>
           </div>
         </template>
 
         <template v-else-if="rec?.error">
-          <p class="error">{{ rec.error }}</p>
+          <p class="error sin-tiempo">{{ rec.error }}</p>
           <button v-if="excluir.size" @click="excluir = new Set()">{{ tr('Volver a empezar') }}</button>
           <button v-else @click="emit('ir', 'armario')">{{ tr('Ir al armario') }}</button>
         </template>
 
         <template v-else-if="rec">
-          <Outfit :prendas="rec.prendas" :extra="rec.extra" />
+          <Outfit grande :prendas="rec.prendas" :extra="rec.extra" />
           <ul v-if="rec.notas.length" class="notas">
             <li v-for="n in rec.notas" :key="n">{{ n }}</li>
           </ul>
-          <div class="botones">
-            <button class="principal" @click="aceptar">{{ tr('👍 Me lo pongo') }}</button>
+          <div class="acciones">
+            <button class="principal" @click="aceptar">{{ tr('Me lo pongo') }}</button>
             <button @click="otra">{{ tr('Otra') }}</button>
-            <button @click="noMeGusta">{{ tr('👎 No me gusta') }}</button>
+            <button @click="noMeGusta">{{ tr('No me gusta') }}</button>
           </div>
         </template>
 
-        <Muneco v-if="conjunto.length" :prendas="conjunto" :cuerpo="ajustes.cuerpo" />
-        <Probador v-if="conjunto.length" :key="claveOutfit(conjunto.map(p => p.id))" :prendas="conjunto" />
+        <div class="extras">
+          <Muneco v-if="conjunto.length" :prendas="conjunto" :cuerpo="ajustes.cuerpo" />
+          <Probador v-if="conjunto.length" :key="claveOutfit(conjunto.map(p => p.id))" :prendas="conjunto" />
 
-        <template v-if="ia && !planManana">
-          <p v-if="pensando" class="procesando" role="status"><span class="girando" aria-hidden="true"></span>{{ tr('Tu IA esta pensando...') }}</p>
-          <form v-else class="buscador pedir-ia" @submit.prevent="preguntar">
-            <input v-model="peticion" type="text" maxlength="200" :placeholder="tr('Algo para una cita...')" :aria-label="tr('¿Que plan tienes mañana?')" />
-            <button type="submit">{{ tr('✨ Preguntar') }}</button>
-          </form>
-          <p v-if="errorIA" class="error" role="alert">{{ errorIA }}</p>
-        </template>
+          <template v-if="ia && !planManana">
+            <p v-if="pensando" class="procesando" role="status"><span class="girando" aria-hidden="true"></span>{{ tr('Tu IA esta pensando...') }}</p>
+            <form v-else class="buscador pedir-ia" @submit.prevent="preguntar">
+              <input v-model="peticion" type="text" maxlength="200" :placeholder="tr('Algo para una cita...')" :aria-label="tr('¿Que plan tienes mañana?')" />
+              <button type="submit"><Icono nombre="chispa" />{{ tr('Preguntar') }}</button>
+            </form>
+            <p v-if="errorIA" class="error" role="alert">{{ errorIA }}</p>
+          </template>
+        </div>
+
+        <p class="credito">{{ ajustes.ubicacion.nombre }}. {{ tr('Datos del tiempo:') }} <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0)</p>
       </template>
     </section>
 
-    <section class="bloque fila-titulo">
-      <p>{{ tr('¿Te vas de viaje?') }}</p>
-      <button @click="haciendoMaleta = true">{{ tr('🧳 Preparar maleta') }}</button>
-    </section>
-  </template>
+    <div class="hoy-lado">
+      <section v-if="faltaAyer && !apuntandoAyer" class="bloque fila-titulo">
+        <p>{{ tr('Ayer no apuntaste la ropa.') }}</p>
+        <button @click="apuntandoAyer = true">{{ tr('Apuntar ayer') }}</button>
+      </section>
+      <RopaDelDia
+        v-if="apuntandoAyer"
+        :fecha="ayer"
+        :titulo="tr('Ayer')"
+        :pregunta="tr('¿Que llevaste ayer y que pusiste en la cesta?')"
+        :prendas="prendas"
+        :outfit="outfitDe(ayer)"
+      />
+
+      <RopaDelDia
+        :fecha="hoy"
+        :titulo="tr('Lo que llevas')"
+        :pregunta="tr('¿Que has llevado hoy y que has puesto en la cesta?')"
+        :prendas="prendas"
+        :outfit="outfitDe(hoy)"
+      />
+
+      <section class="bloque fila-titulo">
+        <p>{{ tr('¿Te vas de viaje?') }}</p>
+        <button @click="haciendoMaleta = true"><Icono nombre="maleta" />{{ tr('Preparar maleta') }}</button>
+      </section>
+    </div>
+  </div>
 </template>

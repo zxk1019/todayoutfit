@@ -2,6 +2,7 @@
 import { ref, onUnmounted } from 'vue'
 import { miFoto, guardarMiFoto, quitarMiFoto, programaAbierto } from '../probador.js'
 import { tr } from '../idioma.js'
+import Icono from './Icono.vue'
 
 const url = ref(null)
 const abierto = ref(null) // null: aun no se sabe
@@ -63,7 +64,7 @@ miFoto().then(foto => {
     </template>
     <div class="botones">
       <label class="boton" tabindex="0" @keydown.enter="$event.currentTarget.click()">
-        📷 {{ tr(url ? 'Cambiar foto' : 'Elegir mi foto') }}
+        <Icono nombre="camara" />{{ tr(url ? 'Cambiar foto' : 'Elegir mi foto') }}
         <input type="file" accept="image/*" hidden @change="elegir" />
       </label>
       <button v-if="abierto === false && url" @click="comprobar">{{ tr('Buscar otra vez') }}</button>

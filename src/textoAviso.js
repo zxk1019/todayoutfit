@@ -2,6 +2,7 @@ import { db } from './db.js'
 import { fechaLocal, sumarDias } from './fechas.js'
 import { cargarTiempo, recomendarManana } from './manana.js'
 import { nombrePrenda } from './catalogo.js'
+import { EMOJIS } from './tiempo.js'
 import { cargarIdioma, tr } from './idioma.js'
 
 // Lo que dice la notificacion de la noche: { titulo, cuerpo }
@@ -17,7 +18,7 @@ export async function textoAviso() {
   if (!ajustes.ubicacion) return { titulo: cesta, cuerpo: tr('Elige tu ciudad y te dire que ponerte mañana.') }
 
   const tiempo = await cargarTiempo(ajustes, manana)
-  const titulo = `${tr('Mañana')} ${tiempo.icono} ${Math.round(tiempo.min)}° / ${Math.round(tiempo.max)}°`
+  const titulo = `${tr('Mañana')} ${EMOJIS[tiempo.icono]} ${Math.round(tiempo.min)}° / ${Math.round(tiempo.max)}°`
 
   const plan = outfits.find(o => o.fecha === manana)
   let ropa

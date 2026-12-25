@@ -67,7 +67,7 @@ Así funciona todo menos el aviso de la noche. Para probar también el aviso, o 
 
 ## Hecha con
 
-[Vue](https://vuejs.org/), [Vite](https://vite.dev/), [Dexie](https://dexie.org/), [three.js](https://threejs.org/), [@imgly/background-removal](https://github.com/imgly/background-removal-js), [Transformers.js](https://github.com/huggingface/transformers.js) y Cloudflare Workers. El probador usa [FASHN VTON](https://github.com/fashn-AI/fashn-vton-1.5). Datos del tiempo de [Open-Meteo](https://open-meteo.com/), con licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Su API gratuita es solo para uso no comercial.
+[Vue](https://vuejs.org/), [Vite](https://vite.dev/), [Dexie](https://dexie.org/), [three.js](https://threejs.org/), [@imgly/background-removal](https://github.com/imgly/background-removal-js), [Transformers.js](https://github.com/huggingface/transformers.js) y Cloudflare Workers. El probador usa [FASHN VTON](https://github.com/fashn-AI/fashn-vton-1.5). Datos del tiempo de [Open-Meteo](https://open-meteo.com/), con licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Su API gratuita es solo para uso no comercial. Letra [Archivo](https://github.com/Omnibus-Type/Archivo), con licencia [OFL 1.1](src/fuentes/LICENCIA-ARCHIVO.txt).
 
 ## Licencia
 

@@ -29,11 +29,13 @@ const buscar = ids => ids.map(id => porId.value.get(id)).filter(Boolean)
   <template v-else>
     <p class="nota">{{ tr(estado.conectado ? 'Las fotos se guardan en este dispositivo y en tu Dropbox.' : 'Las fotos se guardan solo en este dispositivo.') }}</p>
     <Estadisticas :prendas="prendas" :outfits="dias" />
-    <section v-for="d in dias" :key="d.id" class="bloque">
+    <div class="filas">
+    <section v-for="d in dias" :key="d.id" class="bloque dia">
       <h2>{{ fechaLarga(d.fecha) }}</h2>
       <Outfit v-if="buscar(d.prendaIds).length" :prendas="buscar(d.prendaIds)" />
       <p v-else class="nota">{{ tr('La ropa de este dia ya no esta en tu armario.') }}</p>
       <FotoDia :outfit="d" />
     </section>
+    </div>
   </template>
 </template>

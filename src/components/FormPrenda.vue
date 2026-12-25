@@ -6,6 +6,7 @@ import { procesarFoto } from '../fotos.js'
 import { contarOutfits } from '../recomendar.js'
 import { useLive } from '../useLive.js'
 import { tr } from '../idioma.js'
+import Icono from './Icono.vue'
 import IconoPrenda from './IconoPrenda.vue'
 
 const props = defineProps({ prenda: { type: Object, default: null } })
@@ -78,6 +79,8 @@ async function borrarPrenda() {
       <button type="button" class="enlace" @click="emit('cerrar')">{{ tr('Cancelar') }}</button>
     </div>
 
+    <div class="ficha">
+    <div class="ficha-vista">
     <div class="vista-previa">
       <IconoPrenda :prenda="f" :tam="96" />
       <span>{{ nombrePrenda(f) }}</span>
@@ -90,13 +93,16 @@ async function borrarPrenda() {
 
     <div class="botones foto-botones">
       <label class="boton" :class="{ desactivado: procesando }">
-        📷 {{ tr(f.foto ? 'Cambiar foto' : 'Añadir foto') }}
+        <Icono nombre="camara" />{{ tr(f.foto ? 'Cambiar foto' : 'Añadir foto') }}
         <input type="file" accept="image/*" hidden :disabled="!!procesando" @change="cambiarFoto" />
       </label>
       <button v-if="f.foto && !procesando" type="button" class="enlace" @click="f.foto = null">{{ tr('Quitar foto') }}</button>
     </div>
     <p v-if="procesando" class="procesando" role="status"><span class="girando" aria-hidden="true"></span>{{ procesando }}</p>
     <p v-if="errorFoto" class="error">{{ errorFoto }}</p>
+    </div>
+
+    <div>
 
     <label>
       {{ tr('Tipo') }}
@@ -161,6 +167,8 @@ async function borrarPrenda() {
       <button type="submit" class="principal">{{ tr('Guardar') }}</button>
       <button v-if="!prenda" type="button" @click="guardar(true)">{{ tr('Guardar y añadir otra') }}</button>
       <button v-if="prenda" type="button" class="peligro" @click="borrarPrenda">{{ tr('Borrar') }}</button>
+    </div>
+    </div>
     </div>
   </form>
 </template>
