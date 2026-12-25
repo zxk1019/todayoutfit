@@ -100,6 +100,16 @@ En **Ajustes → Extra: usar tu propia IA** se pone la dirección de la API, el 
 - El aviso de la noche no usa la IA: sale por reglas, o con el outfit que ya hayas aceptado.
 - **Ollama** funciona solo en el mismo ordenador (`http://localhost:11434/v1`) y tiene que dar permiso a la web de la app: hay que ponerla en su variable de entorno `OLLAMA_ORIGINS` (por ejemplo `https://todayoutfit.iamzxk1019.workers.dev`) y reiniciarlo.
 
+## Muñeco 3D
+
+En **Hoy**, "Ver en el muñeco" viste un maniquí 3D con el outfit que se está viendo. Se puede girar.
+
+- No hay modelos hechos: `src/muneco.js` calcula el cuerpo y la ropa. Así la ropa se adapta a cualquier medida y no hay archivos 3D que descargar.
+- Pide altura, peso y si hay más hombros o más cadera. Con eso busca lo ancho que tiene que ser para que su volumen pese lo que toca. Es orientativo: dos personas con la misma altura y peso pueden tener cuerpos distintos.
+- La ropa es el mismo cuerpo, más separado y cortado por el bajo, las mangas y el cuello. Hay un corte por tipo de prenda (en las tablas `ARRIBA`, `ABAJO`, `FALDAS` y `CALZADO`), y el color es el de la ficha. No salen los dibujos ni sirve para saber si te va una talla.
+- El cálculo va en otro hilo (`src/taller.js`) para no parar la pantalla, y three.js solo se carga al abrir el muñeco.
+- Las medidas se guardan en `ajustes`: van en la copia de seguridad y, si está conectado, en el Dropbox del usuario.
+
 ## Probador virtual (opcional)
 
 Un programa aparte, en [`probador/`](probador/README.md), que se abre en el ordenador. La app le manda la foto y la ropa por `http://localhost:8123`.
@@ -153,7 +163,7 @@ Un programa aparte, en [`probador/`](probador/README.md), que se abre en el orde
 - [x] Probar una prenda antes de comprarla: al añadirla dice de cuántas formas se combina con tu ropa. Basta con no guardarla.
 - [x] Estadísticas (en Diario): lo que más te pones, lo que llevas 60 días sin usar y el coste por uso. El precio es opcional.
 - [x] Maleta para viajes (en Hoy): un outfit por día según el tiempo del destino, llevando la menor ropa posible. Repite pantalón hasta 3 días y no repite lo de arriba. Máximo 14 días, que es lo que llega el pronóstico.
-- [ ] Muñeco 3D (Three.js + Blender), solo si apetece aprenderlo.
+- [x] Muñeco 3D con tu altura y tu peso, vestido con el outfit (ver abajo). Sin Blender: la forma se calcula.
 
 ## Pegas conocidas
 

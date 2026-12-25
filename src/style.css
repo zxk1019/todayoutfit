@@ -295,7 +295,17 @@ input[type='checkbox']:checked::before { transform: translateX(20px); }
 .color.elegido { outline: 3px solid var(--primario); outline-offset: 2px; }
 
 .buscador { display: flex; gap: 8px; margin-bottom: 8px; }
-.pedir-ia, .probador { margin-top: 16px; }
+.pedir-ia, .probador, .muneco { margin-top: 16px; }
+.muneco canvas {
+  display: block;
+  width: 100%;
+  height: min(70vh, 480px);
+  border-radius: 16px;
+  background: var(--acento);
+  cursor: grab;
+  touch-action: pan-y; /* girar de lado sin perder el poder bajar la pagina */
+}
+.muneco .form { margin-top: 12px; }
 .pedir-ia button { white-space: nowrap; }
 .resultados li { border-bottom: 1px solid var(--linea); }
 .fechas { display: flex; flex-wrap: wrap; gap: 8px 12px; margin: 12px 0; }

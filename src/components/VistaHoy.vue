@@ -11,6 +11,7 @@ import Outfit from './Outfit.vue'
 import RopaDelDia from './RopaDelDia.vue'
 import Maleta from './Maleta.vue'
 import Probador from './Probador.vue'
+import Muneco from './Muneco.vue'
 
 const emit = defineEmits(['ir'])
 const hoy = fechaLocal()
@@ -221,6 +222,7 @@ async function cambiarPlan() {
           </div>
         </template>
 
+        <Muneco v-if="conjunto.length" :prendas="conjunto" :cuerpo="ajustes.cuerpo" />
         <Probador v-if="conjunto.length" :key="claveOutfit(conjunto.map(p => p.id))" :prendas="conjunto" />
 
         <template v-if="ia && !planManana">

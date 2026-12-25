@@ -23,6 +23,7 @@ It runs in the browser on your phone and computer, and you can install it as an 
 - **Phone and computer in sync (optional):** through your own Dropbox.
 - **Backup:** export and import everything in one file.
 - **Your own AI (optional extra):** with your own key or Ollama, ask for things like "something for a date". The app works just as well without it.
+- **3D model:** a mannequin with roughly your height and weight, wearing the outfit.
 - **Virtual try-on (optional extra):** puts the clothes on a photo of you, using a [program](probador/README.md) (instructions in Spanish) for computers with an NVIDIA graphics card.
 - **In English and Spanish.**
 
@@ -34,7 +35,7 @@ Your clothes, photos and history are stored on your device, not on a server of o
 |---|---|---|
 | The coordinates of your city and your trip destinations, and the cities you search for | [Open-Meteo](https://open-meteo.com/) | When checking the weather |
 | The address to send you the reminder, the time and the time zone | The app's server (Cloudflare) and your browser's notification service | Only if you turn on the reminder |
-| Your clothes, photos and history | A folder in your Dropbox, the only one the app can see | Only if you connect Dropbox |
+| Your clothes, photos, history and the model's measurements | A folder in your Dropbox, the only one the app can see | Only if you connect Dropbox |
 | The list of your available clothes, what you wore this week, the weather and what you type (no photos, no city) | The AI service you choose | Only if you set up your own AI and ask it |
 | Your photo and photos of the clothes you try on | The try-on program, on your own computer | Only if you use the virtual try-on |
 | Nothing of yours: the AI models are just downloaded | IMG.LY's CDN; also Hugging Face and jsDelivr if you turn on type detection | The first time you use photos |
@@ -66,7 +67,7 @@ Everything works this way except the evening reminder. To try the reminder too, 
 
 ## Built with
 
-[Vue](https://vuejs.org/), [Vite](https://vite.dev/), [Dexie](https://dexie.org/), [@imgly/background-removal](https://github.com/imgly/background-removal-js), [Transformers.js](https://github.com/huggingface/transformers.js) and Cloudflare Workers. The try-on uses [FASHN VTON](https://github.com/fashn-AI/fashn-vton-1.5). Weather data by [Open-Meteo](https://open-meteo.com/), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Its free API is for non-commercial use only.
+[Vue](https://vuejs.org/), [Vite](https://vite.dev/), [Dexie](https://dexie.org/), [three.js](https://threejs.org/), [@imgly/background-removal](https://github.com/imgly/background-removal-js), [Transformers.js](https://github.com/huggingface/transformers.js) and Cloudflare Workers. The try-on uses [FASHN VTON](https://github.com/fashn-AI/fashn-vton-1.5). Weather data by [Open-Meteo](https://open-meteo.com/), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Its free API is for non-commercial use only.
 
 ## License
 
