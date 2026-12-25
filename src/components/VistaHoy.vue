@@ -223,7 +223,7 @@ async function cambiarPlan() {
         </template>
 
         <div class="extras">
-          <Muneco v-if="conjunto.length" :prendas="conjunto" :cuerpo="ajustes.cuerpo" />
+          <Muneco v-if="conjunto.length" :prendas="conjunto" :cuerpo="ajustes.cuerpo" :aspecto="ajustes.aspecto" />
           <Probador v-if="conjunto.length" :key="claveOutfit(conjunto.map(p => p.id))" :prendas="conjunto" />
 
           <template v-if="ia && !planManana">

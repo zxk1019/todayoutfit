@@ -51,6 +51,144 @@ function colorFondo(canvas) {
   return `rgb(${r},${g},${b})`
 }
 
+// ---------- Arreglar la foto ----------
+
+// Luz desigual (una ventana a un lado): se mide en el fondo, que deberia ser igual por todas partes, y se compensa.
+// Se ajusta un plano al brillo del fondo; si el fondo no es liso, no se toca nada
+function igualarLuz(datos, alfa) {
+  const { width: w, height: h, data: d } = datos
+  const puntos = []
+  for (let y = 4; y < h; y += 12) for (let x = 4; x < w; x += 12) {
+    const i = y * w + x
+    if (alfa[i] < 10) puntos.push([x / w - 0.5, y / h - 0.5, Math.log(1 + d[i * 4] * 0.3 + d[i * 4 + 1] * 0.59 + d[i * 4 + 2] * 0.11)])
+  }
+  if (puntos.length < 200) return
+  // Minimos cuadrados, dos veces: la segunda sin lo que se sale del plano (sombras, otros objetos)
+  let plano, validos = puntos
+  for (let vez = 0; vez < 2; vez++) {
+    const m = [0, 1, 2].map(() => [0, 0, 0, 0])
+    for (const [x, y, l] of validos) {
+      const f = [x, y, 1]
+      for (let a = 0; a < 3; a++) { for (let b = 0; b < 3; b++) m[a][b] += f[a] * f[b]; m[a][3] += f[a] * l }
+    }
+    for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) if (b !== a) {
+      const k = m[b][a] / m[a][a]
+      for (let n = a; n < 4; n++) m[b][n] -= k * m[a][n]
+    }
+    plano = m.map((fila, a) => fila[3] / fila[a])
+    if (!plano.every(Number.isFinite)) return
+    validos = puntos.filter(([x, y, l]) => Math.abs(l - plano[0] * x - plano[1] * y - plano[2]) < 0.12)
+    if (validos.length < puntos.length * 0.6) return
+  }
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const k = Math.exp(-Math.min(0.35, Math.max(-0.35, plano[0] * (x / w - 0.5) + plano[1] * (y / h - 0.5))))
+    const o = (y * w + x) * 4
+    for (let c = 0; c < 3; c++) d[o + c] *= k
+  }
+}
+
+// El modelo deja un humo alrededor de la prenda y a veces agujeros dentro. El humo se quita, y un agujero
+// se rellena si es de otro color que el fondo (si es del mismo, puede ser el hueco entre la manga y el cuerpo)
+function limpiarBorde(alfa, { width: w, height: h, data: d }) {
+  for (let i = 0; i < alfa.length; i++) alfa[i] = (alfa[i] - 70) * 2.2 // es Uint8Clamped: se queda entre 0 y 255
+  // Las motas y los hilos de menos de 5 pixeles: se come el borde, y solo vuelve lo que esta junto a algo que ha quedado
+  const pasar = (m, radio, junta) => {
+    for (const [largo, paso, filas, salto] of [[w, 1, h, w], [h, w, w, 1]]) {
+      const copia = m.slice()
+      for (let f = 0; f < filas; f++) for (let n = 0; n < largo; n++) {
+        const i = f * salto + n * paso
+        for (let r = -radio; r <= radio; r++) if (n + r >= 0 && n + r < largo) m[i] = junta(m[i], copia[i + r * paso])
+      }
+    }
+    return m
+  }
+  const firme = pasar(pasar(Uint8Array.from(alfa, a => (a >= 128 ? 1 : 0)), 2, Math.min), 4, Math.max)
+  for (let i = 0; i < alfa.length; i++) if (!firme[i]) alfa[i] = 0
+
+  const visto = new Uint8Array(alfa.length)
+  const llenar = inicios => { // lo transparente conectado con esos puntos
+    const zona = [], pila = inicios.filter(i => alfa[i] < 128 && !visto[i])
+    for (const i of pila) visto[i] = 1
+    while (pila.length) {
+      const i = pila.pop(), x = i % w
+      zona.push(i)
+      for (const v of [x > 0 ? i - 1 : -1, x < w - 1 ? i + 1 : -1, i - w, i + w]) {
+        if (v >= 0 && v < alfa.length && !visto[v] && alfa[v] < 128) { visto[v] = 1; pila.push(v) }
+      }
+    }
+    return zona
+  }
+  const color = zona => {
+    const suma = [0, 0, 0]
+    for (const i of zona) for (let k = 0; k < 3; k++) suma[k] += d[i * 4 + k]
+    return suma.map(v => v / zona.length)
+  }
+  const bordes = []
+  for (let x = 0; x < w; x++) bordes.push(x, (h - 1) * w + x)
+  for (let y = 0; y < h; y++) bordes.push(y * w, y * w + w - 1)
+  const fuera = llenar(bordes)
+  if (!fuera.length) return
+  const fondo = color(fuera)
+  for (let i = 0; i < alfa.length; i++) {
+    if (alfa[i] >= 128 || visto[i]) continue
+    const hueco = llenar([i])
+    const c = color(hueco)
+    if (hueco.length < alfa.length * 0.0005 || Math.hypot(...c.map((v, k) => v - fondo[k])) > 25) for (const j of hueco) alfa[j] = 255
+  }
+}
+
+// Cuantos grados hay que girar la prenda para que quede recta: casi toda la ropa es igual por los dos lados,
+// asi que se busca el giro con el que mas se parece a su reflejo
+export function torcida(canvas) {
+  const N = 96
+  const c = lienzo(N, N)
+  const p = c.getContext('2d', { willReadFrequently: true })
+  const f = (N * 0.7) / Math.max(canvas.width, canvas.height)
+  const parecido = grados => {
+    p.setTransform(1, 0, 0, 1, 0, 0)
+    p.clearRect(0, 0, N, N)
+    p.translate(N / 2, N / 2)
+    p.rotate((grados * Math.PI) / 180)
+    p.scale(f, f)
+    p.drawImage(canvas, -canvas.width / 2, -canvas.height / 2)
+    const d = p.getImageData(0, 0, N, N).data
+    let suma = 0, total = 0
+    for (let i = 0; i < N * N; i++) { suma += d[i * 4 + 3] * (i % N); total += d[i * 4 + 3] }
+    const eje = Math.round((2 * suma) / total) // el doble de donde cae el centro
+    let distinto = 0
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      const otro = eje - x
+      distinto += Math.abs(d[(y * N + x) * 4 + 3] - (otro >= 0 && otro < N ? d[(y * N + otro) * 4 + 3] : 0))
+    }
+    return 1 - distinto / (2 * total)
+  }
+  const recto = parecido(0)
+  let mejor = 0, max = recto
+  for (let g = -30; g <= 30; g += 2) { const s = parecido(g); if (s > max) { max = s; mejor = g } }
+  for (const g of [mejor - 1, mejor + 1]) { const s = parecido(g); if (s > max) { max = s; mejor = g } }
+  return max > 0.88 && max > recto + 0.02 ? mejor : 0 // solo si se nota y la prenda es simetrica de verdad
+}
+
+function girada(canvas, grados) {
+  const r = (Math.abs(grados) * Math.PI) / 180
+  const { width: w, height: h } = canvas
+  const grande = lienzo(Math.ceil(w * Math.cos(r) + h * Math.sin(r)), Math.ceil(w * Math.sin(r) + h * Math.cos(r)))
+  const p = grande.getContext('2d')
+  p.translate(grande.width / 2, grande.height / 2)
+  p.rotate((grados * Math.PI) / 180)
+  p.drawImage(canvas, -w / 2, -h / 2)
+  // Al girarla sobra sitio alrededor: se recorta a la prenda
+  const d = p.getImageData(0, 0, grande.width, grande.height).data
+  let x0 = grande.width, y0 = grande.height, x1 = 0, y1 = 0
+  for (let y = 0; y < grande.height; y++) for (let x = 0; x < grande.width; x++) {
+    if (d[(y * grande.width + x) * 4 + 3] < 40) continue
+    x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y)
+  }
+  const c = lienzo(x1 - x0 + 5, y1 - y0 + 5)
+  c.getContext('2d').drawImage(grande, 2 - x0, 2 - y0)
+  return c
+}
+
 // ---------- Separar las prendas ----------
 
 // Etiqueta cada trozo conectado de la mascara (4 vecinos). Devuelve etiquetas y trozos grandes
@@ -351,6 +489,8 @@ export async function procesarFoto(archivo, { detectar = false, progreso = () =>
   // La foto original con la transparencia de todas las pasadas
   const sinFondo = lienzo(ancho, alto)
   const datosSinFondo = reducida.getContext('2d').getImageData(0, 0, ancho, alto)
+  igualarLuz(datosSinFondo, alfa)
+  limpiarBorde(alfa, datosSinFondo)
   for (let i = 0; i < alfa.length; i++) datosSinFondo.data[i * 4 + 3] = alfa[i]
   sinFondo.getContext('2d').putImageData(datosSinFondo, 0, 0)
 
@@ -384,10 +524,12 @@ export async function procesarFoto(archivo, { detectar = false, progreso = () =>
         if (interior[k]) trozo.data[d + 3] = 255 // dentro de la prenda: opaco aunque el modelo dude
       }
     }
-    const c = lienzo(w, h)
+    let c = lienzo(w, h)
     c.getContext('2d').putImageData(trozo, 0, 0)
+    const grados = torcida(c)
+    if (grados) c = girada(c, grados)
 
-    const [gw, gh] = escala(w, h, LADO_GUARDAR)
+    const [gw, gh] = escala(c.width, c.height, LADO_GUARDAR)
     const final = lienzo(gw, gh)
     final.getContext('2d').drawImage(c, 0, 0, gw, gh)
     const color = colorPrincipal(final.getContext('2d').getImageData(0, 0, gw, gh))

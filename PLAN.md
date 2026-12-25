@@ -102,12 +102,18 @@ En **Ajustes → Extra: usar tu propia IA** se pone la dirección de la API, el 
 
 ## Muñeco 3D
 
-En **Hoy**, "Ver en el muñeco" viste un maniquí 3D con el outfit que se está viendo. Se puede girar.
+En **Hoy**, "Ver en el muñeco" viste un maniquí 3D con el outfit que se está viendo. Se puede girar, y al soltarlo sigue un poco.
 
 - No hay modelos hechos: `src/muneco.js` calcula el cuerpo y la ropa. Así la ropa se adapta a cualquier medida y no hay archivos 3D que descargar.
 - Pide altura, peso y si hay más hombros o más cadera. Con eso busca lo ancho que tiene que ser para que su volumen pese lo que toca. Es orientativo: dos personas con la misma altura y peso pueden tener cuerpos distintos.
-- La ropa es el mismo cuerpo, más separado y cortado por el bajo, las mangas y el cuello. Hay un corte por tipo de prenda (en las tablas `ARRIBA`, `ABAJO`, `FALDAS` y `CALZADO`), y el color es el de la ficha. No salen los dibujos ni sirve para saber si te va una talla.
-- El cálculo va en otro hilo (`src/taller.js`) para no parar la pantalla, y three.js solo se carga al abrir el muñeco.
+- Se pueden añadir pecho, cintura, cadera, hombros y entrepierna. El programa pasa una cinta métrica virtual alrededor del cuerpo y lo ensancha o lo estrecha hasta que mide eso; las que no se ponen se calculan. Si las medidas no cuadran con el peso, mandan las medidas.
+- La ropa es el mismo cuerpo, más separado y cortado por el bajo, las mangas y el cuello. Hay un corte por tipo de prenda (en las tablas `ARRIBA`, `ABAJO`, `FALDAS` y `CALZADO`), y el color es el de la ficha. No sirve para saber si te va una talla.
+- Si la prenda tiene foto, se envuelve con ella (`src/estampado.js`): la foto se estira a un patrón plano, de costura a costura y del bajo al hombro, sin ensanchar el dibujo. De la espalda y las mangas no hay foto: si la tela es lisa por los lados van de ese color y, si no (rayas, cuadros), la repiten. El calzado sale solo con su color.
+- Al guardar una foto se endereza (el giro con el que más se parece a su reflejo) y se compensa la luz desigual, medida en el fondo. En blanco y gris, el muñeco corrige además el tono de la luz.
+- Cada capa se hace más ancha que la que lleva debajo, para que no la atraviese.
+- Los pliegues grandes mueven la forma de verdad. Las costuras, los pespuntes, los bolsillos y el tejido los pinta la tarjeta gráfica (`src/tela.js`): cada punto de la tela guarda a qué distancia está del bajo y de la costura.
+- Empieza como un maniquí sin cara. Con "Cambiar cara" se eligen piel, pelo, ojos y boca: el pelo es una forma 3D (tabla `PELOS`) y la cara es un dibujo que se proyecta sobre la cabeza (`src/cara.js`). Es un parecido, no un retrato: no se hace a partir de una foto.
+- El cálculo va en varios hilos (`src/taller.js`) para no parar la pantalla, y three.js solo se carga al abrir el muñeco.
 - Las medidas se guardan en `ajustes`: van en la copia de seguridad y, si está conectado, en el Dropbox del usuario.
 
 ## Probador virtual (opcional)

@@ -520,6 +520,12 @@ details[open] > summary::after { transform: translateY(2px) rotate(-135deg); }
   touch-action: pan-y; /* girar de lado sin perder el poder bajar la pagina */
 }
 .muneco .form { margin-top: 12px; }
+.con-cinta { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 0 12px; }
+/* Al cambiar la cara, el muñeco se queda arriba para ver cada cambio */
+.muneco.cara canvas:not(.rasgo) { position: sticky; top: 56px; z-index: 1; height: min(38vh, 300px); border-radius: 0; background: var(--escena); }
+.elegir-cara > * + * { margin-top: 14px; }
+.elegir-cara h4 { margin-bottom: 0; }
+.muneco .rasgo { width: 100%; height: auto; border-radius: 8px; cursor: inherit; touch-action: auto; }
 
 /* ---------- Armario: perchero ---------- */
 

@@ -25,7 +25,7 @@ Funciona en el navegador del móvil y del ordenador, y se puede instalar como ap
 - **Móvil y ordenador sincronizados (opcional):** con tu propio Dropbox.
 - **Copia de seguridad:** exporta e importa todo en un archivo.
 - **Tu propia IA (extra opcional):** con tu clave o con Ollama, pide cosas como "algo para una cita". Sin esto la app funciona igual.
-- **Muñeco 3D:** un maniquí con tu altura y tu peso, más o menos, vestido con el outfit.
+- **Muñeco 3D:** con tu altura, tu peso y las medidas que quieras poner, más o menos, vestido con el outfit. También eliges la piel, el pelo, los ojos y la boca. La ropa con foto sale con su dibujo por delante; la espalda y las mangas, que no salen en la foto, son aproximadas, y el calzado solo lleva su color.
 - **Probador virtual (extra opcional):** te pone la ropa en una foto tuya, con un [programa](probador/README.md) para ordenadores con gráfica NVIDIA.
 - **En español, inglés, francés y chino.**
 
