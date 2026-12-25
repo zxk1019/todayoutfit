@@ -2,7 +2,8 @@ import Dexie from 'dexie'
 import { sumarDias } from './fechas.js'
 
 // No cambiar este nombre: la ropa guardada dejaria de verse
-export const db = new Dexie('armario')
+// strict: cada cambio se escribe en el disco al momento. Si no, un apagon puede romper la base de datos y Chrome la borra entera
+export const db = new Dexie('armario', { chromeTransactionDurability: 'strict' })
 
 // prendas: { nombre, tipo, color, grosor, evitaLluvia, diasSecado, cesta: 'YYYY-MM-DD' | null, precio, foto }
 // outfits: un outfit por dia { fecha, prendaIds, extraId, notas, estado: 'plan' | 'llevado', foto }

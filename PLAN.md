@@ -173,5 +173,5 @@ Un programa aparte, en [`probador/`](probador/README.md), que se abre en el orde
 
 1. **Ordenador y móvil solo comparten armario si conectas los dos a Dropbox.** Se sincroniza con la app abierta: si aceptas el outfit de mañana en el ordenador y no abres la app en el móvil, su aviso no lo sabrá.
 2. **En iPhone las notificaciones solo funcionan si añades la web a la pantalla de inicio** (iOS 16.4 o más). Hay que explicarlo en la app.
-3. **Sin Dropbox, los datos solo están en el dispositivo.** Por eso la copia de seguridad y el almacenamiento persistente.
+3. **Sin Dropbox, los datos solo están en el dispositivo.** Por eso la copia de seguridad y el almacenamiento persistente. Cada cambio se escribe en el disco al momento (`strict` en `db.js`): sin eso, en dos pruebas en el emulador de Android con un reinicio en seco justo después de guardar, se perdía el armario entero; con eso, no se perdió nada.
 4. **El riesgo principal es la pereza:** si meter ropa o contestar la notificación cuesta más de unos segundos, la gente la deja. La fase 1 prioriza que eso sea rápido.
