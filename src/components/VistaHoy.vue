@@ -10,6 +10,7 @@ import { tr } from '../idioma.js'
 import Outfit from './Outfit.vue'
 import RopaDelDia from './RopaDelDia.vue'
 import Maleta from './Maleta.vue'
+import Probador from './Probador.vue'
 
 const emit = defineEmits(['ir'])
 const hoy = fechaLocal()
@@ -105,6 +106,9 @@ const rec = computed(() => {
     excluir: excluir.value
   })
 })
+
+// Lo que se esta viendo para mañana: el plan decidido o la recomendacion
+const conjunto = computed(() => planManana.value ? buscar(planManana.value.prendaIds) : rec.value?.prendas ?? [])
 
 async function aceptar() {
   const r = rec.value
@@ -216,6 +220,8 @@ async function cambiarPlan() {
             <button @click="noMeGusta">{{ tr('👎 No me gusta') }}</button>
           </div>
         </template>
+
+        <Probador v-if="conjunto.length" :key="claveOutfit(conjunto.map(p => p.id))" :prendas="conjunto" />
 
         <template v-if="ia && !planManana">
           <p v-if="pensando" class="procesando" role="status"><span class="girando" aria-hidden="true"></span>{{ tr('Tu IA esta pensando...') }}</p>

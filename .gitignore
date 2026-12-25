@@ -3,3 +3,5 @@ dist
 dev-dist
 .wrangler
 .dev.vars
+probador/venv
+probador/modelo

@@ -295,7 +295,7 @@ input[type='checkbox']:checked::before { transform: translateX(20px); }
 .color.elegido { outline: 3px solid var(--primario); outline-offset: 2px; }
 
 .buscador { display: flex; gap: 8px; margin-bottom: 8px; }
-.pedir-ia { margin-top: 16px; }
+.pedir-ia, .probador { margin-top: 16px; }
 .pedir-ia button { white-space: nowrap; }
 .resultados li { border-bottom: 1px solid var(--linea); }
 .fechas { display: flex; flex-wrap: wrap; gap: 8px 12px; margin: 12px 0; }

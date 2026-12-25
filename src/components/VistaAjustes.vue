@@ -7,6 +7,7 @@ import { exportar, importar } from '../backup.js'
 import { dropboxDisponible } from '../dropbox.js'
 import SeccionDropbox from './SeccionDropbox.vue'
 import SeccionIA from './SeccionIA.vue'
+import SeccionProbador from './SeccionProbador.vue'
 import { avisosSoportados, horaAviso, activarAvisos, quitarAvisos } from '../avisos.js'
 import { estado } from '../sincronizar.js'
 import { idioma, tr } from '../idioma.js'
@@ -148,4 +149,5 @@ async function importarArchivo(e) {
   </section>
 
   <SeccionIA />
+  <SeccionProbador />
 </template>

@@ -100,6 +100,19 @@ En **Ajustes → Extra: usar tu propia IA** se pone la dirección de la API, el 
 - El aviso de la noche no usa la IA: sale por reglas, o con el outfit que ya hayas aceptado.
 - **Ollama** funciona solo en el mismo ordenador (`http://localhost:11434/v1`) y tiene que dar permiso a la web de la app: hay que ponerla en su variable de entorno `OLLAMA_ORIGINS` (por ejemplo `https://todayoutfit.iamzxk1019.workers.dev`) y reiniciarlo.
 
+## Probador virtual (opcional)
+
+Un programa aparte, en [`probador/`](probador/README.md), que se abre en el ordenador. La app le manda la foto y la ropa por `http://localhost:8123`.
+
+- **Modelo:** FASHN VTON v1.5 (Apache 2.0). CatVTON quedó descartado porque su licencia no permite uso comercial.
+- **Medido en una RTX 5050 de portátil (8 GB):** 5,2 GB de memoria de pico y algo más de un minuto para camiseta y pantalón, con 15 pasos por prenda.
+- A cada prenda se le pone margen blanco antes de dársela al modelo. Recortada al ras, como la guarda la app, el pantalón salía mezclado con el de debajo.
+- Chrome y Brave piden permiso para que la web se conecte a programas del ordenador. Sin ese permiso no encuentra el programa.
+- Solo pone la parte de arriba y la de abajo, una detrás de otra. El modelo no hace calzado, y abrigos y vestidos no están probados.
+- La foto de la persona se guarda en una caché del navegador, fuera de la base de datos: no va en la copia de seguridad ni a Dropbox.
+- La app solo busca el programa si hay una foto guardada, para que el navegador no pida permiso a quien no lo usa.
+- El programa solo hace caso a la app publicada, a `localhost` y a lo que se le ponga con `--web`.
+
 ## Fases
 
 ### Fase 1: lo mínimo para usarla cada día
@@ -133,7 +146,7 @@ En **Ajustes → Extra: usar tu propia IA** se pone la dirección de la API, el 
 ### Extras para pros (opcionales, en ajustes)
 
 - [x] Su propia clave de IA (cualquier API compatible con OpenAI) u Ollama: peticiones tipo "algo para una cita" (ver abajo). Probado con DeepSeek; con Ollama y los demás servicios, no.
-- [ ] Try-on en local con su GPU (CatVTON o similar). Sin GPU: collage.
+- [x] Probador virtual en local con su GPU (ver abajo). Sin GPU: collage.
 
 ### Fase 3
 

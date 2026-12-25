@@ -21,6 +21,7 @@ Funciona en el navegador del móvil y del ordenador, y se puede instalar como ap
 - **Móvil y ordenador sincronizados (opcional):** con tu propio Dropbox.
 - **Copia de seguridad:** exporta e importa todo en un archivo.
 - **Tu propia IA (extra opcional):** con tu clave o con Ollama, pide cosas como "algo para una cita". Sin esto la app funciona igual.
+- **Probador virtual (extra opcional):** te pone la ropa en una foto tuya, con un [programa](probador/README.md) para ordenadores con gráfica NVIDIA.
 - **En español y en inglés.**
 
 ## Privacidad
@@ -33,6 +34,7 @@ Tu ropa, tus fotos y tu historial se guardan en tu dispositivo, no en un servido
 | La dirección para mandarte el aviso, la hora y la zona horaria | El servidor de la app (Cloudflare) y el servicio de avisos de tu navegador | Solo si activas el aviso |
 | Tu ropa, tus fotos y tu historial | Una carpeta de tu Dropbox, la única que puede ver la app | Solo si conectas Dropbox |
 | La lista de tu ropa disponible, lo que has llevado esta semana, el tiempo y lo que escribas (ni fotos ni ciudad) | El servicio de IA que elijas | Solo si pones tu propia IA y le preguntas |
+| Tu foto y la de la ropa que te pruebas | Al programa del probador, en tu mismo ordenador | Solo si usas el probador virtual |
 | Nada tuyo: solo se descargan los modelos de IA | CDN de IMG.LY; también Hugging Face y jsDelivr si activas detectar el tipo | La primera vez que usas fotos |
 
 Si no conectas Dropbox, los datos están solo en tu dispositivo: si borras los del navegador, los pierdes. Haz una copia de vez en cuando.
@@ -43,6 +45,7 @@ En desarrollo. Está probada en Chrome para Windows; falta probarla a fondo en A
 
 - La sincronización está probada con un Dropbox real entre un ordenador y un móvil Android; falta probarla en un iPhone.
 - Usar tu propia IA está probado con DeepSeek; con Ollama y los demás servicios, no.
+- El probador virtual está probado con fotos de ejemplo en un ordenador con Windows y una RTX 5050.
 - En iPhone los avisos solo funcionan con la app añadida a la pantalla de inicio (iOS 16.4 o posterior).
 - Una prenda clara fotografiada sobre un fondo claro sale con huecos.
 
@@ -61,7 +64,7 @@ Así funciona todo menos el aviso de la noche. Para probar también el aviso, o 
 
 ## Hecha con
 
-[Vue](https://vuejs.org/), [Vite](https://vite.dev/), [Dexie](https://dexie.org/), [@imgly/background-removal](https://github.com/imgly/background-removal-js), [Transformers.js](https://github.com/huggingface/transformers.js) y Cloudflare Workers. Datos del tiempo de [Open-Meteo](https://open-meteo.com/), con licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Su API gratuita es solo para uso no comercial.
+[Vue](https://vuejs.org/), [Vite](https://vite.dev/), [Dexie](https://dexie.org/), [@imgly/background-removal](https://github.com/imgly/background-removal-js), [Transformers.js](https://github.com/huggingface/transformers.js) y Cloudflare Workers. El probador usa [FASHN VTON](https://github.com/fashn-AI/fashn-vton-1.5). Datos del tiempo de [Open-Meteo](https://open-meteo.com/), con licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Su API gratuita es solo para uso no comercial.
 
 ## Licencia
 

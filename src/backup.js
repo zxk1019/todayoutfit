@@ -6,7 +6,7 @@ import { tr } from './idioma.js'
 const TABLAS = ['prendas', 'outfits', 'valoraciones', 'ajustes']
 
 // Las fotos son Blob y JSON no las sabe guardar: van como texto (data URL)
-function blobATexto(blob) {
+export function blobATexto(blob) {
   return new Promise((ok, ko) => {
     const lector = new FileReader()
     lector.onload = () => ok(lector.result)
