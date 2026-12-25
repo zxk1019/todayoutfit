@@ -14,7 +14,7 @@ It runs in the browser on your phone and computer, and you can install it as an 
 
 - **Your wardrobe:** add clothes by choosing type and color, or take one photo of several items and the app removes the background, separates them and detects the color. A store's product photo works too.
 - **Laundry:** mark what you put in the wash and it is not suggested until it is ready again (1 or 2 days). If you forget, you can log it the next day.
-- **Rule-based suggestions, no AI:** temperature, rain, colors, formality and not repeating what you wore recently. It learns from your 👍 and 👎.
+- **Rule-based suggestions, no AI:** temperature, rain, colors, formality and not repeating what you wore recently. It learns from what you do not like.
 - **Evening reminder:** a notification with tomorrow's outfit, at the time you choose.
 - **Diary:** what you wore each day, with a photo if you like.
 - **Packing:** for a trip, it tells you what to take and what to wear each day based on the weather there.

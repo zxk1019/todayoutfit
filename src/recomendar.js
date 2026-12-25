@@ -84,7 +84,8 @@ export function recomendar({ prendas, tiempo, usos, valoraciones, excluir, fecha
     if (dias <= 14) recientes.add(claveOutfit(u.prendaIds))
   }
 
-  // Lo que ha aprendido de los 👍/👎: por parejas de prendas y por outfit entero
+  // Lo que ha aprendido de los 👎: por parejas de prendas y por outfit entero.
+  // Un 👍 solo quita un 👎: si sumara, aceptar cada noche haria que saliera siempre la misma ropa
   const pares = new Map()
   const exactos = new Map()
   for (const v of valoraciones) {
@@ -111,7 +112,8 @@ export function recomendar({ prendas, tiempo, usos, valoraciones, excluir, fecha
       calor: calor(p),
       formales: 1 << TIPOS[p.tipo].formal, // un bit por nivel
       fuertes: coloresFuertes([p]),
-      puntos: (dias && tabla && dias <= 6 ? -tabla[Math.min(dias, 3) - 1] : 0) + (lluvia && TIPOS[p.tipo].impermeable ? 1.5 : 0),
+      puntos: (dias && tabla && dias <= 6 ? -tabla[Math.min(dias, 3) - 1] : 0) + (TIPOS[p.tipo].impermeable ? (lluvia ? 1.5 : -1) : 0)
+        - (TIPOS[p.tipo].frio && tDia >= 20 ? 3 : 0),
       azar: azar(fecha + ':' + p.id)
     }
   })
@@ -133,11 +135,11 @@ export function recomendar({ prendas, tiempo, usos, valoraciones, excluir, fecha
   const calzados = por('calzado').length ? fichas('calzado') : [NADA]
 
   const necesario = calorNecesario(tDia)
-  const maxGustos = 1.5 * Math.min(Math.max(0, ...pares.values()), 3)
   const mejorQue = (a, b) => b.puntos - a.puntos || a.desempate - b.desempate
   const opciones = [] // las 5 mejores, en orden
 
   for (const base of bases) {
+    const corto = base.prendas.some(p => p.tipo === 'pantalon_corto')
     for (const medio of medios) {
       const conMedio = juntar(base, medio)
       if (chocan(conMedio.formales)) continue
@@ -150,9 +152,10 @@ export function recomendar({ prendas, tiempo, usos, valoraciones, excluir, fecha
           let puntos = vestido.puntos + calzado.puntos
           puntos -= 1.5 * Math.abs(vestido.calor + calzado.calor - necesario)
           puntos -= 3 * Math.max(0, vestido.fuertes + calzado.fuertes - 1)
+          if (corto && calzado.prendas[0]?.tipo === 'zapatos') puntos -= 3 // zapatos de vestir con pantalon corto, no
           const desempate = (vestido.azar + calzado.azar) % 1
-          // Lo que falta solo puede sumar maxGustos: si ni asi entra entre las 5, no hace falta seguir
-          if (opciones.length === 5 && mejorQue({ puntos: puntos + maxGustos, desempate }, opciones[4]) >= 0) continue
+          // Lo que falta solo puede restar: si ya no entra entre las 5, no hace falta seguir
+          if (opciones.length === 5 && mejorQue({ puntos, desempate }, opciones[4]) >= 0) continue
 
           const outfit = [...vestido.prendas, ...calzado.prendas]
           const ids = outfit.map(p => p.id).sort((a, b) => a - b)
@@ -165,13 +168,13 @@ export function recomendar({ prendas, tiempo, usos, valoraciones, excluir, fecha
             puntos -= 1.5 * Math.max(0, comunes - Math.floor(ids.length / 2))
           }
 
-          // Media de las parejas: asi un solo 👍 no hace que salga siempre casi el mismo outfit
+          // Media de las parejas
           let gustos = 0
           let numPares = 0
           for (let i = 0; i < ids.length; i++) {
             for (let j = i + 1; j < ids.length; j++) {
               const v = pares.get(ids[i] + '-' + ids[j]) ?? 0
-              gustos += Math.min(Math.max(v, -3), 3)
+              gustos += Math.min(Math.max(v, -3), 0)
               numPares++
             }
           }
@@ -206,6 +209,7 @@ export function recomendar({ prendas, tiempo, usos, valoraciones, excluir, fecha
     let mejor = Infinity
     for (const p of posibles) {
       const coste = Math.abs(calor(p) - diferencia) + 3 * Math.max(0, coloresFuertes([...elegida.outfit, p]) - 1)
+        + azar(fecha + ':' + p.id) / 10 // si empatan, que no sea siempre la misma
       if (coste < mejor) { mejor = coste; extra = p }
     }
     if (extra) notas.push(tr('Por la mañana hara {grados}°: llevate {prenda} y te la quitas luego.', { grados: Math.round(tManana), prenda: nombrePrenda(extra).toLowerCase() }))

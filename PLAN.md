@@ -139,7 +139,8 @@ Un programa aparte, en [`probador/`](probador/README.md), que se abre en el orde
   - Colores: neutros con todo, como mucho un color fuerte por outfit.
   - Formalidad: no mezclar chándal con camisa.
   - No repetir lo que llevaste hace poco.
-  - 👍/👎 para aprender los gustos.
+  - 👎 para aprender lo que no gusta. Un 👍 (aceptar el outfit) solo quita un 👎 anterior: cuando sumaba, aceptar cada noche hacía que saliera siempre la misma ropa (simulado con un año de tiempo real de Madrid: las mismas botas los 365 días).
+  - Botas, mejor no con calor; chubasquero, solo si llueve o no hay nada mejor; zapatos de vestir, no con pantalón corto.
   - Preferencias de cada usuario: de momento solo "¿eres friolero?". Falta ver qué más hace falta.
 - [x] Collage del outfit (con iconos; con fotos cuando haya fotos).
 - [x] Exportar / importar copia de seguridad (obligatorio).

@@ -14,7 +14,7 @@ Funciona en el navegador del móvil y del ordenador, y se puede instalar como ap
 
 - **Tu armario:** añade ropa eligiendo tipo y color, o haz una foto con varias prendas y la app quita el fondo, las separa y detecta el color. También vale la foto del producto de una tienda.
 - **Cesta:** marcas lo que has puesto a lavar y no te lo recomienda hasta que vuelve a estar listo (1 o 2 días). Si se te olvida, puedes apuntarlo al día siguiente.
-- **Recomendación por reglas, sin IA:** temperatura, lluvia, colores, formalidad y no repetir lo de hace poco. Aprende de tus 👍 y 👎.
+- **Recomendación por reglas, sin IA:** temperatura, lluvia, colores, formalidad y no repetir lo de hace poco. Aprende de lo que no te gusta.
 - **Aviso de la noche:** a la hora que elijas, una notificación con el outfit de mañana.
 - **Diario:** lo que llevaste cada día, con una foto si quieres.
 - **Maleta:** para un viaje, te dice qué llevarte y qué ponerte cada día según el tiempo del destino.

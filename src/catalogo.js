@@ -14,6 +14,7 @@ export const SLOTS = [
 // formal: 0 deporte, 1 casual, 2 arreglado
 // calor: cuanto abriga
 // verano: solo si hace calor
+// frio: mejor no si hace calor
 export const TIPOS = {
   camiseta: { nombre: 'Camiseta', slot: 'arriba', formal: 1, calor: 0, icono: 'camiseta' },
   camiseta_larga: { nombre: 'Camiseta manga larga', slot: 'arriba', formal: 1, calor: 1, icono: 'manga_larga' },
@@ -43,7 +44,7 @@ export const TIPOS = {
   zapatillas: { nombre: 'Zapatillas', slot: 'calzado', formal: 1, calor: 0, icono: 'zapatilla' },
   zapatillas_deporte: { nombre: 'Zapatillas de deporte', slot: 'calzado', formal: 0, calor: 0, icono: 'zapatilla' },
   zapatos: { nombre: 'Zapatos', slot: 'calzado', formal: 2, calor: 0, icono: 'zapato' },
-  botas: { nombre: 'Botas', slot: 'calzado', formal: 1, calor: 0, icono: 'bota' },
+  botas: { nombre: 'Botas', slot: 'calzado', formal: 1, calor: 0, icono: 'bota', frio: true },
   sandalias: { nombre: 'Sandalias', slot: 'calzado', formal: 1, calor: 0, icono: 'sandalia', verano: true, evitaLluvia: true }
 }
 
