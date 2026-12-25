@@ -1,5 +1,6 @@
 // Tiempo y outfit de mañana. Lo usan la pantalla Hoy y la notificacion, para que digan lo mismo
-import { setAjuste, disponible } from './db.js'
+import { db, borrar, setAjuste, disponible } from './db.js'
+import { TIPOS } from './catalogo.js'
 import { obtenerTiempo } from './tiempo.js'
 import { recomendar } from './recomendar.js'
 import { tr } from './idioma.js'
@@ -18,6 +19,32 @@ export async function cargarTiempo(ajustes, manana) {
   }
 }
 
+// Prendas que se quieren llevar mañana si o si. Van en los ajustes: asi la notificacion tambien las respeta
+export const fijadasDe = (ajustes, manana) => (ajustes.fijadas?.fecha === manana ? ajustes.fijadas.ids : [])
+
+// Dos prendas que no pueden ir en el mismo outfit
+function seExcluyen(a, b) {
+  const [x, y] = [TIPOS[a.tipo].slot, TIPOS[b.tipo].slot]
+  return x === y || (x === 'completo' && ['arriba', 'abajo'].includes(y)) || (y === 'completo' && ['arriba', 'abajo'].includes(x))
+}
+
+export async function fijar(prenda, manana) {
+  const ids = fijadasDe({ fijadas: (await db.ajustes.get('fijadas'))?.valor }, manana)
+  const otras = (await db.prendas.bulkGet(ids)).filter(p => p && !seExcluyen(p, prenda))
+  await setAjuste('fijadas', { fecha: manana, ids: [...otras.map(p => p.id), prenda.id] })
+}
+
+export async function soltar(ids, manana, ajustes) {
+  await setAjuste('fijadas', { fecha: manana, ids: fijadasDe(ajustes, manana).filter(id => !ids.includes(id)) })
+}
+
+// Desde el armario: fija la prenda y, si mañana ya estaba decidido, lo vuelve a pensar
+export async function ponersela(prenda, manana) {
+  await fijar(prenda, manana)
+  const plan = await db.outfits.where('fecha').equals(manana).first()
+  if (plan && !plan.prendaIds.includes(prenda.id)) await borrar('outfits', plan)
+}
+
 export function recomendarManana({ prendas, outfits, valoraciones, ajustes, tiempo, manana, excluir = new Set() }) {
   const ajuste = ajustes.ajusteFrio ?? 0
   return recomendar({
@@ -26,6 +53,7 @@ export function recomendarManana({ prendas, outfits, valoraciones, ajustes, tiem
     usos: outfits.filter(o => o.fecha < manana),
     valoraciones,
     excluir,
+    fijadas: fijadasDe(ajustes, manana),
     fecha: manana
   })
 }

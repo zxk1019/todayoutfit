@@ -5,7 +5,10 @@ import { useLive } from '../useLive.js'
 import { TIPOS, SLOTS } from '../catalogo.js'
 import { fechaLocal, sumarDias, diasEntre } from '../fechas.js'
 import { hayCompartida } from '../compartida.js'
+import { ponersela } from '../manana.js'
 import { tr } from '../idioma.js'
+import AltaRapida from './AltaRapida.vue'
+import QueFalta from './QueFalta.vue'
 import IconoPrenda from './IconoPrenda.vue'
 import NombrePrenda from './NombrePrenda.vue'
 import Icono from './Icono.vue'
@@ -14,8 +17,9 @@ import PerchasVacias from './PerchasVacias.vue'
 import FormPrenda from './FormPrenda.vue'
 import FotoPrendas from './FotoPrendas.vue'
 
+const emit = defineEmits(['ir'])
 const prendas = useLive(() => db.prendas.toArray(), [])
-const editando = ref(hayCompartida ? 'foto' : null) // null, 'nueva', 'foto' o la prenda
+const editando = ref(hayCompartida ? 'foto' : null) // null, 'nueva', 'varias', 'foto' o la prenda
 const hoy = fechaLocal()
 
 // Al abrir una prenda se ve desde arriba, y al cerrarla se vuelve al mismo sitio de la lista
@@ -32,6 +36,11 @@ const grupos = computed(() =>
     .filter(g => g.prendas.length)
 )
 
+async function paraManana(p) {
+  await ponersela(p, sumarDias(hoy, 1))
+  emit('ir', 'hoy')
+}
+
 function vuelve(p) {
   const dias = diasEntre(hoy, sumarDias(p.cesta, p.diasSecado))
   return dias === 1 ? tr('En la cesta, vuelve mañana') : tr('En la cesta, vuelve en {n} dias', { n: dias })
@@ -40,7 +49,14 @@ function vuelve(p) {
 
 <template>
   <FotoPrendas v-if="editando === 'foto'" @cerrar="editando = null" />
-  <FormPrenda v-else-if="editando" :prenda="editando === 'nueva' ? null : editando" @cerrar="editando = null" />
+  <AltaRapida v-else-if="editando === 'varias'" @cerrar="editando = null" />
+  <FormPrenda
+    v-else-if="editando"
+    :prenda="editando === 'nueva' ? null : editando"
+    @cerrar="editando = null"
+    @varias="editando = 'varias'"
+    @manana="paraManana"
+  />
 
   <template v-else>
     <div class="fila-titulo armario-cabeza">
@@ -53,7 +69,9 @@ function vuelve(p) {
 
     <section v-if="!prendas.length" class="bloque vacio">
       <PerchasVacias />
-      <p>{{ tr('Todavia no hay ropa. Añade prendas con el tipo y el color, o haz una foto con varias prendas a la vez.') }}</p>
+      <h2>{{ tr('Llena tu armario en un minuto') }}</h2>
+      <p>{{ tr('Elige un tipo de prenda y toca los colores que tengas. Cada toque cuelga una prenda.') }}</p>
+      <button class="principal" @click="editando = 'varias'"><Icono nombre="percha" />{{ tr('Empezar') }}</button>
     </section>
 
     <section v-for="g in grupos" :key="g.id" class="perchero">
@@ -71,5 +89,7 @@ function vuelve(p) {
         </li>
       </ul>
     </section>
+
+    <QueFalta v-if="prendas.length" :prendas="prendas" />
   </template>
 </template>

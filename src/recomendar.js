@@ -3,7 +3,7 @@ import { diasEntre } from './fechas.js'
 import { tr } from './idioma.js'
 
 // Cuanto abriga una prenda
-function calor(p) {
+export function calor(p) {
   const t = TIPOS[p.tipo]
   let c = t.calor
   if (t.slot === 'medio' || t.slot === 'abrigo') {
@@ -23,6 +23,20 @@ export function claveOutfit(ids) {
 }
 
 const slot = p => TIPOS[p.tipo].slot
+
+export function pegaConElTiempo(p, { tDia, tManana }) {
+  if (TIPOS[p.tipo].verano && (tDia < 20 || tManana < 15)) return false
+  if (slot(p) === 'abrigo' && calor(p) >= 4 && tDia >= 16) return false
+  return true
+}
+
+// Lo que suma o resta una prenda por el tiempo, aparte de lo que abriga
+export function puntosPorTiempo(p, { tDia, lluvia }) {
+  return (TIPOS[p.tipo].impermeable ? (lluvia ? 1.5 : -1) : 0) - (TIPOS[p.tipo].frio && tDia >= 20 ? 3 : 0)
+}
+
+// No mezclar deporte (bit 1) con arreglado (bit 4)
+export const chocan = formales => (formales & 5) === 5
 
 // Penalizacion por haberla llevado hace 1, 2 o 3-6 dias
 const REPETIR = { arriba: [3, 2, 1], completo: [3, 2, 1], abajo: [1, 0.5, 0] }
@@ -44,23 +58,29 @@ function coloresFuertes(prendas) {
  * usos: outfits de dias anteriores { fecha, prendaIds }
  * valoraciones: { prendaIds, valor }
  * excluir: Set de claves de outfits que no hay que volver a sacar
+ * fijadas: ids de las prendas que tienen que salir, aunque no peguen con el tiempo
  * fecha: dia para el que se recomienda
  */
-export function recomendar({ prendas, tiempo, usos, valoraciones, excluir, fecha }) {
+export function recomendar({ prendas, tiempo, usos, valoraciones, excluir, fijadas = [], fecha }) {
   const { tDia, tManana, lluvia } = tiempo
   const notas = []
+  const fija = p => fijadas.includes(p.id)
 
   let candidatas = prendas
   if (lluvia) {
-    candidatas = prendas.filter(p => !p.evitaLluvia && !TIPOS[p.tipo].evitaLluvia)
+    candidatas = prendas.filter(p => fija(p) || !(p.evitaLluvia || TIPOS[p.tipo].evitaLluvia))
     notas.push(tr('Va a llover: llevate paraguas.'))
     if (candidatas.length < prendas.length) notas.push(tr('He quitado la ropa que no va bien con lluvia.'))
   }
   // Reglas fijas: ropa de verano solo con calor, abrigo gordo solo con frio
+  candidatas = candidatas.filter(p => fija(p) || pegaConElTiempo(p, tiempo))
+
+  // Donde hay una prenda fijada no entra otra
+  const fijos = new Set(candidatas.filter(fija).map(slot))
   candidatas = candidatas.filter(p => {
-    if (TIPOS[p.tipo].verano && (tDia < 20 || tManana < 15)) return false
-    if (slot(p) === 'abrigo' && calor(p) >= 4 && tDia >= 16) return false
-    return true
+    if (fijos.has(slot(p))) return fija(p)
+    if (slot(p) === 'completo') return !fijos.has('arriba') && !fijos.has('abajo')
+    return !(fijos.has('completo') && ['arriba', 'abajo'].includes(slot(p)))
   })
 
   const por = s => candidatas.filter(p => slot(p) === s)
@@ -112,8 +132,7 @@ export function recomendar({ prendas, tiempo, usos, valoraciones, excluir, fecha
       calor: calor(p),
       formales: 1 << TIPOS[p.tipo].formal, // un bit por nivel
       fuertes: coloresFuertes([p]),
-      puntos: (dias && tabla && dias <= 6 ? -tabla[Math.min(dias, 3) - 1] : 0) + (TIPOS[p.tipo].impermeable ? (lluvia ? 1.5 : -1) : 0)
-        - (TIPOS[p.tipo].frio && tDia >= 20 ? 3 : 0),
+      puntos: (dias && tabla && dias <= 6 ? -tabla[Math.min(dias, 3) - 1] : 0) + puntosPorTiempo(p, tiempo),
       azar: azar(fecha + ':' + p.id)
     }
   })
@@ -125,13 +144,11 @@ export function recomendar({ prendas, tiempo, usos, valoraciones, excluir, fecha
     puntos: a.puntos + b.puntos,
     azar: a.azar + b.azar
   })
-  // No mezclar deporte (bit 1) con arreglado (bit 4)
-  const chocan = formales => (formales & 5) === 5
 
   const abajos = fichas('abajo')
   const bases = [...fichas('arriba').flatMap(a => abajos.map(b => juntar(a, b))), ...fichas('completo')]
-  const medios = [NADA, ...fichas('medio')]
-  const abrigos = [NADA, ...fichas('abrigo')]
+  const medios = [...(fijos.has('medio') ? [] : [NADA]), ...fichas('medio')]
+  const abrigos = [...(fijos.has('abrigo') ? [] : [NADA]), ...fichas('abrigo')]
   const calzados = por('calzado').length ? fichas('calzado') : [NADA]
 
   const necesario = calorNecesario(tDia)

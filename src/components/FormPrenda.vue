@@ -1,7 +1,8 @@
 <script setup>
 import { reactive, computed, ref } from 'vue'
-import { db, borrar, pedirPersistencia } from '../db.js'
-import { TIPOS, COLORES, SLOTS, nombrePrenda } from '../catalogo.js'
+import { db, borrar, disponible, pedirPersistencia } from '../db.js'
+import { TIPOS, COLORES, SLOTS, PRENDA_NUEVA, nombrePrenda } from '../catalogo.js'
+import { fechaLocal, sumarDias } from '../fechas.js'
 import { procesarFoto } from '../fotos.js'
 import { contarOutfits } from '../recomendar.js'
 import { useLive } from '../useLive.js'
@@ -10,10 +11,10 @@ import Icono from './Icono.vue'
 import IconoPrenda from './IconoPrenda.vue'
 
 const props = defineProps({ prenda: { type: Object, default: null } })
-const emit = defineEmits(['cerrar'])
+const emit = defineEmits(['cerrar', 'varias', 'manana'])
+const manana = sumarDias(fechaLocal(), 1)
 
-const NUEVA = { nombre: '', tipo: 'camiseta', color: 'negro', foto: null, grosor: 'normal', evitaLluvia: false, diasSecado: 1, cesta: null, precio: null }
-const f = reactive(props.prenda ? { ...props.prenda } : { ...NUEVA })
+const f = reactive({ ...(props.prenda ?? PRENDA_NUEVA) })
 
 const tiposPorSlot = SLOTS.map(s => ({ ...s, tipos: Object.entries(TIPOS).filter(([, t]) => t.slot === s.id) }))
 // Para saber si merece la pena antes de comprarla
@@ -36,7 +37,7 @@ async function guardar(otra) {
   }
   if (otra) {
     // Deja el tipo puesto para meter rapido varias prendas parecidas
-    Object.assign(f, { ...NUEVA, tipo: f.tipo })
+    Object.assign(f, { ...PRENDA_NUEVA, tipo: f.tipo })
   } else {
     emit('cerrar')
   }
@@ -78,6 +79,9 @@ async function borrarPrenda() {
       <h2>{{ tr(prenda ? 'Editar prenda' : 'Nueva prenda') }}</h2>
       <button type="button" class="enlace" @click="emit('cerrar')">{{ tr('Cancelar') }}</button>
     </div>
+
+    <button v-if="!prenda" type="button" @click="emit('varias')"><Icono nombre="percha" />{{ tr('Añadir muchas de golpe') }}</button>
+    <button v-else-if="disponible(prenda, manana)" type="button" @click="emit('manana', prenda)"><Icono nombre="fijar" />{{ tr('Ponermela mañana') }}</button>
 
     <div class="ficha">
     <div class="ficha-vista">

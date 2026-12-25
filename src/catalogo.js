@@ -71,6 +71,8 @@ export const COLORES = {
   naranja: { nombre: 'Naranja', hex: '#e8772e', neutro: false }
 }
 
+export const PRENDA_NUEVA = { nombre: '', tipo: 'camiseta', color: 'negro', foto: null, grosor: 'normal', evitaLluvia: false, diasSecado: 1, cesta: null, precio: null }
+
 export function nombrePrenda(p) {
   return p.nombre || `${tr(TIPOS[p.tipo].nombre)} - ${tr(COLORES[p.color].nombre).toLowerCase()}`
 }

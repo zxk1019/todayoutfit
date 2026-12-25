@@ -490,6 +490,24 @@ details[open] > summary::after { transform: translateY(2px) rotate(-135deg); }
   .grande figcaption { min-height: 2.5em; margin-top: 10px; }
 }
 
+/* Fijar una prenda: se toca entera, y la chincheta dice cual esta fijada */
+.grande figure { position: relative; }
+.fijar {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  display: flex !important; /* gana a .outfit figure > * */
+  align-items: flex-start;
+  justify-content: flex-end;
+  padding: 0;
+  color: color-mix(in oklab, var(--suave), var(--texto) 45%);
+}
+.manana button.fijar { background: none; }
+.fijar .icono { width: 28px; height: 28px; padding: 5px; border-radius: 50%; }
+.fijar[aria-pressed='true'] .icono { background: var(--primario); color: var(--primario-texto); }
+@media (hover: hover) { .fijar:hover .icono { background: var(--escena-relleno); } .fijar[aria-pressed='true']:hover .icono { background: var(--primario); } }
+.pista { margin: 12px 0; }
+
 /* ---------- Muñeco y probador ---------- */
 
 .muneco canvas {
@@ -587,6 +605,56 @@ details[open] > summary::after { transform: translateY(2px) rotate(-135deg); }
 .perchas-vacias { display: flex; justify-content: center; gap: 18px; border-top: 5px solid var(--barra); color: var(--barra); margin: 6px 0 22px; overflow: hidden; }
 .perchas-vacias svg { width: 110px; height: 50px; flex: none; }
 
+/* ---------- Llenar el armario ---------- */
+
+.alta-barra { min-height: 90px; }
+.alta-barra .perchas-vacias { margin: 0; }
+.alta-ropa { display: flex; overflow-x: auto; border-top: 5px solid var(--barra); scrollbar-width: none; }
+.alta-ropa li { flex: none; animation: colgar 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.15) backwards; }
+.alta-ropa button { flex-direction: column; gap: 0; width: 66px; padding: 0; background: none !important; }
+.alta-ropa .percha { width: 62px; height: 28px; margin-bottom: -14px; color: color-mix(in oklab, var(--barra), var(--texto) 45%); }
+.alta-tipos { display: flex; gap: 6px; overflow-x: auto; margin: 16px -18px 20px; padding: 3px 18px; scrollbar-width: none; }
+.alta-tipos .chip { flex: none; width: 84px; }
+.alta .chip { position: relative; }
+.cuantas {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  min-width: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--primario);
+  color: var(--primario-texto);
+  font-size: 0.75rem;
+  font-weight: 650;
+  line-height: 22px;
+}
+@media (min-width: 768px) {
+  .alta-tipos { flex-wrap: wrap; margin-inline: 0; padding-inline: 0; }
+  .alta .grupo-chips { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); }
+}
+
+/* ---------- Que te falta ---------- */
+
+.falta { margin-top: 32px; }
+.falta-frase { font-size: 1.125rem; font-weight: 550; max-width: 40ch; }
+.grafico { display: flex; align-items: flex-end; gap: clamp(2px, 1vw, 6px); max-width: 560px; margin: 8px 0 10px; }
+.grafico li { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: var(--pie); font-variant-numeric: tabular-nums; }
+.columna { display: flex; flex-direction: column; gap: 2px; width: 100%; max-width: 44px; min-height: 3px; }
+.columna span { flex: 1 0 0; border-radius: 2px; }
+.columna span:first-child { border-radius: 5px 5px 2px 2px; }
+.cubierto { background: var(--primario); }
+.corto { background: repeating-linear-gradient(135deg, var(--primario) 0 1.5px, transparent 1.5px 6px); box-shadow: inset 0 0 0 1.5px var(--primario); }
+.eje { color: var(--suave); }
+.leyenda { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: var(--pie); color: var(--suave); margin-bottom: 24px; }
+.leyenda span { display: inline-flex; align-items: center; gap: 7px; }
+.leyenda i { width: 14px; height: 14px; border-radius: 3px; }
+.sugerencias { list-style: none; margin: 0; padding: 0; }
+.sugerencias li { display: flex; align-items: center; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--linea); }
+.sugerencias svg { flex: none; }
+.sugerencias .nota { margin: 4px 0 0; }
+.sugerencias + .nota { margin-top: 12px; }
+
 /* ---------- Ficha de una prenda ---------- */
 
 .ficha-vista { background: var(--escena); border-radius: 18px; padding: 18px; margin: 12px 0 20px; }
@@ -647,6 +715,6 @@ details[open] > summary::after { transform: translateY(2px) rotate(-135deg); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; }
-  .grande figure { animation: none; }
+  .grande figure, .alta-ropa li { animation: none; }
   .girando { animation-duration: 3s; }
 }

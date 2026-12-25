@@ -3,7 +3,7 @@ import { ref, computed, watch } from 'vue'
 import { db, borrar, disponible } from '../db.js'
 import { useLive } from '../useLive.js'
 import { fechaLocal, sumarDias, fechaCorta } from '../fechas.js'
-import { cargarTiempo, recomendarManana } from '../manana.js'
+import { cargarTiempo, recomendarManana, fijadasDe, fijar, soltar } from '../manana.js'
 import { cambiarTono } from '../tono.js'
 import { claveOutfit } from '../recomendar.js'
 import { iaGuardada, pedirOutfit } from '../ia.js'
@@ -125,6 +125,19 @@ async function aceptar() {
   deIA.value = null
 }
 
+const fijadas = computed(() => fijadasDe(ajustes.value, manana))
+
+async function cambiarFijada(p) {
+  if (fijadas.value.includes(p.id)) await soltar([p.id], manana, ajustes.value)
+  else await fijar(p, manana)
+  deIA.value = null
+}
+
+function volverAEmpezar() {
+  excluir.value = new Set()
+  if (fijadas.value.length) soltar(fijadas.value, manana, ajustes.value)
+}
+
 function descartar(clave) {
   excluir.value = new Set([...excluir.value, clave])
   if (outfitIA.value) preguntar()
@@ -192,20 +205,21 @@ async function cambiarPlan() {
 
         <template v-else-if="rec?.error">
           <p class="error sin-tiempo">{{ rec.error }}</p>
-          <button v-if="excluir.size" @click="excluir = new Set()">{{ tr('Volver a empezar') }}</button>
+          <button v-if="excluir.size || fijadas.length" @click="volverAEmpezar">{{ tr('Volver a empezar') }}</button>
           <button v-else @click="emit('ir', 'armario')">{{ tr('Ir al armario') }}</button>
         </template>
 
         <template v-else-if="rec">
-          <Outfit grande :prendas="rec.prendas" :extra="rec.extra" />
+          <Outfit grande :prendas="rec.prendas" :extra="rec.extra" :fijadas="outfitIA ? [] : fijadas" @fijar="cambiarFijada" />
           <ul v-if="rec.notas.length" class="notas">
             <li v-for="n in rec.notas" :key="n">{{ n }}</li>
           </ul>
           <div class="acciones">
             <button class="principal" @click="aceptar">{{ tr('Me lo pongo') }}</button>
-            <button @click="otra">{{ tr('Otra') }}</button>
+            <button @click="otra">{{ tr(fijadas.length && !outfitIA ? 'Cambiar el resto' : 'Otra') }}</button>
             <button @click="noMeGusta">{{ tr('No me gusta') }}</button>
           </div>
+          <p v-if="!fijadas.length" class="nota pista">{{ tr('¿Quieres llevar algo si o si? Tocalo y cambio lo demas.') }}</p>
         </template>
 
         <div class="extras">

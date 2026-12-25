@@ -43,7 +43,7 @@ sincronizarAvisos().catch(() => {})
     <main class="contenido">
       <h1>{{ titulo }} <small v-if="vista === 'hoy'">{{ fechaCorta(dia) }}</small></h1>
       <VistaHoy v-if="vista === 'hoy'" :key="dia" @ir="vista = $event" />
-      <VistaArmario v-else-if="vista === 'armario'" />
+      <VistaArmario v-else-if="vista === 'armario'" @ir="vista = $event" />
       <VistaDiario v-else-if="vista === 'diario'" @ir="vista = $event" />
       <VistaAjustes v-else />
     </main>

@@ -48,7 +48,7 @@ db.version(2).stores({ borrados: 'clave' }).upgrade(async tx => {
 })
 
 // Ajustes que son de cada dispositivo y no se sincronizan
-export const AJUSTES_LOCALES = ['cacheTiempo', 'idioma', 'detectarTipo']
+export const AJUSTES_LOCALES = ['cacheTiempo', 'clima', 'idioma', 'detectarTipo']
 
 let alCambiar = () => {}
 export function escucharCambios(fn) { alCambiar = fn }
