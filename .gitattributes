@@ -1,0 +1,2 @@
+# Windows necesita sus saltos de linea en los .bat, tambien al descargar el ZIP de GitHub
+*.bat -text
