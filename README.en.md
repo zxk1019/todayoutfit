@@ -12,20 +12,22 @@ It runs in the browser on your phone and computer, and you can install it as an 
 
 ## What it does
 
-- **Your wardrobe:** add clothes by choosing type and color, or take one photo of several items and the app removes the background, separates them and detects the color. A store's product photo works too.
+- **Your wardrobe:** fill it by tapping colors (each tap is one item), or take one photo of several items and the app removes the background, separates them and detects the color. A store's product photo works too.
 - **Laundry:** mark what you put in the wash and it is not suggested until it is ready again (1 or 2 days). If you forget, you can log it the next day.
 - **Rule-based suggestions, no AI:** temperature, rain, colors, formality and not repeating what you wore recently. It learns from what you do not like.
+- **Something you really want to wear:** tap an item to keep it and the app finds the rest of the outfit.
 - **Evening reminder:** a notification with tomorrow's outfit, at the time you choose.
 - **Diary:** what you wore each day, with a photo if you like.
 - **Packing:** for a trip, it tells you what to take and what to wear each day based on the weather there.
 - **Before you buy:** see how many ways an item goes with what you already own.
+- **What you are missing:** compares your clothes with a year of weather in your city and tells you which item would give you the most outfits. Sometimes, none.
 - **Statistics:** what you wear most, what you never wear and the cost per wear.
 - **Phone and computer in sync (optional):** through your own Dropbox.
 - **Backup:** export and import everything in one file.
 - **Your own AI (optional extra):** with your own key or Ollama, ask for things like "something for a date". The app works just as well without it.
 - **3D model:** a mannequin with roughly your height and weight, wearing the outfit.
 - **Virtual try-on (optional extra):** puts the clothes on a photo of you, using a [program](probador/README.md) (instructions in Spanish) for computers with an NVIDIA graphics card.
-- **In English and Spanish.**
+- **In English, Spanish, French and Chinese.**
 
 ## Privacy
 
@@ -33,7 +35,7 @@ Your clothes, photos and history are stored on your device, not on a server of o
 
 | What | Where to | When |
 |---|---|---|
-| The coordinates of your city and your trip destinations, and the cities you search for | [Open-Meteo](https://open-meteo.com/) | When checking the weather |
+| The coordinates of your city and your trip destinations, and the cities you search for | [Open-Meteo](https://open-meteo.com/) | When checking the weather or working out what you are missing |
 | The address to send you the reminder, the time and the time zone | The app's server (Cloudflare) and your browser's notification service | Only if you turn on the reminder |
 | Your clothes, photos, history and the model's measurements | A folder in your Dropbox, the only one the app can see | Only if you connect Dropbox |
 | The list of your available clothes, what you wore this week, the weather and what you type (no photos, no city) | The AI service you choose | Only if you set up your own AI and ask it |

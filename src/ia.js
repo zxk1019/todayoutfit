@@ -107,7 +107,7 @@ export async function pedirOutfit({ ia, prendas, tiempo, usos, excluir, fecha, p
     .map(u => `Hace ${diasEntre(u.fecha, fecha)} dias: ${enNumeros(u.prendaIds) || 'otra ropa'}`)
 
   const mensajes = [
-    { role: 'system', content: `${REGLAS}\nEl motivo, en ${idioma === 'en' ? 'ingles' : 'español'}.` },
+    { role: 'system', content: `${REGLAS}\nEl motivo, en ${{ es: 'español', en: 'ingles', fr: 'frances', zh: 'chino simplificado' }[idioma]}.` },
     {
       role: 'user',
       content: [

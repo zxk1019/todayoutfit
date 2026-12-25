@@ -12,20 +12,22 @@ Funciona en el navegador del móvil y del ordenador, y se puede instalar como ap
 
 ## Qué hace
 
-- **Tu armario:** añade ropa eligiendo tipo y color, o haz una foto con varias prendas y la app quita el fondo, las separa y detecta el color. También vale la foto del producto de una tienda.
+- **Tu armario:** llénalo tocando colores (cada toque es una prenda), o haz una foto con varias prendas y la app quita el fondo, las separa y detecta el color. También vale la foto del producto de una tienda.
 - **Cesta:** marcas lo que has puesto a lavar y no te lo recomienda hasta que vuelve a estar listo (1 o 2 días). Si se te olvida, puedes apuntarlo al día siguiente.
 - **Recomendación por reglas, sin IA:** temperatura, lluvia, colores, formalidad y no repetir lo de hace poco. Aprende de lo que no te gusta.
+- **Lo que quieras sí o sí:** toca una prenda para fijarla y la app busca el resto del outfit.
 - **Aviso de la noche:** a la hora que elijas, una notificación con el outfit de mañana.
 - **Diario:** lo que llevaste cada día, con una foto si quieres.
 - **Maleta:** para un viaje, te dice qué llevarte y qué ponerte cada día según el tiempo del destino.
 - **Antes de comprar:** mira de cuántas formas se combina una prenda con lo que ya tienes.
+- **Qué te falta:** compara tu ropa con un año de tiempo en tu ciudad y dice qué prenda te daría más outfits. A veces, ninguna.
 - **Estadísticas:** lo que más te pones, lo que no usas y el coste por uso.
 - **Móvil y ordenador sincronizados (opcional):** con tu propio Dropbox.
 - **Copia de seguridad:** exporta e importa todo en un archivo.
 - **Tu propia IA (extra opcional):** con tu clave o con Ollama, pide cosas como "algo para una cita". Sin esto la app funciona igual.
 - **Muñeco 3D:** un maniquí con tu altura y tu peso, más o menos, vestido con el outfit.
 - **Probador virtual (extra opcional):** te pone la ropa en una foto tuya, con un [programa](probador/README.md) para ordenadores con gráfica NVIDIA.
-- **En español y en inglés.**
+- **En español, inglés, francés y chino.**
 
 ## Privacidad
 
@@ -33,7 +35,7 @@ Tu ropa, tus fotos y tu historial se guardan en tu dispositivo, no en un servido
 
 | Qué | A dónde | Cuándo |
 |---|---|---|
-| Las coordenadas de tu ciudad y del destino de tus viajes, y las ciudades que buscas | [Open-Meteo](https://open-meteo.com/) | Al mirar el tiempo |
+| Las coordenadas de tu ciudad y del destino de tus viajes, y las ciudades que buscas | [Open-Meteo](https://open-meteo.com/) | Al mirar el tiempo o calcular qué te falta |
 | La dirección para mandarte el aviso, la hora y la zona horaria | El servidor de la app (Cloudflare) y el servicio de avisos de tu navegador | Solo si activas el aviso |
 | Tu ropa, tus fotos, tu historial y las medidas del muñeco | Una carpeta de tu Dropbox, la única que puede ver la app | Solo si conectas Dropbox |
 | La lista de tu ropa disponible, lo que has llevado esta semana, el tiempo y lo que escribas (ni fotos ni ciudad) | El servicio de IA que elijas | Solo si pones tu propia IA y le preguntas |

@@ -22,7 +22,8 @@ export function fechaLarga(fecha) {
 // 'viernes 26'
 export function fechaCorta(fecha) {
   const [y, m, d] = fecha.split('-').map(Number)
-  return `${new Date(y, m - 1, d).toLocaleDateString(idioma, { weekday: 'long' })} ${d}`
+  const semana = new Date(y, m - 1, d).toLocaleDateString(idioma, { weekday: 'long' })
+  return idioma === 'zh' ? `${d}日 ${semana}` : `${semana} ${d}`
 }
 
 // Dias que van de a hasta b (b - a)

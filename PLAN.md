@@ -79,7 +79,7 @@ En la carpeta de la app hay un `datos.json` con todo menos las fotos, y cada fot
 - Al sincronizar se junta registro a registro (una prenda, un día, un ajuste) y de cada uno gana el cambio más nuevo. Lo borrado se apunta para que no vuelva desde otro dispositivo.
 - Si dos dispositivos suben a la vez, Dropbox rechaza al segundo, que vuelve a bajar, juntar y subir.
 - "El más nuevo" depende del reloj de cada dispositivo: si uno va muy mal de hora, puede ganar el cambio que no toca.
-- No se sincronizan el idioma, el detector de tipos ni el aviso de la noche: son de cada dispositivo.
+- No se sincronizan el idioma, el detector de tipos ni el aviso de la noche: son de cada dispositivo. Tampoco el clima guardado, que se vuelve a descargar.
 
 Para tener la opción en tu propia copia:
 
@@ -152,7 +152,7 @@ Un programa aparte, en [`probador/`](probador/README.md), que se abre en el orde
 - Descartado: detectar en la foto del diario la ropa que llevas. Se midieron dos modelos con licencia libre (YOLOS entrenados con Fashionpedia) con 72 fotos etiquetadas y, como mucho, el 45 % salía entero bien. Elegirla a mano son tres toques.
 - [x] Sincronizar ordenador y móvil con el Dropbox de cada usuario, sin guardar nada nosotros. Probado con un Dropbox real entre un ordenador y un móvil Android; falta probarlo en un iPhone.
 - [x] Importar ropa de una tienda con la foto del producto: compartirla (Android) o pegarla (ordenador). Con el enlace no: de 18 tiendas probadas, solo 3 daban datos; las demás bloquean a los robots.
-- [x] App en español e inglés. README en inglés.
+- [x] App en español, inglés, francés y chino simplificado. README en inglés. Si no se elige idioma, usa el del navegador.
 
 ### Extras para pros (opcionales, en ajustes)
 
@@ -165,6 +165,9 @@ Un programa aparte, en [`probador/`](probador/README.md), que se abre en el orde
 - [x] Estadísticas (en Diario): lo que más te pones, lo que llevas 60 días sin usar y el coste por uso. El precio es opcional.
 - [x] Maleta para viajes (en Hoy): un outfit por día según el tiempo del destino, llevando la menor ropa posible. Repite pantalón hasta 3 días y no repite lo de arriba. Máximo 14 días, que es lo que llega el pronóstico.
 - [x] Muñeco 3D con tu altura y tu peso, vestido con el outfit (ver abajo). Sin Blender: la forma se calcula.
+- [x] Llenar el armario deprisa: se elige el tipo y cada toque en un color añade una prenda.
+- [x] Fijar prendas para mañana: la app busca el resto. Una prenda fijada sale aunque no pegue con el tiempo, y el aviso de la noche también la respeta.
+- [x] Qué te falta: mira el último año de tiempo de tu ciudad (Open-Meteo) y cuenta, con las mismas reglas de la recomendación, cuántos outfits hay para cada día. Propone como mucho 3 prendas; si ya hay donde elegir, dice que no hace falta comprar nada. Son cuentas de combinaciones: no sabe de tu estilo ni de lo que ya tienes gastado.
 
 ## Pegas conocidas
 

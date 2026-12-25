@@ -9,7 +9,7 @@ import { estado, empezarASincronizar } from './sincronizar.js'
 tonoGuardado()
 await cargarIdioma()
 // No va fijo en index.html: con otro idioma, Chrome ofrece traducir la app
-document.documentElement.lang = idioma
+document.documentElement.lang = idioma === 'zh' ? 'zh-CN' : idioma
 
 const vuelta = await volverDeDropbox()
 estado.conectado = conectado()
