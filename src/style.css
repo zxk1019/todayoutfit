@@ -183,7 +183,7 @@ ul { list-style: none; margin: 0; padding: 0; }
 .pregunta { font-weight: 600; }
 .tiempo { margin-bottom: 0; }
 .credito { color: var(--suave); font-size: var(--pie); }
-.credito a { color: inherit; }
+.credito a, .nota a { color: inherit; }
 
 .notas { margin: 8px 0; }
 .notas li {

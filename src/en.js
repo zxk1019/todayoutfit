@@ -164,7 +164,9 @@ export const EN = {
 
   // Probador
   'Extra: probador virtual': 'Extra: virtual try-on',
-  'Te pone la ropa en una foto tuya. Hace falta un ordenador con una grafica NVIDIA de 8 GB y un programa gratis que ocupa unos 7 GB: esta en la carpeta "probador" del codigo de la app.': 'Puts the clothes on a photo of you. You need a computer with an 8 GB NVIDIA graphics card and a free program that takes about 7 GB: it is in the "probador" folder of the app code.',
+  'Te pone la ropa en una foto tuya. Hace falta un ordenador con una grafica NVIDIA de 8 GB y un programa gratis que ocupa unos 7 GB.': 'Puts the clothes on a photo of you. You need a computer with an 8 GB NVIDIA graphics card and a free program that takes about 7 GB.',
+  'Como instalarlo': 'How to install it (in Spanish)',
+  'Codigo fuente': 'Source code',
   'Una foto de cuerpo entero, de frente y con buena luz.': 'A full-body photo, facing the camera and well lit.',
   'Mejor con pantalones y ropa ajustada: con falda, un pantalon puede salir como falda.': 'Better in trousers and fitted clothes: if you wear a skirt, trousers may come out as a skirt.',
   'Se guarda solo en este navegador y no sale de este ordenador.': 'It is saved only in this browser and never leaves this computer.',

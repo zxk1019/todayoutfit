@@ -47,7 +47,10 @@ miFoto().then(foto => {
 <template>
   <details class="bloque">
     <summary>{{ tr('Extra: probador virtual') }}</summary>
-    <p class="nota">{{ tr('Te pone la ropa en una foto tuya. Hace falta un ordenador con una grafica NVIDIA de 8 GB y un programa gratis que ocupa unos 7 GB: esta en la carpeta "probador" del codigo de la app.') }}</p>
+    <p class="nota">
+      {{ tr('Te pone la ropa en una foto tuya. Hace falta un ordenador con una grafica NVIDIA de 8 GB y un programa gratis que ocupa unos 7 GB.') }}
+      <a href="https://github.com/zxk1019/todayoutfit/tree/main/probador" target="_blank" rel="noopener">{{ tr('Como instalarlo') }}</a>
+    </p>
     <ul class="consejos nota">
       <li>{{ tr('Una foto de cuerpo entero, de frente y con buena luz.') }}</li>
       <li>{{ tr('Mejor con pantalones y ropa ajustada: con falda, un pantalon puede salir como falda.') }}</li>

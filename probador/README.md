@@ -10,7 +10,7 @@ Programa opcional que te pone la ropa de TODAYOUTFIT en una foto tuya. Se abre e
 
 ## Cómo se usa
 
-1. Copia esta carpeta donde quieras. Si vas a programar la app, sácala del proyecto: aquí se instala todo.
+1. En [la página del proyecto](https://github.com/zxk1019/todayoutfit), pulsa **Code → Download ZIP**, descomprímelo y copia la carpeta `probador` donde quieras. Si vas a programar la app, sácala del proyecto: aquí se instala todo.
 2. Doble clic en `abrir.bat`. La primera vez descarga unos 5 GB; después solo tarda unos segundos.
 3. Cuando ponga **Listo**, abre la app en ese mismo ordenador, ve a **Ajustes → Extra: probador virtual** y elige una foto tuya.
 4. En **Hoy** sale el botón **Pruebamelo**.

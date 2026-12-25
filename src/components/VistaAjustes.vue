@@ -150,4 +150,7 @@ async function importarArchivo(e) {
 
   <SeccionIA />
   <SeccionProbador />
+
+  <!-- La AGPL pide ofrecer el codigo a quien usa la app -->
+  <p class="credito"><a href="https://github.com/zxk1019/todayoutfit" target="_blank" rel="noopener">{{ tr('Codigo fuente') }}</a> (AGPL-3.0)</p>
 </template>

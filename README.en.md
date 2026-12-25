@@ -8,6 +8,8 @@ A free, open source app that knows which clothes you own and which are in the la
 
 It runs in the browser on your phone and computer, and you can install it as an app. No account, no keys and no paid AI needed.
 
+**Use it here: https://todayoutfit.iamzxk1019.workers.dev**
+
 ## What it does
 
 - **Your wardrobe:** add clothes by choosing type and color, or take one photo of several items and the app removes the background, separates them and detects the color. A store's product photo works too.

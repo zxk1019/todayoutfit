@@ -8,6 +8,8 @@ App gratis y open source que sabe qué ropa tienes y cuál está en la cesta, y 
 
 Funciona en el navegador del móvil y del ordenador, y se puede instalar como app. No hace falta cuenta, ni claves, ni IA de pago.
 
+**Úsala aquí: https://todayoutfit.iamzxk1019.workers.dev**
+
 ## Qué hace
 
 - **Tu armario:** añade ropa eligiendo tipo y color, o haz una foto con varias prendas y la app quita el fondo, las separa y detecta el color. También vale la foto del producto de una tienda.
