@@ -3,7 +3,8 @@ import { ref, computed, watch, nextTick } from 'vue'
 import { db, disponible } from '../db.js'
 import { useLive } from '../useLive.js'
 import { TIPOS, SLOTS } from '../catalogo.js'
-import { fechaLocal, sumarDias, diasEntre } from '../fechas.js'
+import { hoy } from '../dia.js'
+import { sumarDias, diasEntre } from '../fechas.js'
 import { hayCompartida } from '../compartida.js'
 import { ponersela } from '../manana.js'
 import { tr } from '../idioma.js'
@@ -20,7 +21,6 @@ import FotoPrendas from './FotoPrendas.vue'
 const emit = defineEmits(['ir'])
 const prendas = useLive(() => db.prendas.toArray(), [])
 const editando = ref(hayCompartida ? 'foto' : null) // null, 'nueva', 'varias', 'foto' o la prenda
-const hoy = fechaLocal()
 
 // Al abrir una prenda se ve desde arriba, y al cerrarla se vuelve al mismo sitio de la lista
 let altura = 0
@@ -37,12 +37,12 @@ const grupos = computed(() =>
 )
 
 async function paraManana(p) {
-  await ponersela(p, sumarDias(hoy, 1))
+  await ponersela(p, sumarDias(hoy.value, 1))
   emit('ir', 'hoy')
 }
 
 function vuelve(p) {
-  const dias = diasEntre(hoy, sumarDias(p.cesta, p.diasSecado))
+  const dias = diasEntre(hoy.value, sumarDias(p.cesta, p.diasSecado))
   return dias === 1 ? tr('En la cesta, vuelve mañana') : tr('En la cesta, vuelve en {n} dias', { n: dias })
 }
 </script>

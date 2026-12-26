@@ -104,6 +104,8 @@ export const FR = {
   'Añadir foto por detras': 'Ajouter une photo du dos',
   'Cambiar foto por detras': 'Changer la photo du dos',
   'Quitar foto por detras': 'Retirer la photo du dos',
+  'Quitar sombras y arrugas': 'Enlever les ombres et les plis',
+  'Esta tela tiene demasiado dibujo para plancharla: se queda como estaba.': "Ce tissu a trop de motifs pour être repassé : il reste comme il était.",
   'Opcional: para que el muñeco 3D lleve la espalda de verdad.': 'Facultatif : pour que le mannequin 3D montre le vrai dos.',
   'Forma en el muñeco 3D': 'Forme sur le mannequin 3D',
   'Largo de la prenda': 'Longueur',
@@ -453,5 +455,7 @@ export const FR = {
   'Comisuras': 'Commissures',
   'Arco del labio': 'Arc de Cupidon',
   'Dejarlo como al principio': 'Remettre comme au début',
-  'No se ha podido descargar el muñeco. Revisa la conexion.': "Le mannequin n'a pas pu être téléchargé. Vérifie la connexion."
+  'No se ha podido descargar el muñeco. Revisa la conexion.': "Le mannequin n'a pas pu être téléchargé. Vérifie la connexion.",
+  'No se ha podido descargar lo que hace falta para las fotos. Revisa la conexion y prueba otra vez.': "Impossible de télécharger ce qu'il faut pour les photos. Vérifie ta connexion et réessaie.",
+  'Lo que tenias decidido ya no vale: hay algo en la cesta o borrado. Te propongo otra cosa.': 'Ce que tu avais décidé ne va plus : quelque chose est au linge sale ou supprimé. Voici une autre idée.'
 }

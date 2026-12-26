@@ -31,7 +31,15 @@ const error = ref('')
 const maleta = ref(null)
 const listo = computed(() => destino.value && desde.value >= hoy && hasta.value >= desde.value && hasta.value <= ultimo)
 
+// Lo que se esta calculando deja de valer si se cambia algo
+let cambios = 0
+function cambiar() {
+  cambios++
+  maleta.value = null
+}
+
 async function preparar() {
+  const antes = cambios
   error.value = ''
   maleta.value = null
   cargando.value = true
@@ -48,7 +56,7 @@ async function preparar() {
       }),
       valoraciones: props.valoraciones
     })
-    maleta.value = { ...r, dias: r.dias.map(d => ({ ...d, tiempo: tiempos.get(d.fecha) })) }
+    if (antes === cambios) maleta.value = { ...r, dias: r.dias.map(d => ({ ...d, tiempo: tiempos.get(d.fecha) })) }
   } catch (e) {
     console.error(e)
     error.value = tr('No se ha podido cargar el tiempo. Revisa la conexion.')
@@ -66,10 +74,10 @@ async function preparar() {
     </div>
     <p v-if="destino">{{ tr('Destino:') }} <strong>{{ destino.nombre }}</strong></p>
     <p v-else>{{ tr('¿A donde vas?') }}</p>
-    <BuscarCiudad @elegir="destino = $event; maleta = null" />
+    <BuscarCiudad @elegir="destino = $event; cambiar()" />
     <div class="fechas">
-      <label>{{ tr('Desde') }} <input v-model="desde" type="date" :min="hoy" :max="ultimo" @change="maleta = null" /></label>
-      <label>{{ tr('Hasta') }} <input v-model="hasta" type="date" :min="desde" :max="ultimo" @change="maleta = null" /></label>
+      <label>{{ tr('Desde') }} <input v-model="desde" type="date" :min="hoy" :max="ultimo" @change="cambiar" /></label>
+      <label>{{ tr('Hasta') }} <input v-model="hasta" type="date" :min="desde" :max="ultimo" @change="cambiar" /></label>
     </div>
     <p class="nota">{{ tr('Hasta 14 dias desde hoy, que es lo que llega el pronostico. Cuanto mas lejos, menos fiable.') }}</p>
     <div class="botones">

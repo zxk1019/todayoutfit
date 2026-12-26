@@ -111,5 +111,7 @@ export const ES = {
   'Pliegue del parpado': 'Pliegue del párpado',
   'Inclinacion': 'Inclinación',
   'Cuanto sale': 'Cuánto sale',
-  'No se ha podido descargar el muñeco. Revisa la conexion.': 'No se ha podido descargar el muñeco. Revisa la conexión.'
+  'No se ha podido descargar el muñeco. Revisa la conexion.': 'No se ha podido descargar el muñeco. Revisa la conexión.',
+  'No se ha podido descargar lo que hace falta para las fotos. Revisa la conexion y prueba otra vez.': 'No se ha podido descargar lo que hace falta para las fotos. Revisa la conexión y prueba otra vez.',
+  'Lo que tenias decidido ya no vale: hay algo en la cesta o borrado. Te propongo otra cosa.': 'Lo que tenías decidido ya no vale: hay algo en la cesta o borrado. Te propongo otra cosa.'
 }

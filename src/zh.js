@@ -103,6 +103,8 @@ export const ZH = {
   'Añadir foto por detras': '添加背面照片',
   'Cambiar foto por detras': '更换背面照片',
   'Quitar foto por detras': '删除背面照片',
+  'Quitar sombras y arrugas': '去除阴影和褶皱',
+  'Esta tela tiene demasiado dibujo para plancharla: se queda como estaba.': '这块布料的图案太多，无法熨平：保持原样。',
   'Opcional: para que el muñeco 3D lleve la espalda de verdad.': '可选：让 3D 模型显示真实的背面。',
   'Forma en el muñeco 3D': '在 3D 模型上的版型',
   'Largo de la prenda': '衣长',
@@ -452,5 +454,7 @@ export const ZH = {
   'Comisuras': '嘴角',
   'Arco del labio': '唇峰',
   'Dejarlo como al principio': '恢复原样',
-  'No se ha podido descargar el muñeco. Revisa la conexion.': '人偶下载失败，请检查网络连接。'
+  'No se ha podido descargar el muñeco. Revisa la conexion.': '人偶下载失败，请检查网络连接。',
+  'No se ha podido descargar lo que hace falta para las fotos. Revisa la conexion y prueba otra vez.': '照片功能所需的文件下载失败，请检查网络后重试。',
+  'Lo que tenias decidido ya no vale: hay algo en la cesta o borrado. Te propongo otra cosa.': '之前定好的搭配不能穿了：有衣服在洗衣篮里或已删除。这里换一套给你。'
 }

@@ -1,5 +1,5 @@
 <script setup>
-import { ref } from 'vue'
+import { ref, onUnmounted } from 'vue'
 import { conectar } from '../dropbox.js'
 import { estado, sincronizar, dejarDeSincronizar } from '../sincronizar.js'
 import { idioma, tr } from '../idioma.js'
@@ -10,6 +10,11 @@ function abrirDropbox() {
   abriendo.value = true
   conectar()
 }
+
+// Si se vuelve atras desde Dropbox, el navegador puede enseñar esta pagina tal como estaba
+const volver = () => { abriendo.value = false }
+window.addEventListener('pageshow', volver)
+onUnmounted(() => window.removeEventListener('pageshow', volver))
 
 async function quitar() {
   if (!confirm(tr('¿Dejar de sincronizar este dispositivo? Tu ropa se queda aqui y en tu Dropbox.'))) return

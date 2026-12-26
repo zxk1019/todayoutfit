@@ -2,8 +2,10 @@
 import { reactive, computed, ref, watch } from 'vue'
 import { db, borrar, disponible, pedirPersistencia } from '../db.js'
 import { TIPOS, COLORES, SLOTS, PRENDA_NUEVA, formasDe, nombrePrenda } from '../catalogo.js'
-import { fechaLocal, sumarDias } from '../fechas.js'
+import { hoy } from '../dia.js'
+import { sumarDias } from '../fechas.js'
 import { procesarFoto } from '../fotos.js'
+import { planchar, sePlancha, sePlanchaSolo } from '../planchar.js'
 import { contarOutfits } from '../recomendar.js'
 import { useLive } from '../useLive.js'
 import { tr } from '../idioma.js'
@@ -12,7 +14,7 @@ import IconoPrenda from './IconoPrenda.vue'
 
 const props = defineProps({ prenda: { type: Object, default: null } })
 const emit = defineEmits(['cerrar', 'varias', 'manana'])
-const manana = sumarDias(fechaLocal(), 1)
+const manana = computed(() => sumarDias(hoy.value, 1))
 
 const f = reactive({ ...(props.prenda ?? PRENDA_NUEVA) })
 
@@ -27,11 +29,30 @@ const conForma = ref(['largo', 'ajuste', 'manga'].some(campo => f[campo]))
 watch(() => f.tipo, () => {
   f.manga = 0
   for (const { campo, opciones } of formas.value) if (!opciones.some(([v]) => v === (f[campo] ?? 0))) f[campo] = 0
+  if (f.foto) ponerPlancha()
 })
 
 const llevaGrosor = computed(() => ['medio', 'abrigo'].includes(TIPOS[f.tipo].slot))
 
+const guardando = ref(false)
 async function guardar(otra) {
+  if (guardando.value) return // doble toque
+  guardando.value = true
+  try {
+    await trabajo
+    await guardarPrenda()
+  } finally {
+    guardando.value = false
+  }
+  if (otra) {
+    // Deja el tipo puesto para meter rapido varias prendas parecidas
+    Object.assign(f, { ...PRENDA_NUEVA, tipo: f.tipo })
+  } else {
+    emit('cerrar')
+  }
+}
+
+async function guardarPrenda() {
   const datos = { ...f, nombre: f.nombre.trim(), precio: f.precio || null }
   if (props.prenda) {
     // Solo lo que ha cambiado: lo demas puede haber llegado de otro dispositivo mientras editabas
@@ -43,16 +64,22 @@ async function guardar(otra) {
     await db.prendas.add(datos)
     pedirPersistencia()
   }
-  if (otra) {
-    // Deja el tipo puesto para meter rapido varias prendas parecidas
-    Object.assign(f, { ...PRENDA_NUEVA, tipo: f.tipo })
-  } else {
-    emit('cerrar')
-  }
 }
 
 const procesando = ref('')
 const errorFoto = ref('')
+
+// Quitar sombras y arrugas. planchada: lo que ha elegido el usuario; null, lo que toque segun el tipo
+let planchada = props.prenda?.foto ? !!props.prenda.fotoOriginal : null
+let trabajo = Promise.resolve() // de una en una
+const noSePlancha = ref(false)
+function ponerPlancha() {
+  trabajo = trabajo.then(async () => {
+    const si = sePlancha(f.tipo) && (planchada ?? sePlanchaSolo(f.tipo))
+    noSePlancha.value = !(await planchar(f, si))
+  }).catch(e => console.error(e))
+  return trabajo
+}
 
 // campo: 'foto' o 'fotoDetras'
 async function cambiarFoto(e, campo) {
@@ -66,18 +93,22 @@ async function cambiarFoto(e, campo) {
     // Si salen varios trozos, la prenda es el mas grande
     const mayor = piezas.reduce((a, b) => (b.area > a.area ? b : a))
     f[campo] = mayor.foto
+    f[campo + 'Original'] = null
+    if (campo === 'foto') planchada = null
+    await ponerPlancha()
     if (!props.prenda && campo === 'foto') f.color = mayor.color
   } catch (err) {
     console.error(err)
-    errorFoto.value = err.message || tr('No se ha podido procesar la foto.')
+    errorFoto.value = err.message
   } finally {
     procesando.value = ''
   }
 }
 
 function quitarFoto() {
-  f.foto = null
-  if (f.fotoDetras) f.fotoDetras = null // sin la de delante no sirve
+  // sin la de delante, la de detras no sirve
+  for (const campo of ['foto', 'fotoOriginal', 'fotoDetras', 'fotoDetrasOriginal']) if (f[campo]) f[campo] = null
+  noSePlancha.value = false
 }
 
 async function borrarPrenda() {
@@ -110,20 +141,27 @@ async function borrarPrenda() {
     </p>
 
     <div class="botones foto-botones">
-      <label class="boton" :class="{ desactivado: procesando }">
+      <label class="boton" :class="{ desactivado: procesando }" tabindex="0" @keydown.enter="$event.currentTarget.click()">
         <Icono nombre="camara" />{{ tr(f.foto ? 'Cambiar foto' : 'Añadir foto') }}
         <input type="file" accept="image/*" hidden :disabled="!!procesando" @change="cambiarFoto($event, 'foto')" />
       </label>
       <button v-if="f.foto && !procesando" type="button" class="enlace" @click="quitarFoto">{{ tr('Quitar foto') }}</button>
     </div>
+    <template v-if="f.foto && sePlancha(f.tipo)">
+      <p v-if="noSePlancha" class="nota">{{ tr('Esta tela tiene demasiado dibujo para plancharla: se queda como estaba.') }}</p>
+      <label v-else class="opcion">
+        <input type="checkbox" :checked="!!f.fotoOriginal" :disabled="!!procesando" @change="planchada = $event.target.checked; ponerPlancha()" />
+        {{ tr('Quitar sombras y arrugas') }}
+      </label>
+    </template>
     <template v-if="f.foto && formas.length">
       <div class="botones foto-botones">
         <IconoPrenda v-if="f.fotoDetras" :prenda="{ ...f, foto: f.fotoDetras }" :tam="64" />
-        <label class="boton" :class="{ desactivado: procesando }">
+        <label class="boton" :class="{ desactivado: procesando }" tabindex="0" @keydown.enter="$event.currentTarget.click()">
           <Icono nombre="camara" />{{ tr(f.fotoDetras ? 'Cambiar foto por detras' : 'Añadir foto por detras') }}
           <input type="file" accept="image/*" hidden :disabled="!!procesando" @change="cambiarFoto($event, 'fotoDetras')" />
         </label>
-        <button v-if="f.fotoDetras && !procesando" type="button" class="enlace" @click="f.fotoDetras = null">{{ tr('Quitar foto por detras') }}</button>
+        <button v-if="f.fotoDetras && !procesando" type="button" class="enlace" @click="f.fotoDetras = f.fotoDetrasOriginal = null">{{ tr('Quitar foto por detras') }}</button>
       </div>
       <p v-if="!f.fotoDetras" class="nota">{{ tr('Opcional: para que el muñeco 3D lleve la espalda de verdad.') }}</p>
     </template>
@@ -205,8 +243,8 @@ async function borrarPrenda() {
     </label>
 
     <div class="botones">
-      <button type="submit" class="principal">{{ tr('Guardar') }}</button>
-      <button v-if="!prenda" type="button" @click="guardar(true)">{{ tr('Guardar y añadir otra') }}</button>
+      <button type="submit" class="principal" :disabled="!!procesando">{{ tr('Guardar') }}</button>
+      <button v-if="!prenda" type="button" :disabled="!!procesando" @click="guardar(true)">{{ tr('Guardar y añadir otra') }}</button>
       <button v-if="prenda" type="button" class="peligro" @click="borrarPrenda">{{ tr('Borrar') }}</button>
     </div>
     </div>

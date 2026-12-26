@@ -12,8 +12,8 @@ const guardado = () => JSON.parse(localStorage.getItem(CLAVE) ?? 'null')
 const zonaActual = () => Intl.DateTimeFormat().resolvedOptions().timeZone
 
 async function api(metodo, datos) {
-  const r = await fetch('/api/avisos', { method: metodo, body: datos && JSON.stringify(datos) })
-  if (!r.ok) throw new Error(tr('El servidor de avisos no responde. Prueba mas tarde.'))
+  const r = await fetch('/api/avisos', { method: metodo, body: datos && JSON.stringify(datos) }).catch(() => null) // sin conexion
+  if (!r?.ok) throw new Error(tr('El servidor de avisos no responde. Prueba mas tarde.'))
   return r
 }
 

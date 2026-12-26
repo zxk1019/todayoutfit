@@ -1,6 +1,7 @@
 <script setup>
 import { ref, computed, watch } from 'vue'
-import { fechaLocal, fechaCorta } from './fechas.js'
+import { hoy } from './dia.js'
+import { fechaCorta } from './fechas.js'
 import { sincronizarAvisos } from './avisos.js'
 import { hayCompartida } from './compartida.js'
 import { tr } from './idioma.js'
@@ -26,12 +27,6 @@ watch(vista, () => window.scrollTo(0, 0), { flush: 'post' })
 const bajado = ref(false)
 window.addEventListener('scroll', () => { bajado.value = window.scrollY > 48 }, { passive: true })
 
-// En el movil la app se queda abierta de un dia para otro: al volver, Hoy tiene que ser el dia nuevo
-const dia = ref(fechaLocal())
-document.addEventListener('visibilitychange', () => {
-  if (!document.hidden) dia.value = fechaLocal()
-})
-
 // Si falla (sin conexion), ya se probara la proxima vez que se abra
 sincronizarAvisos().catch(() => {})
 </script>
@@ -41,8 +36,8 @@ sincronizarAvisos().catch(() => {})
     <div class="barra cristal" :class="{ visible: bajado }" aria-hidden="true">{{ titulo }}</div>
 
     <main class="contenido">
-      <h1>{{ titulo }} <small v-if="vista === 'hoy'">{{ fechaCorta(dia) }}</small></h1>
-      <VistaHoy v-if="vista === 'hoy'" :key="dia" @ir="vista = $event" />
+      <h1>{{ titulo }} <small v-if="vista === 'hoy'">{{ fechaCorta(hoy) }}</small></h1>
+      <VistaHoy v-if="vista === 'hoy'" :key="hoy" @ir="vista = $event" />
       <VistaArmario v-else-if="vista === 'armario'" @ir="vista = $event" />
       <VistaDiario v-else-if="vista === 'diario'" @ir="vista = $event" />
       <VistaAjustes v-else />

@@ -6,6 +6,7 @@ import { sumarDias } from './fechas.js'
 export const db = new Dexie('armario', { chromeTransactionDurability: 'strict' })
 
 // prendas: { nombre, tipo, color, grosor, evitaLluvia, diasSecado, cesta: 'YYYY-MM-DD' | null, precio, foto, fotoDetras }
+//   si la foto esta planchada (ver planchar.js), la de antes: fotoOriginal, fotoDetrasOriginal
 //   y para el muñeco: largo, ajuste, manga (ver muneco.js)
 // outfits: un outfit por dia { fecha, prendaIds, extraId, notas, estado: 'plan' | 'llevado', foto }
 // valoraciones: { prendaIds, valor: 1 | -1, fecha }
@@ -18,7 +19,7 @@ db.version(1).stores({
 })
 
 // ---------- Para sincronizar (sincronizar.js) ----------
-// mod: cuando se cambio cada registro. fotoHash y fotoDetrasHash: nombre de cada foto en Dropbox, null si aun no se ha calculado
+// mod: cuando se cambio cada registro. fotoHash, fotoDetrasHash...: nombre de cada foto en Dropbox, null si aun no se ha calculado
 // borrados: { clave: 'prendas:12', mod }
 
 // Los ids tienen que ser distintos en cada dispositivo: salen de la hora, y asi siguen en orden
@@ -52,6 +53,9 @@ db.version(2).stores({ borrados: 'clave' }).upgrade(async tx => {
 // Ajustes que son de cada dispositivo y no se sincronizan
 export const AJUSTES_LOCALES = ['cacheTiempo', 'clima', 'idioma', 'detectarTipo']
 
+// Los campos con fotos de cada tabla
+export const FOTOS = { prendas: ['foto', 'fotoDetras', 'fotoOriginal', 'fotoDetrasOriginal'], outfits: ['foto'] }
+
 let alCambiar = () => {}
 export function escucharCambios(fn) { alCambiar = fn }
 
@@ -61,15 +65,14 @@ for (const t of ['prendas', 'outfits', 'valoraciones', 'ajustes']) {
   db[t].hook('creating', (clave, obj, tx) => {
     if (propio(clave ?? obj.clave, tx)) return
     obj.mod = Date.now()
-    if (t === 'prendas' || t === 'outfits') obj.fotoHash = null
-    if (t === 'prendas') obj.fotoDetrasHash = null
+    for (const campo of FOTOS[t] ?? []) obj[`${campo}Hash`] = null
     alCambiar()
     if (clave === undefined && t !== 'ajustes') return nuevoId()
   })
   db[t].hook('updating', (cambios, clave, obj, tx) => {
     if (propio(clave, tx)) return
     alCambiar()
-    return { mod: Date.now(), ...('foto' in cambios && { fotoHash: null }), ...('fotoDetras' in cambios && { fotoDetrasHash: null }) }
+    return { mod: Date.now(), ...Object.fromEntries((FOTOS[t] ?? []).filter(campo => campo in cambios).map(campo => [`${campo}Hash`, null])) }
   })
 }
 

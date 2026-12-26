@@ -56,7 +56,7 @@ function coloresFuertes(prendas) {
  * prendas: las disponibles ese dia
  * tiempo: { tDia, tManana, lluvia } (sensacion termica ya ajustada)
  * usos: outfits de dias anteriores { fecha, prendaIds }
- * valoraciones: { prendaIds, valor }
+ * valoraciones: { prendaIds, valor }, de la mas antigua a la mas nueva
  * excluir: Set de claves de outfits que no hay que volver a sacar
  * fijadas: ids de las prendas que tienen que salir, aunque no peguen con el tiempo
  * fecha: dia para el que se recomienda
@@ -108,13 +108,13 @@ export function recomendar({ prendas, tiempo, usos, valoraciones, excluir, fijad
   // Un 👍 solo quita un 👎: si sumara, aceptar cada noche haria que saliera siempre la misma ropa
   const pares = new Map()
   const exactos = new Map()
+  const sumar = (mapa, clave, valor) => mapa.set(clave, Math.min((mapa.get(clave) ?? 0) + valor, 0))
   for (const v of valoraciones) {
     const ids = [...v.prendaIds].sort((a, b) => a - b)
-    exactos.set(ids.join('-'), (exactos.get(ids.join('-')) ?? 0) + v.valor)
+    sumar(exactos, ids.join('-'), v.valor)
     for (let i = 0; i < ids.length; i++) {
       for (let j = i + 1; j < ids.length; j++) {
-        const k = ids[i] + '-' + ids[j]
-        pares.set(k, (pares.get(k) ?? 0) + v.valor)
+        sumar(pares, ids[i] + '-' + ids[j], v.valor)
       }
     }
   }
@@ -191,7 +191,7 @@ export function recomendar({ prendas, tiempo, usos, valoraciones, excluir, fijad
           for (let i = 0; i < ids.length; i++) {
             for (let j = i + 1; j < ids.length; j++) {
               const v = pares.get(ids[i] + '-' + ids[j]) ?? 0
-              gustos += Math.min(Math.max(v, -3), 0)
+              gustos += Math.max(v, -3)
               numPares++
             }
           }

@@ -4,6 +4,7 @@ import { db, setAjuste, pedirPersistencia } from '../db.js'
 import { useLive } from '../useLive.js'
 import { TIPOS, COLORES, SLOTS } from '../catalogo.js'
 import { procesarFoto } from '../fotos.js'
+import { planchar, sePlancha, sePlanchaSolo } from '../planchar.js'
 import { hayCompartida, recogerCompartida } from '../compartida.js'
 import { tr } from '../idioma.js'
 import Icono from './Icono.vue'
@@ -50,29 +51,51 @@ async function procesar(archivo) {
   try {
     const res = await procesarFoto(archivo, { detectar: detectar.value, progreso: m => { mensaje.value = m } })
     piezas.value = res.map(p => ({ ...p, guardar: true }))
+    if (detectar.value) for (const p of piezas.value) await ponerPlancha(p)
     estado.value = 'revisar'
   } catch (err) {
     console.error(err)
-    error.value = err.message || tr('No se ha podido procesar la foto.')
+    error.value = err.message
     estado.value = 'inicio'
   }
 }
 
+// Quitar sombras y arrugas. planchada: lo que ha elegido el usuario; si no, lo que toque segun el tipo
+let trabajo = Promise.resolve()
+function ponerPlancha(p) {
+  const si = sePlancha(p.tipo) && (p.planchada ?? sePlanchaSolo(p.tipo))
+  trabajo = trabajo.then(async () => { p.noSePlancha = !(await planchar(p, si)) }).catch(e => console.error(e))
+  return trabajo
+}
+
+const guardando = ref(false)
 async function guardar() {
+  if (guardando.value) return // doble toque
+  guardando.value = true
+  try {
+    await trabajo
+    await guardarPrendas()
+  } finally {
+    guardando.value = false
+  }
+  pedirPersistencia()
+  emit('cerrar')
+}
+
+async function guardarPrendas() {
   const creada = new Date().toISOString()
   await db.prendas.bulkAdd(aGuardar.value.map(p => ({
     nombre: '',
     tipo: p.tipo,
     color: p.color,
     foto: p.foto,
+    fotoOriginal: p.fotoOriginal ?? null,
     grosor: 'normal',
     evitaLluvia: false,
     diasSecado: 1,
     cesta: null,
     creada
   })))
-  pedirPersistencia()
-  emit('cerrar')
 }
 </script>
 
@@ -101,7 +124,7 @@ async function guardar() {
       </label>
 
       <div class="botones">
-        <label class="boton principal">
+        <label class="boton principal" tabindex="0" @keydown.enter="$event.currentTarget.click()">
           <Icono nombre="camara" />{{ tr('Hacer o elegir foto') }}
           <input type="file" accept="image/*" hidden @change="elegirFoto" />
         </label>
@@ -122,7 +145,7 @@ async function guardar() {
         <li v-for="(p, i) in piezas" :key="i" :class="{ apagada: !p.guardar }">
           <IconoPrenda :prenda="{ ...p, tipo: p.tipo || 'camiseta' }" :tam="96" />
           <div class="campos">
-            <select v-model="p.tipo" :aria-label="tr('Tipo de la prenda {n}', { n: i + 1 })">
+            <select v-model="p.tipo" @change="ponerPlancha(p)" :aria-label="tr('Tipo de la prenda {n}', { n: i + 1 })">
               <option value="" disabled>{{ tr('Elige el tipo') }}</option>
               <optgroup v-for="g in tiposPorSlot" :key="g.id" :label="tr(g.nombre)">
                 <option v-for="[id, t] in g.tipos" :key="id" :value="id">{{ tr(t.nombre) }}</option>
@@ -131,6 +154,10 @@ async function guardar() {
             <select v-model="p.color" :aria-label="tr('Color de la prenda {n}', { n: i + 1 })">
               <option v-for="(c, id) in COLORES" :key="id" :value="id">{{ tr(c.nombre) }}</option>
             </select>
+            <p v-if="p.noSePlancha" class="nota">{{ tr('Esta tela tiene demasiado dibujo para plancharla: se queda como estaba.') }}</p>
+            <label v-else-if="p.tipo && sePlancha(p.tipo)" class="opcion">
+              <input type="checkbox" :checked="!!p.fotoOriginal" @change="p.planchada = $event.target.checked; ponerPlancha(p)" /> {{ tr('Quitar sombras y arrugas') }}
+            </label>
             <label class="opcion">
               <input v-model="p.guardar" type="checkbox" /> {{ tr('Guardar') }}
             </label>

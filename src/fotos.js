@@ -305,6 +305,28 @@ function juntarTrozos(alfa, ancho, alto) {
   for (let y = 0; y < alto; y++) for (let x = 0; x < ancho; x++) if (franja[celda(x, y)]) alfa[y * ancho + x] = 255
 }
 
+// Un trozo pequeño y suelto pegado al borde de la foto es otra cosa que asoma (un cojin, un pie): fuera
+function quitarLoQueAsoma(alfa, ancho, alto) {
+  const mascara = Uint8Array.from(alfa, a => a > 30)
+  const vistos = new Uint8Array(mascara.length)
+  const lista = []
+  for (let i = 0; i < mascara.length; i++) {
+    if (!mascara[i] || vistos[i]) continue
+    const pila = [i], puntos = []
+    let borde = false
+    vistos[i] = 1
+    while (pila.length) {
+      const k = pila.pop(), x = k % ancho, y = (k - x) / ancho
+      puntos.push(k)
+      if (!x || !y || x === ancho - 1 || y === alto - 1) borde = true
+      for (const v of [x && k - 1, x < ancho - 1 && k + 1, y && k - ancho, y < alto - 1 && k + ancho]) if (v !== false && mascara[v] && !vistos[v]) { vistos[v] = 1; pila.push(v) }
+    }
+    lista.push({ puntos, borde })
+  }
+  const mayor = Math.max(...lista.map(t => t.puntos.length))
+  for (const t of lista) if (t.borde && t.puntos.length < mayor * 0.05) for (const k of t.puntos) alfa[k] = 0
+}
+
 // ---------- Color principal ----------
 
 function aLab(r, g, b) {
@@ -414,10 +436,22 @@ async function detectarTipo(canvas, progreso) {
 
 /**
  * Quita el fondo de la foto y separa cada prenda.
- * Devuelve [{ foto: Blob, color, tipo, area }] (tipo es '' si no se detecta)
+ * Devuelve [{ foto: Blob, color, tipo, area }] (tipo es '' si no se detecta). Si falla, el mensaje del error es para el usuario
  * una: en la foto solo hay una prenda, asi que los trozos cercanos se juntan
  */
-export async function procesarFoto(archivo, { detectar = false, una = false, progreso = () => {} } = {}) {
+export async function procesarFoto(archivo, opciones) {
+  const piezas = await separarPrendas(archivo, opciones).catch(e => {
+    const bajando = e instanceof TypeError || /fetch/.test(e.message)
+    throw new Error(tr(bajando ? 'No se ha podido descargar lo que hace falta para las fotos. Revisa la conexion y prueba otra vez.' : 'No se ha podido procesar la foto.'), { cause: e })
+  })
+  if (!piezas.length) throw new Error(tr('No se ha encontrado ropa en la foto. Prueba con un fondo liso y mas luz.'))
+  return piezas
+}
+
+// La libreria se acuerda tambien de los fallos: si se corta la descarga, hay que pedirselo con otros datos
+let intento = 0
+
+async function separarPrendas(archivo, { detectar = false, una = false, progreso = () => {} } = {}) {
   // 1. Reducir la foto (las del movil son enormes)
   progreso(tr('Preparando la foto...'))
   const original = await createImageBitmap(archivo)
@@ -430,6 +464,7 @@ export async function procesarFoto(archivo, { detectar = false, una = false, pro
   progreso(tr('Quitando el fondo...'))
   const { removeBackground } = await import('@imgly/background-removal')
   const opciones = {
+    intento,
     model: 'isnet_quint8',
     output: { format: 'image/png' },
     progress: (clave, actual, total) => {
@@ -439,7 +474,7 @@ export async function procesarFoto(archivo, { detectar = false, una = false, pro
   }
   // Devuelve solo la transparencia (0-255) de cada pixel
   const quitarFondo = async canvas => {
-    const bmp = await createImageBitmap(await removeBackground(await aBlob(canvas, 'image/jpeg', 0.92), opciones))
+    const bmp = await createImageBitmap(await removeBackground(await aBlob(canvas, 'image/jpeg', 0.92), opciones).catch(e => { intento++; throw e }))
     const c = lienzo(ancho, alto)
     c.getContext('2d').drawImage(bmp, 0, 0, ancho, alto)
     bmp.close()
@@ -508,6 +543,7 @@ export async function procesarFoto(archivo, { detectar = false, una = false, pro
     for (let i = 0; i < nueva.length; i++) if (nueva[i] > alfa[i]) alfa[i] = nueva[i]
   }
 
+  quitarLoQueAsoma(alfa, ancho, alto)
   if (una) juntarTrozos(alfa, ancho, alto)
 
   // La foto original con la transparencia de todas las pasadas
@@ -521,7 +557,6 @@ export async function procesarFoto(archivo, { detectar = false, una = false, pro
   // 3. Separar las prendas
   progreso(tr('Separando las prendas...'))
   const { etiquetas, grandes, celda, mw, interior } = trozosGrandes(alfa, ancho, alto, 2)
-  if (!grandes.length) throw new Error(tr('No se ha encontrado ropa en la foto. Prueba con un fondo liso y mas luz.'))
 
   // 4. Recortar cada prenda, quitando los trozos de las otras que caigan dentro
   const datosTodo = sinFondo.getContext('2d').getImageData(0, 0, ancho, alto)

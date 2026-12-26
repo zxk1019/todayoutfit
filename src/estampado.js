@@ -43,8 +43,14 @@ function ladosTronco(filas, y0, y1, tipo) {
   let izq = mediana(abajo.map(t => t[0])), der = mediana(abajo.map(t => t[1]))
   const sobra = (der - izq - alto * 0.95) / 2 // mas ancha que alta: son las mangas, pegadas al cuerpo
   if (sobra > 0) { izq += sobra; der -= sobra }
+  // En una foto hecha desde los pies el bajo sale mas ancho que el pecho: los lados van en diagonal hasta las axilas
+  const mitad = abajo.length >> 1
+  const sube = [0, 1].map(k => (sobra > 0 ? 0 : limitar((mediana(abajo.slice(0, mitad).map(t => t[k])) - mediana(abajo.slice(mitad).map(t => t[k]))) / mitad, -0.25, 0.25)))
+  const medio = y0 + alto * 0.75
+  const recta = y => [izq, der].map((x, k) => x + sube[k] * (medio - Math.max(y, y0 + alto * 0.38)))
   const margen = (der - izq) * 0.08
   return y => {
+    const [izq, der] = recta(y)
     if (y < y0 + alto * 0.5) return [izq, der]
     if (!filas[y].length) return null
     const [a, b] = centro(y)
@@ -86,7 +92,7 @@ function leerManga({ d, w, h, alfa, filas, luz }, lado, borde, ancho) {
     }
     if (trozo.length > puntos.length && trozo.some(q => q[1] < axila)) puntos = trozo
   }
-  if (puntos.length * paso * paso < ancho * ancho * 0.03) return null
+  if (puntos.length * paso * paso < ancho * ancho * 0.02) return null
 
   // Las esquinas del puño son lo mas lejano en diagonal, por fuera y por dentro
   let hombro = [costura, arriba], sobaco = [costura, axila]
@@ -94,7 +100,7 @@ function leerManga({ d, w, h, alfa, filas, luz }, lado, borde, ancho) {
   const lejos = puntos.map(q => [Math.hypot(q[0] - medio[0], q[1] - medio[1]), q]).sort((a, b) => b[0] - a[0]).slice(0, Math.ceil(puntos.length * 0.12))
   const punta = [0, 1].map(k => lejos.reduce((s, q) => s + q[1][k], 0) / lejos.length)
   const l = Math.hypot(punta[0] - medio[0], punta[1] - medio[1])
-  if (l < ancho * 0.25) return null // un tirante, o lo que sobresale el hombro
+  if (l < ancho * 0.16) return null // un tirante, o lo que sobresale el hombro
   const dir = [(punta[0] - medio[0]) / l, (punta[1] - medio[1]) / l]
   const esquina = signo => puntos.reduce((mejor, q) => {
     const x = q[0] - medio[0], y = q[1] - medio[1]
@@ -183,6 +189,26 @@ function sinEscote({ patron, conEscote }) {
     r.data.copyWithin((j * LADO + i) * 4, de, de + 4)
   }
   return r
+}
+
+// La etiqueta de dentro del cuello se ve en la foto, pero puesta no: una mancha pequeña de otro color, suelta y arriba en el centro
+function quitarEtiqueta({ data }, puesto, tela) {
+  const otro = i => puesto[i] === 1 && Math.hypot(...tela.map((v, k) => v - data[i * 4 + k])) > 45
+  const visto = new Uint8Array(puesto.length)
+  for (let j = 0; j < LADO * 0.12; j++) for (let i = Math.round(LADO * 0.28); i < LADO * 0.72; i++) {
+    const mancha = [], pila = [j * LADO + i]
+    let x0 = LADO, x1 = 0, abajo = 0
+    while (pila.length) {
+      const k = pila.pop(), x = k % LADO
+      if (visto[k] || !otro(k)) continue
+      visto[k] = 1
+      mancha.push(k)
+      x0 = Math.min(x0, x); x1 = Math.max(x1, x); abajo = Math.max(abajo, Math.floor(k / LADO))
+      for (const v of [x && k - 1, x < LADO - 1 && k + 1, k - LADO, k + LADO]) if (v > 0 && v < visto.length) pila.push(v)
+    }
+    // Un cuello de otro color va de lado a lado, y un dibujo baja mas
+    if (mancha.length && x1 - x0 < LADO * 0.15 && abajo < LADO * 0.14) for (const k of mancha) for (let c = 0; c < 3; c++) data[k * 4 + c] = tela[c]
+  }
 }
 
 async function leerLado(foto, prenda, comoEsta) {
@@ -283,13 +309,14 @@ async function leerLado(foto, prenda, comoEsta) {
       if (lado) {
         const x = Math.round(lado[0] + (lado[1] - lado[0]) * (0.025 + 0.95 * u)) // sin el borde, que coge algo del fondo
         const n = (y * w + x) * 4
-        if (d[n + 3] > 200 && alfa(x, Math.max(0, y - 4)) > 200) { // el canto de arriba tambien coge fondo
+        if (d[n + 3] > 200 && alfa(x, Math.max(0, y - 4)) > 200 && (piernas || alfa(x, Math.min(h - 1, y + 6)) > 200)) { // los cantos de arriba y de abajo tambien cogen fondo
           for (let k = 0; k < 3; k++) sale.data[o + k] = d[n + k] * luz[k]
           puesto[j * LADO + i] = 1
         }
       }
     }
   }
+  if (lisa && !piernas && !esFalda) quitarEtiqueta(sale, puesto, tela)
   // Donde la foto no llega (el cuello, la caida del hombro) sigue la tela de al lado
   for (let j = 0; j < LADO; j++) {
     const llenos = []

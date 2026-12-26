@@ -114,7 +114,9 @@ En **Hoy**, "Ver en el muñeco" viste un muñeco 3D con el outfit que se está v
 - Mangas: se buscan sus cuatro esquinas en la foto (hombro, axila y las dos del puño), se ponen rectas y se enrollan en el brazo. Si van pegadas al cuerpo no se ve la axila: entonces van del color de la tela o la repiten.
 - Espalda: se puede añadir una segunda foto por detrás (`fotoDetras`). Sin ella, si la tela es lisa por los lados va de ese color y, si no (rayas, cuadros), la repite. El pantalón repite lo de delante.
 - Forma: el largo, el ajuste y las mangas se eligen al editar la prenda (`largo`, `ajuste` y `manga`). No se sacan de la foto, porque la misma camiseta da proporciones distintas extendida que en una foto de tienda.
-- Al guardar una foto se endereza (el giro con el que más se parece a su reflejo) y se compensa la luz desigual, medida en el fondo. En blanco y gris, el muñeco corrige además el tono de la luz.
+- Al guardar una foto se endereza (el giro con el que más se parece a su reflejo) y se compensa la luz desigual, medida en el fondo. En blanco y gris, el muñeco corrige además el tono de la luz. Los trozos pequeños que asoman por el borde de la foto (un cojín) se quitan.
+- Planchado (`src/planchar.js`, por reglas y sin IA): quita sombras y arrugas y endereza las prendas de arriba fotografiadas desde los pies. El borde de una sombra o de una arruga es difuso y el de un dibujo es nítido: con los cambios suaves de brillo se calcula la luz y se deja pareja; luego, lo que se aparta poco del color de la tela casi se borra. Con mucho dibujo (cuadros, flores, encaje) no se toca nada. Se hace solo en camisetas, camisas, sudaderas y pantalones lisos; en vaqueros, punto, abrigos, faldas y vestidos borraría el lavado, el relieve o los volantes, y solo se hace si se marca "Quitar sombras y arrugas". La foto de antes se queda en `fotoOriginal` y `fotoDetrasOriginal`, y al desmarcar la casilla vuelve.
+- La etiqueta de dentro del cuello, que en la foto se ve, no se pone en el muñeco.
 - Cada capa se hace más ancha que la que lleva debajo, para que no la atraviese.
 - Los pliegues grandes mueven la forma de verdad. Las costuras, los pespuntes, los bolsillos y el tejido los pinta la tarjeta gráfica (`src/tela.js`): cada punto de la tela guarda a qué distancia está del bajo y de la costura.
 - La postura (`posar`) carga el peso en una pierna y dobla un poco los brazos. La piel que queda dentro de la ropa no se dibuja, para que no asome.
@@ -152,7 +154,8 @@ Un programa aparte, en [`probador/`](probador/README.md), que se abre en el orde
   - Colores: neutros con todo, como mucho un color fuerte por outfit.
   - Formalidad: no mezclar chándal con camisa.
   - No repetir lo que llevaste hace poco.
-  - 👎 para aprender lo que no gusta. Un 👍 (aceptar el outfit) solo quita un 👎 anterior: cuando sumaba, aceptar cada noche hacía que saliera siempre la misma ropa (simulado con un año de tiempo real de Madrid: las mismas botas los 365 días).
+  - 👎 para aprender lo que no gusta. Un 👍 (aceptar el outfit) solo quita un 👎 anterior: cuando sumaba, aceptar cada noche hacía que saliera siempre la misma ropa (simulado con un año de tiempo real de Madrid: las mismas botas los 365 días). Los 👍 no se guardan de reserva: un 👎 cuenta aunque ese outfit se haya aceptado muchas veces.
+  - Lo decidido para mañana deja de valer si alguna prenda se borra o ese día aún estará en la cesta: la app lo dice y propone otro outfit, y el aviso de la noche también.
   - Botas, mejor no con calor; chubasquero, solo si llueve o no hay nada mejor; zapatos de vestir, no con pantalón corto.
   - Preferencias de cada usuario: de momento solo "¿eres friolero?". Falta ver qué más hace falta.
 - [x] Collage del outfit (con iconos; con fotos cuando haya fotos).

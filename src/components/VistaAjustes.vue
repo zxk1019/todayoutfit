@@ -139,7 +139,7 @@ async function importarArchivo(e) {
     </p>
     <div class="botones">
       <button @click="exportar">{{ tr('Descargar copia') }}</button>
-      <label class="boton">
+      <label class="boton" tabindex="0" @keydown.enter="$event.currentTarget.click()">
         {{ tr('Cargar copia') }}
         <input type="file" accept="application/json,.json" hidden @change="importarArchivo" />
       </label>

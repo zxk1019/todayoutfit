@@ -1,9 +1,9 @@
 <script setup>
-import { ref, computed, watch } from 'vue'
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { db, borrar, disponible } from '../db.js'
 import { useLive } from '../useLive.js'
 import { fechaLocal, sumarDias, fechaCorta } from '../fechas.js'
-import { cargarTiempo, recomendarManana, fijadasDe, fijar, soltar } from '../manana.js'
+import { cargarTiempo, planDe, recomendarManana, fijadasDe, fijar, soltar } from '../manana.js'
 import { cambiarTono } from '../tono.js'
 import { claveOutfit } from '../recomendar.js'
 import { iaGuardada, pedirOutfit } from '../ia.js'
@@ -44,21 +44,44 @@ const faltaAyer = computed(() =>
 const tiempo = ref(null)
 const errorTiempo = ref('')
 
-watch(() => ajustes.value.ubicacion, async (u, antes) => {
-  if (!u || (antes && u.lat === antes.lat && u.lon === antes.lon)) return
+let pedido = 0 // cuando se pidio el ultimo
+
+async function ponerTiempo() {
+  const mio = pedido = Date.now()
   errorTiempo.value = ''
   try {
-    tiempo.value = await cargarTiempo(ajustes.value, manana)
-    cambiarTono(tiempo.value.tDia)
+    const t = await cargarTiempo(ajustes.value, manana)
+    if (mio !== pedido) return // se ha cambiado de ciudad mientras tanto
+    tiempo.value = t
+    cambiarTono(t.tDia)
   } catch (e) {
-    errorTiempo.value = e.message
+    if (mio === pedido) errorTiempo.value = e.message
   }
+}
+
+watch(() => ajustes.value.ubicacion, (u, antes) => {
+  if (u && !(antes && u.lat === antes.lat && u.lon === antes.lon)) ponerTiempo()
+})
+
+// Al volver a la app o a tener conexion: si fallo, o si es de hace mas de media hora
+function refrescarTiempo() {
+  if (document.hidden || !ajustes.value.ubicacion) return
+  if (errorTiempo.value || Date.now() - pedido > 30 * 60000) ponerTiempo()
+}
+onMounted(() => {
+  window.addEventListener('online', refrescarTiempo)
+  document.addEventListener('visibilitychange', refrescarTiempo)
+})
+onUnmounted(() => {
+  window.removeEventListener('online', refrescarTiempo)
+  document.removeEventListener('visibilitychange', refrescarTiempo)
 })
 
 const haciendoMaleta = ref(false)
 
 const excluir = ref(new Set())
-const planManana = computed(() => outfits.value?.find(o => o.fecha === manana))
+const planManana = computed(() => planDe(outfits.value ?? [], prendas.value ?? [], manana))
+const planRoto = computed(() => !planManana.value && !!outfitDe(manana))
 
 // ---------- Extra: pedirselo a la IA de cada uno ----------
 
@@ -119,7 +142,10 @@ async function aceptar() {
   const r = rec.value
   const ids = r.prendas.map(p => p.id)
   await db.transaction('rw', db.outfits, db.valoraciones, async () => {
-    await db.outfits.add({ fecha: manana, prendaIds: ids, extraId: r.extra?.id ?? null, notas: r.notas, estado: 'plan' })
+    const datos = { fecha: manana, prendaIds: ids, extraId: r.extra?.id ?? null, notas: r.notas, estado: 'plan' }
+    const roto = await db.outfits.where('fecha').equals(manana).first()
+    if (roto) await db.outfits.update(roto.id, datos)
+    else await db.outfits.add(datos)
     await db.valoraciones.add({ prendaIds: ids, valor: 1, fecha: hoy })
   })
   deIA.value = null
@@ -210,6 +236,7 @@ async function cambiarPlan() {
         </template>
 
         <template v-else-if="rec">
+          <p v-if="planRoto" class="nota sin-tiempo">{{ tr('Lo que tenias decidido ya no vale: hay algo en la cesta o borrado. Te propongo otra cosa.') }}</p>
           <Outfit grande :prendas="rec.prendas" :extra="rec.extra" :fijadas="outfitIA ? [] : fijadas" @fijar="cambiarFijada" />
           <ul v-if="rec.notas.length" class="notas">
             <li v-for="n in rec.notas" :key="n">{{ n }}</li>

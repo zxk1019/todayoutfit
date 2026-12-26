@@ -1,7 +1,7 @@
 // Mantiene los mismos datos en todos los dispositivos conectados al mismo Dropbox.
 // Alli hay un datos.json con todo menos las fotos, y cada foto en fotos/ con su huella como nombre
 import { reactive } from 'vue'
-import { db, nuevoId, escucharCambios, AJUSTES_LOCALES } from './db.js'
+import { db, nuevoId, escucharCambios, AJUSTES_LOCALES, FOTOS } from './db.js'
 import { mezclar } from './mezclar.js'
 import { tr } from './idioma.js'
 import { conectado, desconectar, bajar, subir, borrarArchivo, Conflicto, SinPermiso } from './dropbox.js'
@@ -9,8 +9,7 @@ import { conectado, desconectar, bajar, subir, borrarArchivo, Conflicto, SinPerm
 const DATOS = '/datos.json'
 const VERSION = 1
 const TABLAS = ['prendas', 'outfits', 'valoraciones', 'ajustes', 'borrados']
-// Las fotos de cada tabla. La huella de cada una esta en el mismo campo acabado en Hash
-const FOTOS = { prendas: ['foto', 'fotoDetras'], outfits: ['foto'] }
+// La huella de cada foto esta en el mismo campo acabado en Hash
 const TODAS = Object.entries(FOTOS).flatMap(([t, campos]) => campos.map(campo => [t, campo, `${campo}Hash`]))
 const rutaFoto = hash => `/fotos/${hash}`
 
@@ -37,7 +36,7 @@ async function huella(foto) {
 async function ponerHuellas() {
   for (const [t, campo, conHash] of TODAS) {
     for (const r of await db[t].filter(x => x[campo] && !x[conHash]).toArray()) {
-      // Una version antigua de la app guarda la huella de la foto de detras tal como viene de Dropbox, sin bajar la foto
+      // Una version antigua de la app guarda la huella de las fotos que no conoce tal como viene de Dropbox, sin bajar la foto
       const cambios = typeof r[campo] === 'string' ? { [campo]: null, [conHash]: r[campo] } : { [conHash]: await huella(r[campo]) }
       await transaccion([t], async () => {
         // Si mientras tanto ha cambiado, se hara en la siguiente vuelta
@@ -77,11 +76,17 @@ async function bajarFotos() {
 // ---------- Datos ----------
 
 // Como va cada registro en datos.json: la huella en vez de la foto. El id de un outfit no sale: lo identifica la fecha
-function paraSubir(tabla, { foto, fotoHash, fotoDetras, fotoDetrasHash, ...r }) {
+function paraSubir(tabla, registro) {
+  const r = { ...registro }
   if (tabla === 'outfits') delete r.id
-  if (!FOTOS[tabla]) return r
-  // Sin foto de detras no se pone el campo: asi las prendas de antes siguen iguales
-  return { ...r, foto: fotoHash ?? null, ...(fotoDetrasHash && { fotoDetras: fotoDetrasHash }) }
+  for (const campo of FOTOS[tabla] ?? []) {
+    const hash = r[`${campo}Hash`] ?? null
+    delete r[`${campo}Hash`]
+    // Menos la principal, sin foto no se pone el campo: asi las prendas de antes siguen iguales
+    if (hash || campo === 'foto') r[campo] = hash
+    else delete r[campo]
+  }
+  return r
 }
 
 function aplicar(remoto) {

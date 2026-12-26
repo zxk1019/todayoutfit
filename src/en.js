@@ -103,6 +103,8 @@ export const EN = {
   'Añadir foto por detras': 'Add back photo',
   'Cambiar foto por detras': 'Change back photo',
   'Quitar foto por detras': 'Remove back photo',
+  'Quitar sombras y arrugas': 'Remove shadows and wrinkles',
+  'Esta tela tiene demasiado dibujo para plancharla: se queda como estaba.': 'This fabric has too much pattern to iron: it stays as it was.',
   'Opcional: para que el muñeco 3D lleve la espalda de verdad.': 'Optional: so the 3D model shows the real back.',
   'Forma en el muñeco 3D': 'Shape on the 3D model',
   'Largo de la prenda': 'Length',
@@ -452,5 +454,7 @@ export const EN = {
   'Comisuras': 'Corners',
   'Arco del labio': "Cupid's bow",
   'Dejarlo como al principio': 'Put it back as it was',
-  'No se ha podido descargar el muñeco. Revisa la conexion.': "The model couldn't be downloaded. Check your connection."
+  'No se ha podido descargar el muñeco. Revisa la conexion.': "The model couldn't be downloaded. Check your connection.",
+  'No se ha podido descargar lo que hace falta para las fotos. Revisa la conexion y prueba otra vez.': 'Could not download what photos need. Check your connection and try again.',
+  'Lo que tenias decidido ya no vale: hay algo en la cesta o borrado. Te propongo otra cosa.': 'What you had decided no longer works: something is in the laundry or deleted. Here is another idea.'
 }

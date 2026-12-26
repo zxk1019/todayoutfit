@@ -434,7 +434,8 @@ function parteArriba(p, o) {
     // Por debajo de la cintura, sitio para lo que se lleva abajo
     const piel = p.torso(x, y, z) - (o.sinBajo ? g : mezclar(Math.max(g, 0.0125 * H), g, paso01(y / H, 0.6, 0.66)))
     let d = unir(funda(x, y, z), Math.max(piel + Math.max(0, 0.48 * H - y) * 0.6, 0.42 * H - y), 0.01 * H)
-    if (o.apoyo && y < 0.65 * H) d = unir(d, o.apoyo(x, y, z), 0.03 * H)
+    // Se va despegando antes de la cinturilla, o se notaria como un escalon
+    if (o.apoyo && y < CINTURA * H) d = mezclar(unir(d, o.apoyo(x, y, z), 0.03 * H), d, paso01(y / H, 0.55, CINTURA))
     if (muslo && y < 0.64 * H) d = unir(d, muslo(x, y, z), 0.03 * H)
     return d
   }

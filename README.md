@@ -12,7 +12,7 @@ Funciona en el navegador del móvil y del ordenador, y se puede instalar como ap
 
 ## Qué hace
 
-- **Tu armario:** llénalo tocando colores (cada toque es una prenda), o haz una foto con varias prendas y la app quita el fondo, las separa y detecta el color. También vale la foto del producto de una tienda.
+- **Tu armario:** llénalo tocando colores (cada toque es una prenda), o haz una foto con varias prendas y la app quita el fondo, las separa y detecta el color. En la ropa lisa o con un logo quita también las sombras y casi todas las arrugas, y siempre puedes volver a la foto original. También vale la foto del producto de una tienda.
 - **Cesta:** marcas lo que has puesto a lavar y no te lo recomienda hasta que vuelve a estar listo (1 o 2 días). Si se te olvida, puedes apuntarlo al día siguiente.
 - **Recomendación por reglas, sin IA:** temperatura, lluvia, colores, formalidad y no repetir lo de hace poco. Aprende de lo que no te gusta.
 - **Lo que quieras sí o sí:** toca una prenda para fijarla y la app busca el resto del outfit.

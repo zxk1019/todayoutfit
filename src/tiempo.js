@@ -83,8 +83,8 @@ export async function obtenerClima({ lat, lon }) {
 
 export async function buscarCiudad(nombre) {
   const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(nombre)}&count=5&language=${idioma}`
-  const r = await fetch(url)
-  if (!r.ok) throw new Error(tr('No se ha podido buscar la ciudad'))
+  const r = await fetch(url).catch(() => null) // sin conexion
+  if (!r?.ok) throw new Error(tr('No se ha podido buscar la ciudad'))
   const d = await r.json()
   return (d.results ?? []).map(c => ({
     nombre: [c.name, c.admin1, c.country].filter(Boolean).join(', '),

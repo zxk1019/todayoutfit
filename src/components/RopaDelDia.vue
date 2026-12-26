@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { db } from '../db.js'
 import { TIPOS, SLOTS, nombrePrenda } from '../catalogo.js'
 import { tr } from '../idioma.js'
@@ -36,10 +36,11 @@ const grupos = computed(() =>
 // Por defecto a la cesta va lo de arriba; chaquetas, pantalones y zapatos no
 const vaALaCesta = p => ['arriba', 'completo'].includes(TIPOS[p.tipo].slot)
 
+const delOutfit = o => (o ? [...o.prendaIds, o.extraId].filter(id => porId.value.has(id)) : [])
+
 function cargar() {
   const o = props.outfit
-  const ids = o ? [...o.prendaIds, ...(o.extraId ? [o.extraId] : [])] : []
-  seleccion.value = new Set(ids.filter(id => porId.value.has(id)))
+  seleccion.value = new Set(delOutfit(o))
   cesta.value = new Set(buscar([...seleccion.value])
     .filter(p => (o?.estado === 'llevado' ? p.cesta === props.fecha : vaALaCesta(p)))
     .map(p => p.id))
@@ -49,12 +50,17 @@ function cargar() {
 
 cargar()
 
+// El plan puede llegar de otro dispositivo con la app ya abierta: se pone si aun no has tocado nada
+let tocado = false
+watch(() => delOutfit(props.outfit).join(), () => { if (!tocado && !editando.value) cargar() })
+
 function editar() {
   cargar()
   editando.value = true
 }
 
 function cambiarSeleccion(p) {
+  tocado = true
   if (seleccion.value.has(p.id)) {
     seleccion.value.delete(p.id)
     cesta.value.delete(p.id)
@@ -65,6 +71,7 @@ function cambiarSeleccion(p) {
 }
 
 function cambiarCesta(id) {
+  tocado = true
   if (cesta.value.has(id)) cesta.value.delete(id)
   else cesta.value.add(id)
 }

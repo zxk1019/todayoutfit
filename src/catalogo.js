@@ -85,7 +85,7 @@ export function formasDe(tipo) {
   return formas
 }
 
-export const PRENDA_NUEVA = { nombre: '', tipo: 'camiseta', color: 'negro', foto: null, fotoDetras: null, largo: 0, ajuste: 0, manga: 0, grosor: 'normal', evitaLluvia: false, diasSecado: 1, cesta: null, precio: null }
+export const PRENDA_NUEVA = { nombre: '', tipo: 'camiseta', color: 'negro', foto: null, fotoDetras: null, fotoOriginal: null, fotoDetrasOriginal: null, largo: 0, ajuste: 0, manga: 0, grosor: 'normal', evitaLluvia: false, diasSecado: 1, cesta: null, precio: null }
 
 export function nombrePrenda(p) {
   return p.nombre || `${tr(TIPOS[p.tipo].nombre)} - ${tr(COLORES[p.color].nombre).toLowerCase()}`

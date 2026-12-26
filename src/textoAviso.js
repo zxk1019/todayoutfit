@@ -1,6 +1,6 @@
 import { db } from './db.js'
 import { fechaLocal, sumarDias } from './fechas.js'
-import { cargarTiempo, recomendarManana } from './manana.js'
+import { cargarTiempo, planDe, recomendarManana } from './manana.js'
 import { nombrePrenda } from './catalogo.js'
 import { EMOJIS } from './tiempo.js'
 import { cargarIdioma, tr } from './idioma.js'
@@ -20,7 +20,7 @@ export async function textoAviso() {
   const tiempo = await cargarTiempo(ajustes, manana)
   const titulo = `${tr('Mañana')} ${EMOJIS[tiempo.icono]} ${Math.round(tiempo.min)}° / ${Math.round(tiempo.max)}°`
 
-  const plan = outfits.find(o => o.fecha === manana)
+  const plan = planDe(outfits, prendas, manana)
   let ropa
   if (plan) {
     ropa = [...plan.prendaIds, plan.extraId].map(id => prendas.find(p => p.id === id)).filter(Boolean)
