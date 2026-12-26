@@ -1,8 +1,29 @@
-// Como puede ser la cara del muñeco. Los ojos, las cejas y la boca se pintan en un dibujo que se proyecta sobre la cabeza.
-// El pelo es una forma 3D (ver PELOS en muneco.js)
+// Como puede ser la cara del muñeco. Cada cambio mueve la forma de la cabeza de verdad (ver humano.js), no es un dibujo
 
 export const PIELES = {
-  maniqui: '#c9b7a6', tono1: '#f3d9c8', tono2: '#ecc5a8', tono3: '#dcaa84', tono4: '#c48c64', tono5: '#a26d49', tono6: '#7f5138', tono7: '#5d3c2b', tono8: '#40281f'
+  tono1: '#f3d9c8', tono2: '#ecc5a8', tono3: '#dcaa84', tono4: '#c48c64', tono5: '#a26d49', tono6: '#7f5138', tono7: '#5d3c2b', tono8: '#40281f'
+}
+
+// De que piel de MakeHuman sale cada tono, y su color medio, para llevarlo al que se ha elegido
+const MEDIAS = {
+  m: { african: '#724b38', asian: '#d4a78e', caucasian: '#d2a894' },
+  h: { african: '#704c37', asian: '#c0937d', caucasian: '#d79f83' }
+}
+
+export const RASGOS = {
+  mezcla: { nombre: 'Mezcla', origen: { african: 1 / 3, asian: 1 / 3, caucasian: 1 / 3 } },
+  europeos: { nombre: 'Europeos', origen: { caucasian: 1 } },
+  asiaticos: { nombre: 'Asiaticos', origen: { asian: 1 } },
+  africanos: { nombre: 'Africanos', origen: { african: 1 } },
+  latinos: { nombre: 'Latinos', origen: { caucasian: 0.55, asian: 0.35, african: 0.1 } }
+}
+
+/** El dibujo de la piel y el color que hay que darle. genero: 0 mujer, 1 hombre */
+export function pielDe({ piel, rasgos }, genero) {
+  const sexo = genero < 0.5 ? 'm' : 'h'
+  const oscura = ['tono6', 'tono7', 'tono8'].includes(piel)
+  const de = oscura ? 'african' : rasgos === 'asiaticos' ? 'asian' : 'caucasian'
+  return { dibujo: `piel-${sexo}-${de}`, color: PIELES[piel], media: MEDIAS[sexo][de] }
 }
 
 export const COLORES_PELO = {
@@ -11,206 +32,81 @@ export const COLORES_PELO = {
   castano: { nombre: 'Castaño', hex: '#5f3f2a' },
   rubio_oscuro: { nombre: 'Rubio oscuro', hex: '#94703f' },
   rubio: { nombre: 'Rubio', hex: '#cfab69' },
-  pelirrojo: { nombre: 'Pelirrojo', hex: '#93431f' },
+  pelirrojo: { nombre: 'Pelirrojo', hex: '#7a3b22' },
   gris: { nombre: 'Gris', hex: '#85868a' },
   blanco: { nombre: 'Blanco', hex: '#dcdad5' },
   azul: { nombre: 'Azul', hex: '#2f5c9c' },
   rosa: { nombre: 'Rosa', hex: '#cf6e96' }
 }
 
+// dibujo: el del ojo (ver public/cuerpo)
 export const COLORES_OJOS = {
-  marron_oscuro: { nombre: 'Marron oscuro', hex: '#3a2417' },
-  marron: { nombre: 'Marron', hex: '#6b4426' },
-  miel: { nombre: 'Miel', hex: '#9c6f2e' },
-  verde: { nombre: 'Verde', hex: '#56783f' },
-  azul: { nombre: 'Azul', hex: '#4a7fae' },
-  gris: { nombre: 'Gris', hex: '#7d8a93' }
+  marron_oscuro: { nombre: 'Marron oscuro', hex: '#3a2417', dibujo: 'brown' },
+  miel: { nombre: 'Miel', hex: '#9c6f2e', dibujo: 'brownlight' },
+  verde: { nombre: 'Verde', hex: '#56783f', dibujo: 'green' },
+  verdeazul: { nombre: 'Verde azulado', hex: '#4b8583', dibujo: 'bluegreen' },
+  azul: { nombre: 'Azul', hex: '#4a7fae', dibujo: 'blue' },
+  gris: { nombre: 'Gris', hex: '#7d8a93', dibujo: 'grey' }
 }
 
+// modelo: el nombre en MakeHuman
 export const PEINADOS = {
-  ninguno: 'Sin pelo', rapado: 'Rapado', corto: 'Corto', tupe: 'Tupe', flequillo: 'Flequillo', rizado: 'Rizado', afro: 'Afro',
-  media: 'Media melena', largo: 'Largo', coleta: 'Coleta', mono: 'Moño'
+  ninguno: { nombre: 'Sin pelo' },
+  corto: { nombre: 'Corto', modelo: 'short02' },
+  revuelto: { nombre: 'Revuelto', modelo: 'short01' },
+  tupe: { nombre: 'Hacia atras', modelo: 'short04' },
+  flequillo: { nombre: 'Flequillo', modelo: 'short03' },
+  afro: { nombre: 'Afro', modelo: 'afro01' },
+  media: { nombre: 'Media melena', modelo: 'bob01' },
+  recta: { nombre: 'Melena recta', modelo: 'bob02' },
+  largo: { nombre: 'Largo', modelo: 'long01' },
+  coleta: { nombre: 'Coleta', modelo: 'ponytail01' },
+  trenza: { nombre: 'Trenza', modelo: 'braid01' }
 }
 
-// Medidas en milesimas de la altura. arriba y abajo: lo que se abre el parpado. sube: lo que sube la punta de fuera
-export const OJOS = {
-  ninguno: { nombre: 'Sin ojos' },
-  redondos: { nombre: 'Redondos', ancho: 8.8, arriba: 5.6, abajo: 4.2, sube: 0 },
-  almendrados: { nombre: 'Almendrados', ancho: 9.6, arriba: 4.7, abajo: 3.2, sube: 1.1 },
-  alargados: { nombre: 'Alargados', ancho: 9.8, arriba: 3.5, abajo: 2.5, sube: 1.5, liso: true },
-  grandes: { nombre: 'Grandes', ancho: 10.4, arriba: 7, abajo: 5, sube: 0.4 },
-  caidos: { nombre: 'Caidos', ancho: 9.4, arriba: 4.7, abajo: 3.4, sube: -1.5 },
-  pestanas: { nombre: 'Con pestañas', ancho: 9.8, arriba: 5.6, abajo: 3.6, sube: 1.2, pestanas: true },
-  risueños: { nombre: 'Risueños', ancho: 9.2, cerrado: true, sube: 0 }
+export const CEJAS = 12
+
+// La forma de la cabeza. cambio: el de MakeHuman
+export const FORMAS = {
+  normal: { nombre: 'Normal' },
+  ovalada: { nombre: 'Ovalada', cambio: 'head-oval' },
+  redonda: { nombre: 'Redonda', cambio: 'head-round' },
+  cuadrada: { nombre: 'Cuadrada', cambio: 'head-square' },
+  alargada: { nombre: 'Alargada', cambio: 'head-rectangular' },
+  corazon: { nombre: 'Corazon', cambio: 'head-invertedtriangular' },
+  diamante: { nombre: 'Diamante', cambio: 'head-diamond' },
+  triangular: { nombre: 'Triangular', cambio: 'head-triangular' }
 }
 
-// arriba y abajo: grosor de cada labio. curva: lo que suben las puntas. abre: lo que se ven los dientes
-export const BOCAS = {
-  ninguna: { nombre: 'Sin boca' },
-  seria: { nombre: 'Seria', ancho: 11, arriba: 2.3, abajo: 3, curva: 0 },
-  sonrisa: { nombre: 'Sonrisa', ancho: 13, arriba: 2, abajo: 2.8, curva: 2.6 },
-  dientes: { nombre: 'Con dientes', ancho: 13, arriba: 2.4, abajo: 3.2, curva: 2.6, abre: 3.4 },
-  fina: { nombre: 'Labios finos', ancho: 11.5, arriba: 1.1, abajo: 1.4, curva: 0.7 },
-  gruesa: { nombre: 'Labios gruesos', ancho: 11.5, arriba: 3.7, abajo: 4.7, curva: 0.6 },
-  ladeada: { nombre: 'De lado', ancho: 12, arriba: 1.9, abajo: 2.6, curva: 0.8, lado: 2 }
+// Lo que se puede cambiar de cada parte: [nombre, cambio de MakeHuman, cuanto como mucho]. De -1 a 1 en la app
+export const RETOQUES = {
+  cara: { ancho: ['Ancho', 'head-scale-horiz', 0.8], largo: ['Longitud', 'head-scale-vert', 0.8], rellena: ['Rellena', 'head-fat', 1], frente: ['Frente', 'forehead-scale-vert', 1], pomulos: ['Pomulos', 'cheek-bones', 1], mejillas: ['Mejillas', 'cheek-volume', 1], mandibula: ['Mandibula', 'chin-bones', 1], barbilla: ['Ancho de la barbilla', 'chin-width', 1], menton: ['Largo de la barbilla', 'chin-height', 0.8] },
+  ojos: { ojos_tamano: ['Tamaño', 'eye-scale', 0.8], ojos_abiertos: ['Abiertos', 'eye-height2', 1], ojos_inclinados: ['Hacia arriba', 'eye-corner2', 1], ojos_separados: ['Separados', 'eye-trans', 0.8], parpado: ['Parpado', 'eye-eyefold', 1], pliegue: ['Pliegue del parpado', 'eye-epicanthus', 1] },
+  cejas: { cejas_altas: ['Altura', 'eyebrows-trans', 1], cejas_inclinadas: ['Inclinacion', 'eyebrows-angle', 1] },
+  nariz: { nariz_ancha: ['Ancho', 'nose-scale-horiz', 1], nariz_larga: ['Longitud', 'nose-scale-vert', 0.8], nariz_sale: ['Cuanto sale', 'nose-scale-depth', 1], caballete: ['Caballete', 'nose-hump', 1], punta_alta: ['Punta hacia arriba', 'nose-point', 1], punta_ancha: ['Ancho de la punta', 'nose-point-width', 1], puente: ['Ancho del puente', 'nose-width1', 1] },
+  boca: { boca_ancha: ['Ancho', 'mouth-scale-horiz', 1], labio_arriba: ['Labio de arriba', 'mouth-upperlip-volume', 1], labio_abajo: ['Labio de abajo', 'mouth-lowerlip-volume', 1], boca_alta: ['Altura', 'mouth-trans', 0.8], comisuras: ['Comisuras', 'mouth-angles', 1], arco: ['Arco del labio', 'mouth-cupidsbow', 1], sonrisa: ['Sonrisa', 'sonrisa', 0.8, 0] }
 }
 
-export const ASPECTO = { piel: 'maniqui', pelo: 'ninguno', colorPelo: 'castano_oscuro', ojos: 'ninguno', colorOjos: 'marron_oscuro', boca: 'ninguna' }
-// Con lo que se empieza al ponerle cara
-export const ASPECTO_INICIAL = { ...ASPECTO, piel: 'tono3', pelo: 'corto', ojos: 'almendrados', boca: 'sonrisa' }
+// La cara de quien aun no ha elegido la suya. retoques: lo que se ha cambiado de RETOQUES, de -1 a 1
+export const ASPECTO = { piel: 'tono3', rasgos: 'mezcla', pelo: 'corto', colorPelo: 'castano_oscuro', colorOjos: 'marron_oscuro', ceja: 1, forma: 'normal', retoques: { sonrisa: 0.5 } }
 
-const mezclado = (a, b, t) => {
-  const n = [a, b].map(h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)))
-  return `rgb(${n[0].map((v, i) => Math.round(v + (n[1][i] - v) * t)).join(' ')})`
+// Los nombres de cuando la cara era un dibujo
+const ANTES = { maniqui: 'tono3', marron: 'marron_oscuro', rapado: 'ninguno', rizado: 'revuelto', mono: 'coleta' }
+
+/** El aspecto guardado, con lo que le falte y sin lo que ya no existe */
+export function aspectoDe(guardado) {
+  const a = { ...ASPECTO, ...guardado }
+  for (const [campo, lista] of [['piel', PIELES], ['pelo', PEINADOS], ['colorOjos', COLORES_OJOS]]) {
+    a[campo] = ANTES[a[campo]] ?? a[campo]
+    if (!lista[a[campo]]) a[campo] = ASPECTO[campo]
+  }
+  return { piel: a.piel, rasgos: a.rasgos, pelo: a.pelo, colorPelo: a.colorPelo, colorOjos: a.colorOjos, ceja: a.ceja, forma: a.forma, retoques: { ...a.retoques } }
 }
 
-function pintarOjo(p, lado, o, a) {
-  const { ancho: w, arriba, abajo, sube } = o
-  const piel = PIELES[a.piel]
-  p.lineCap = 'round'
-  // La ceja, del color del pelo
-  p.fillStyle = mezclado(COLORES_PELO[a.colorPelo].hex, piel, 0.25)
-  p.beginPath()
-  p.moveTo(-w * 0.9, -10.6)
-  p.quadraticCurveTo(w * 0.2, -13.4 - sube, w * 1.25, -8.4 - sube)
-  p.quadraticCurveTo(w * 0.2, -11 - sube, -w * 0.88, -8.1)
-  p.closePath()
-  p.fill()
-
-  const linea = mezclado(piel, '#1a0f0a', 0.82)
-  if (o.cerrado) {
-    p.strokeStyle = linea
-    p.lineWidth = 1.2
-    p.beginPath()
-    p.moveTo(-w, 1.6)
-    p.quadraticCurveTo(0, -5.6, w, 1.6)
-    p.stroke()
-    return
-  }
-  const parpado = () => p.bezierCurveTo(-w * 0.45, -arriba * 1.25, w * 0.45, -arriba * 1.35 - sube * 0.6, w, -sube)
-  p.save()
-  p.beginPath()
-  p.moveTo(-w, 0.7)
-  parpado()
-  p.bezierCurveTo(w * 0.5, abajo * 1.3, -w * 0.5, abajo * 1.3, -w, 0.7)
-  p.closePath()
-  p.fillStyle = '#f3f0ec'
-  p.fill()
-  p.clip()
-  const r = 4.5
-  const iris = COLORES_OJOS[a.colorOjos].hex
-  p.translate(0, -0.5)
-  const d = p.createRadialGradient(0, 0, 0.6, 0, 0, r)
-  d.addColorStop(0, mezclado(iris, '#ffffff', 0.12))
-  d.addColorStop(0.7, iris)
-  d.addColorStop(1, mezclado(iris, '#000000', 0.55))
-  p.fillStyle = d
-  p.beginPath()
-  p.arc(0, 0, r, 0, 7)
-  p.fill()
-  p.fillStyle = '#0b0808'
-  p.beginPath()
-  p.arc(0, 0, r * 0.44, 0, 7)
-  p.fill()
-  p.fillStyle = 'rgb(255 255 255 / 0.9)'
-  p.beginPath()
-  p.arc(1.5 * lado, -1.6, 0.95, 0, 7) // el brillo, al mismo lado en los dos ojos
-  p.fill()
-  const sombra = p.createLinearGradient(0, -arriba, 0, -arriba + 3.4) // la que echa el parpado
-  sombra.addColorStop(0, 'rgb(30 15 10 / 0.5)')
-  sombra.addColorStop(1, 'rgb(30 15 10 / 0)')
-  p.fillStyle = sombra
-  p.fillRect(-w, -9, 2 * w, 18)
-  p.restore()
-
-  p.strokeStyle = linea
-  p.lineWidth = 1.05
-  p.beginPath()
-  p.moveTo(-w, 0.7)
-  parpado()
-  p.stroke()
-  if (o.pestanas) {
-    p.lineWidth = 0.75
-    for (const [x, y, dx, dy] of [[0.35, -0.98, 1.6, -2.6], [0.62, -0.78, 2.3, -2.3], [0.85, -0.45, 2.8, -1.7], [1, -0.05, 2.9, -0.9]]) {
-      p.beginPath()
-      p.moveTo(w * x, arriba * y - sube)
-      p.lineTo(w * x + dx, arriba * y - sube + dy)
-      p.stroke()
-    }
-  }
-  p.strokeStyle = mezclado(piel, '#3a1a10', 0.4)
-  p.lineWidth = 0.55
-  if (!o.liso) { // el pliegue del parpado
-    p.beginPath()
-    p.moveTo(-w * 0.8, -arriba * 0.75)
-    p.bezierCurveTo(-w * 0.4, -arriba * 1.5 - 0.6, w * 0.45, -arriba * 1.6 - 0.6 - sube * 0.6, w * 0.98, -arriba * 0.5 - sube)
-    p.stroke()
-  }
-  p.beginPath()
-  p.moveTo(-w * 0.8, abajo * 0.55)
-  p.bezierCurveTo(-w * 0.4, abajo * 1.2, w * 0.45, abajo * 1.2, w, 0.4 - sube)
-  p.stroke()
-}
-
-function pintarBoca(p, o, a) {
-  const { ancho: w, arriba, abajo, curva, abre = 0, lado = 0 } = o
-  const piel = PIELES[a.piel]
-  const izq = -curva + lado, der = -curva - lado
-  const centro = curva * 0.35
-  // El corte entre los labios: del centro a las puntas
-  const corte = baja => {
-    p.moveTo(-w, izq)
-    p.bezierCurveTo(-w * 0.5, centro + 0.5 + baja, w * 0.5, centro + 0.5 + baja, w, der)
-  }
-  p.fillStyle = mezclado(piel, '#a02c34', 0.42)
-  p.beginPath()
-  corte(abre * 1.3)
-  p.bezierCurveTo(w * 0.5, centro - arriba * 1.5, w * 0.2, centro - arriba * 1.5, 0, centro - arriba * 0.75) // con el arco del centro
-  p.bezierCurveTo(-w * 0.2, centro - arriba * 1.5, -w * 0.5, centro - arriba * 1.5, -w, izq)
-  p.fill()
-  p.fillStyle = mezclado(piel, '#b23c42', 0.38)
-  p.beginPath()
-  corte(abre * 1.3)
-  p.bezierCurveTo(w * 0.55, centro + (abajo + abre) * 1.45, -w * 0.55, centro + (abajo + abre) * 1.45, -w, izq)
-  p.fill()
-  if (abre) {
-    p.save()
-    p.beginPath()
-    corte(0)
-    p.bezierCurveTo(w * 0.5, centro + 0.5 + abre * 1.3, -w * 0.5, centro + 0.5 + abre * 1.3, -w, izq)
-    p.clip()
-    p.fillStyle = '#5a1c1f'
-    p.fillRect(-w, -9, 2 * w, 24)
-    p.fillStyle = '#f6f3ee'
-    p.beginPath()
-    p.ellipse(0, centro - 2.2, w * 0.86, abre * 0.95, 0, 0, 7)
-    p.fill()
-    p.restore()
-    return
-  }
-  p.strokeStyle = mezclado(piel, '#4a0f14', 0.68)
-  p.lineWidth = 0.8
-  p.lineCap = 'round'
-  p.beginPath()
-  corte(0)
-  p.stroke()
-}
-
-/** Pinta la cara de frente en un lienzo cuadrado, que abarca 0,12 veces la altura (ver sitioEnLaCara en muneco.js) */
-export function pintarCara(lienzo, a) {
-  const p = lienzo.getContext('2d')
-  const k = lienzo.width / 120
-  p.setTransform(1, 0, 0, 1, 0, 0)
-  p.fillStyle = PIELES[a.piel]
-  p.fillRect(0, 0, lienzo.width, lienzo.height)
-  if (OJOS[a.ojos].ancho) {
-    for (const lado of [1, -1]) {
-      p.setTransform(k * lado, 0, 0, k, (60 + 18.5 * lado) * k, 59 * k)
-      pintarOjo(p, lado, OJOS[a.ojos], a)
-    }
-  }
-  if (BOCAS[a.boca].ancho) {
-    p.setTransform(k, 0, 0, k, 60 * k, 91.5 * k)
-    pintarBoca(p, BOCAS[a.boca], a)
-  }
+/** Los cambios de MakeHuman que hacen esa cara */
+export function cambiosDeCara({ forma, retoques }) {
+  const r = {}
+  if (FORMAS[forma].cambio) r[FORMAS[forma].cambio] = 0.8
+  for (const grupo of Object.values(RETOQUES)) for (const [id, [, cambio, maximo]] of Object.entries(grupo)) if (retoques[id]) r[cambio] = retoques[id] * maximo
+  return r
 }

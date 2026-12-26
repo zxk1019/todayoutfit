@@ -519,13 +519,22 @@ details[open] > summary::after { transform: translateY(2px) rotate(-135deg); }
   cursor: grab;
   touch-action: pan-y; /* girar de lado sin perder el poder bajar la pagina */
 }
+.muneco { min-width: 0; }
 .muneco .form { margin-top: 12px; }
 .con-cinta { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 0 12px; }
 /* Al cambiar la cara, el muñeco se queda arriba para ver cada cambio */
-.muneco.cara canvas:not(.rasgo) { position: sticky; top: 56px; z-index: 1; height: min(38vh, 300px); border-radius: 0; background: var(--escena); }
+.muneco.cara canvas { position: sticky; top: 56px; z-index: 1; height: min(38vh, 300px); border-radius: 0; background: var(--escena); }
 .elegir-cara > * + * { margin-top: 14px; }
 .elegir-cara h4 { margin-bottom: 0; }
-.muneco .rasgo { width: 100%; height: auto; border-radius: 8px; cursor: inherit; touch-action: auto; }
+/* Las partes, siempre a mano justo debajo del muñeco */
+.elegir-cara .opciones { position: sticky; top: calc(56px + min(38vh, 300px)); z-index: 1; overflow-x: auto; scrollbar-width: none; background: linear-gradient(var(--relleno), var(--relleno)), var(--escena); }
+.elegir-cara .opciones .opcion { flex: 1 0 auto; padding: 0 12px; }
+.elegir-cara :is(button, input) { scroll-margin: calc(116px + min(38vh, 300px)) 0 110px; } /* al enfocarlo, que no quede debajo del muñeco ni del menu */
+.elegir-cara .chip { justify-content: center; min-height: 44px; }
+/* La ceja es un dibujo sin color: se pinta con el del texto. En el dibujo estan las dos, una encima de otra */
+.ceja { width: 60px; height: 26px; background: currentColor; -webkit-mask: var(--dibujo) 50% 24% / 60px 60px; mask: var(--dibujo) 50% 24% / 60px 60px; }
+.retoques { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); gap: 6px 22px; }
+.retoques input { display: block; width: 100%; height: 34px; margin: 0; accent-color: var(--primario); }
 
 /* ---------- Armario: perchero ---------- */
 

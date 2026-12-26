@@ -1,22 +1,34 @@
 <script setup>
-import { ref, reactive } from 'vue'
+import { ref, reactive, computed } from 'vue'
 import { setAjuste } from '../db.js'
-import { ASPECTO_INICIAL, BOCAS, COLORES_OJOS, COLORES_PELO, OJOS, PEINADOS, PIELES } from '../cara.js'
+import { aspectoDe, CEJAS, COLORES_OJOS, COLORES_PELO, FORMAS, PEINADOS, PIELES, RASGOS, RETOQUES } from '../cara.js'
 import { tr } from '../idioma.js'
 import IconoPelo from './IconoPelo.vue'
-import Rasgo from './Rasgo.vue'
 
-// Cada toque se guarda y se ve en el muñeco al momento
+// Cada cambio se guarda y se ve en el muñeco al momento
 const props = defineProps({ aspecto: { type: Object, default: null } })
 const parte = ref('piel')
-const cara = reactive({ ...ASPECTO_INICIAL, ...props.aspecto })
-const PARTES = { piel: 'Piel', pelo: 'Pelo', ojos: 'Ojos', boca: 'Boca' }
+const cara = reactive(aspectoDe(props.aspecto))
+const PARTES = { piel: 'Piel', pelo: 'Pelo', cara: 'Cara', ojos: 'Ojos', cejas: 'Cejas', nariz: 'Nariz', boca: 'Boca' }
+const cambiado = computed(() => Object.keys(RETOQUES[parte.value] ?? {}).some(id => cara.retoques[id]))
 
-const guardar = () => setAjuste('aspecto', { ...cara })
+const guardar = () => setAjuste('aspecto', JSON.parse(JSON.stringify(cara)))
 if (!props.aspecto) guardar()
 
 function poner(campo, valor) {
   cara[campo] = valor
+  guardar()
+}
+
+// Mientras se arrastra llegan muchos valores: se guarda el ultimo de cada rato
+let espera = null
+function retocar(id, valor) {
+  cara.retoques[id] = +valor
+  espera ??= setTimeout(() => { espera = null; guardar() }, 90)
+}
+
+function quitarCambios() {
+  for (const id in RETOQUES[parte.value]) delete cara.retoques[id]
   guardar()
 }
 </script>
@@ -30,39 +42,39 @@ function poner(campo, valor) {
       </label>
     </div>
 
-    <div v-if="parte === 'piel'" class="colores">
-      <button
-        v-for="(hex, id, i) in PIELES"
-        :key="id"
-        type="button"
-        class="color"
-        :class="{ elegido: cara.piel === id }"
-        :style="{ background: hex }"
-        :title="i ? tr('Tono {n}', { n: i }) : tr('Maniqui')"
-        :aria-label="i ? tr('Tono {n}', { n: i }) : tr('Maniqui')"
-        :aria-pressed="cara.piel === id"
-        @click="poner('piel', id)"
-      />
-    </div>
+    <template v-if="parte === 'piel'">
+      <div class="colores">
+        <button
+          v-for="(hex, id, i) in PIELES"
+          :key="id"
+          type="button"
+          class="color"
+          :class="{ elegido: cara.piel === id }"
+          :style="{ background: hex }"
+          :title="tr('Tono {n}', { n: i + 1 })"
+          :aria-label="tr('Tono {n}', { n: i + 1 })"
+          :aria-pressed="cara.piel === id"
+          @click="poner('piel', id)"
+        />
+      </div>
+      <h4>{{ tr('Rasgos') }}</h4>
+      <div class="grupo-chips">
+        <button v-for="(r, id) in RASGOS" :key="id" type="button" class="chip" :class="{ elegido: cara.rasgos === id }" :aria-pressed="cara.rasgos === id" @click="poner('rasgos', id)">
+          <span>{{ tr(r.nombre) }}</span>
+        </button>
+      </div>
+    </template>
 
     <template v-if="parte === 'pelo'">
       <div class="grupo-chips">
-        <button v-for="(nombre, id) in PEINADOS" :key="id" type="button" class="chip" :class="{ elegido: cara.pelo === id }" :aria-pressed="cara.pelo === id" @click="poner('pelo', id)">
+        <button v-for="(p, id) in PEINADOS" :key="id" type="button" class="chip" :class="{ elegido: cara.pelo === id }" :aria-pressed="cara.pelo === id" @click="poner('pelo', id)">
           <IconoPelo :aspecto="cara" :pelo="id" />
-          <span>{{ tr(nombre) }}</span>
+          <span>{{ tr(p.nombre) }}</span>
         </button>
       </div>
       <h4>{{ tr('Color del pelo y las cejas') }}</h4>
     </template>
-    <template v-if="parte === 'ojos'">
-      <div class="grupo-chips">
-        <button v-for="(o, id) in OJOS" :key="id" type="button" class="chip" :class="{ elegido: cara.ojos === id }" :aria-pressed="cara.ojos === id" @click="poner('ojos', id)">
-          <Rasgo :aspecto="{ ...cara, ojos: id }" parte="ojos" />
-          <span>{{ tr(o.nombre) }}</span>
-        </button>
-      </div>
-      <h4>{{ tr('Color de los ojos') }}</h4>
-    </template>
+    <h4 v-if="parte === 'ojos'">{{ tr('Color de los ojos') }}</h4>
     <div v-if="parte === 'pelo' || parte === 'ojos'" class="colores">
       <button
         v-for="(c, id) in parte === 'pelo' ? COLORES_PELO : COLORES_OJOS"
@@ -78,11 +90,24 @@ function poner(campo, valor) {
       />
     </div>
 
-    <div v-if="parte === 'boca'" class="grupo-chips">
-      <button v-for="(b, id) in BOCAS" :key="id" type="button" class="chip" :class="{ elegido: cara.boca === id }" :aria-pressed="cara.boca === id" @click="poner('boca', id)">
-        <Rasgo :aspecto="{ ...cara, boca: id }" parte="boca" />
-        <span>{{ tr(b.nombre) }}</span>
+    <div v-if="parte === 'cara'" class="grupo-chips">
+      <button v-for="(f, id) in FORMAS" :key="id" type="button" class="chip" :class="{ elegido: cara.forma === id }" :aria-pressed="cara.forma === id" @click="poner('forma', id)">
+        <span>{{ tr(f.nombre) }}</span>
       </button>
     </div>
+
+    <div v-if="parte === 'cejas'" class="grupo-chips">
+      <button v-for="n in CEJAS" :key="n" type="button" class="chip" :class="{ elegido: cara.ceja === n }" :aria-pressed="cara.ceja === n" :aria-label="tr('Cejas {n}', { n })" @click="poner('ceja', n)">
+        <span class="ceja" :style="{ '--dibujo': `url(/cuerpo/ceja-${n}.webp)` }"></span>
+      </button>
+    </div>
+
+    <div v-if="RETOQUES[parte]" class="retoques">
+      <label v-for="([nombre, , , desde = -1], id) in RETOQUES[parte]" :key="id">
+        {{ tr(nombre) }}
+        <input type="range" :min="desde" max="1" step="0.05" :value="cara.retoques[id] ?? 0" @input="retocar(id, $event.target.value)" />
+      </label>
+    </div>
+    <button v-if="cambiado" type="button" class="enlace" @click="quitarCambios">{{ tr('Dejarlo como al principio') }}</button>
   </div>
 </template>

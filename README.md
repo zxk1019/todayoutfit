@@ -25,7 +25,7 @@ Funciona en el navegador del móvil y del ordenador, y se puede instalar como ap
 - **Móvil y ordenador sincronizados (opcional):** con tu propio Dropbox.
 - **Copia de seguridad:** exporta e importa todo en un archivo.
 - **Tu propia IA (extra opcional):** con tu clave o con Ollama, pide cosas como "algo para una cita". Sin esto la app funciona igual.
-- **Muñeco 3D:** con tu altura, tu peso y las medidas que quieras poner, más o menos, vestido con el outfit. También eliges la piel, el pelo, los ojos y la boca. La ropa con foto sale con su dibujo, también en las mangas, y con otra foto por detrás se ve la espalda de verdad. De cada prenda eliges si es corta o larga, ceñida o ancha. El calzado solo lleva su color.
+- **Muñeco 3D realista:** una persona con tu género, tu altura, tu peso y las medidas que quieras poner, vestida con el outfit. La cara la diseñas tú: piel, rasgos, pelo, forma de la cara, ojos, cejas, nariz y boca. Es un parecido, no un retrato. La ropa con foto sale con su dibujo, también en las mangas, y con otra foto por detrás se ve la espalda de verdad. De cada prenda eliges si es corta o larga, ceñida o ancha. El calzado solo lleva su color.
 - **Probador virtual (extra opcional):** te pone la ropa en una foto tuya, con un [programa](probador/README.md) para ordenadores con gráfica NVIDIA.
 - **En español, inglés, francés y chino.**
 
@@ -69,7 +69,7 @@ Así funciona todo menos el aviso de la noche. Para probar también el aviso, o 
 
 ## Hecha con
 
-[Vue](https://vuejs.org/), [Vite](https://vite.dev/), [Dexie](https://dexie.org/), [three.js](https://threejs.org/), [@imgly/background-removal](https://github.com/imgly/background-removal-js), [Transformers.js](https://github.com/huggingface/transformers.js) y Cloudflare Workers. El probador usa [FASHN VTON](https://github.com/fashn-AI/fashn-vton-1.5). Datos del tiempo de [Open-Meteo](https://open-meteo.com/), con licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Su API gratuita es solo para uso no comercial. Letra [Archivo](https://github.com/Omnibus-Type/Archivo), con licencia [OFL 1.1](src/fuentes/LICENCIA-ARCHIVO.txt).
+[Vue](https://vuejs.org/), [Vite](https://vite.dev/), [Dexie](https://dexie.org/), [three.js](https://threejs.org/), [@imgly/background-removal](https://github.com/imgly/background-removal-js), [Transformers.js](https://github.com/huggingface/transformers.js) y Cloudflare Workers. El probador usa [FASHN VTON](https://github.com/fashn-AI/fashn-vton-1.5). El cuerpo, la piel, los ojos y el pelo del muñeco son de [MakeHuman](https://static.makehumancommunity.org/), de dominio público ([CC0](https://creativecommons.org/publicdomain/zero/1.0/)). Datos del tiempo de [Open-Meteo](https://open-meteo.com/), con licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Su API gratuita es solo para uso no comercial. Letra [Archivo](https://github.com/Omnibus-Type/Archivo), con licencia [OFL 1.1](src/fuentes/LICENCIA-ARCHIVO.txt).
 
 ## Licencia
 

@@ -10,6 +10,23 @@ cleanupOutdatedCaches()
 // Que /?compartida tambien se abra sin conexion
 precacheAndRoute(self.__WB_MANIFEST, { ignoreURLParametersMatching: [/^compartida$/] })
 
+// El cuerpo del muñeco y sus dibujos pesan: se bajan la primera vez que hacen falta y ya se quedan
+self.addEventListener('fetch', evento => {
+  const { origin, pathname } = new URL(evento.request.url)
+  if (evento.request.method !== 'GET' || origin !== location.origin || !pathname.startsWith('/cuerpo/')) return
+  evento.respondWith((async () => {
+    const guardado = await caches.open('cuerpo')
+    const antes = await guardado.match(evento.request)
+    if (antes) return antes
+    const nuevo = await fetch(evento.request)
+    if (nuevo.ok) {
+      await guardado.delete(evento.request, { ignoreSearch: true }) // la version de antes
+      await guardado.put(evento.request, nuevo.clone())
+    }
+    return nuevo
+  })())
+})
+
 // Una foto enviada desde el menu Compartir (share_target del manifest)
 self.addEventListener('fetch', evento => {
   if (evento.request.method !== 'POST' || new URL(evento.request.url).pathname !== '/compartir') return

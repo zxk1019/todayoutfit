@@ -159,7 +159,7 @@ export async function leerEstampado(prenda) {
   const cuerpo = nuevoLienzo(LADO * 2)
   const p = cuerpo.getContext('2d')
   p.putImageData(delante.patron, 0, 0)
-  p.putImageData((detras ?? delante).patron, LADO, 0)
+  p.putImageData(detras?.patron ?? sinEscote(delante), LADO, 0)
 
   // Si solo se ve una manga, la otra es igual. En la foto de la espalda estan cambiadas de lado
   let [a, b] = delante.mangas
@@ -173,6 +173,18 @@ export async function leerEstampado(prenda) {
 }
 
 // comoEsta: el color de la tela en la otra foto, para que las dos queden igual aunque la luz no lo fuera
+// Sin foto de la espalda vale la de delante, pero alli no hay escote: en su sitio sigue la tela de los lados
+function sinEscote({ patron, conEscote }) {
+  if (!conEscote) return patron
+  const r = new ImageData(new Uint8ClampedArray(patron.data), LADO, LADO)
+  const a = Math.round(LADO * 0.29), b = LADO - 1 - a
+  for (let j = 0; j < LADO * 0.24; j++) for (let i = a + 1; i < b; i++) {
+    const de = (j * LADO + (i < LADO / 2 ? 2 * a - i : 2 * b - i)) * 4
+    r.data.copyWithin((j * LADO + i) * 4, de, de + 4)
+  }
+  return r
+}
+
 async function leerLado(foto, prenda, comoEsta) {
   const { tipo, color } = prenda
   const { slot } = TIPOS[tipo]
@@ -306,5 +318,5 @@ async function leerLado(foto, prenda, comoEsta) {
       sale.data[o + 3] = 255
     }
   }
-  return { patron: sale, mangas: mangas(luz), tela, lisa }
+  return { patron: sale, mangas: mangas(luz), tela, lisa, conEscote: !piernas && !esFalda }
 }

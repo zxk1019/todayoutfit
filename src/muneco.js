@@ -1,9 +1,8 @@
-// Muñeco 3D: la forma del cuerpo y de cada prenda se calcula, no hay modelos hechos.
+// La ropa del muñeco: la forma de cada prenda se calcula, no hay modelos hechos.
 // Todo son funciones f(x, y, z) que dicen a que distancia esta un punto de la superficie (negativo: dentro).
-// La ropa es el mismo cuerpo un poco mas gordo y cortado por donde toca, asi que sirve para cualquier medida.
+// La ropa es el cuerpo de la persona (ver humano.js y molde.js) un poco mas gordo y cortado por donde toca, asi que sirve para cualquier medida.
 // Metros, y hacia arriba, z hacia delante. Las dos mitades son iguales: se calcula solo la de x positiva
-
-const DENSIDAD = 1000 // kg por metro cubico, mas o menos la de una persona
+import { CAE, leerRejilla } from './molde.js'
 
 // ---------- Piezas basicas ----------
 
@@ -85,160 +84,8 @@ function columna(secciones) {
 
 const LEJOS = 9 // para las marcas que no hay
 
-// ---------- Cuerpo ----------
-
-// Proporciones de una persona de altura 1. forma: -1 mas cadera que hombros, 0 parecido, 1 mas hombros
-// k: cuanto mas ancho que lo normal es cada sitio, para que coincida con las medidas de la persona
-function proporciones(forma, g, k) {
-  const h = 1 + 0.05 * forma // hombros y pecho
-  const c = 1 - 0.06 * forma // cadera
-  const w = 1 - (forma < 0 ? 0.05 : 0) // cintura
-  const barriga = Math.max(0, g - 1) * 0.02
-  const m = g ** 0.75 // brazos y piernas engordan menos que el tronco
-  const hombroX = 0.107 * h * g ** 0.4 * k.hombros
-  // Los brazos cuelgan por fuera de la cadera
-  const aparte = Math.max(0, 0.088 * c * g * k.cadera + 0.03 - hombroX - 0.058)
-  const ancho = [k.cadera, k.cadera, (k.cadera + k.cintura) / 2, k.cintura, (k.cintura + k.pecho) / 2, k.pecho, (k.pecho + k.hombros) / 2, k.hombros, 1, 1]
-  return {
-    tronco: [
-      [0.45, 0.062 * c * g, 0.05 * g, -0.004],
-      [0.505, 0.088 * c * g, 0.062 * g, -0.002],
-      [0.56, 0.087 * c * g, 0.062 * g, barriga * 0.6],
-      [0.62, 0.084 * w * g, 0.06 * g, barriga + 0.002],
-      [0.68, 0.092 * g, 0.066 * g, barriga * 0.6 + 0.002],
-      [0.735, 0.101 * h * g, 0.071 * g, 0.002],
-      [0.78, 0.103 * h * m, 0.06 * m, -0.004],
-      [0.808, 0.099 * h * m, 0.048 * m, -0.008],
-      [0.828, 0.068 * h * m, 0.036 * m, -0.012],
-      [0.842, 0.03 * m, 0.024 * m, -0.012]
-    ].map(([y, a, b, z], i) => [y, a * ancho[i], b * ancho[i], z]),
-    cuello: [[0, 0.81, -0.012, 0.036 * m], [0, 0.89, -0.002, 0.031 * m]],
-    hombro: [hombroX, 0.784, -0.007, 0.03 * m],
-    codo: [hombroX + 0.036 + aparte * 0.6, 0.631, -0.017, 0.0215 * m],
-    muneca: [hombroX + 0.058 + aparte, 0.486, 0.016, 0.0148 * m ** 0.6],
-    cadera: [0.047 * c * g ** 0.8 * k.cadera, 0.485, -0.002, 0.048 * c * m * k.cadera],
-    rodilla: [0.052 * c * g ** 0.5, 0.285, 0.002, 0.033 * m],
-    gemelo: [0.055 * c * g ** 0.5, 0.215, -0.007, 0.0325 * m],
-    tobillo: [0.055 * c * g ** 0.5, 0.05, -0.01, 0.0205 * m ** 0.6],
-    gluteo: [0.042 * c * g * k.cadera, 0.503, -0.028 * g * k.cadera, 0.046 * g * k.cadera],
-    pecho: forma < 0 ? [0.042 * g * k.pecho, 0.722, 0.047 * g * k.pecho, 0.036 * g * k.pecho] : null
-  }
-}
-
-const mezcla = (a, b, t) => [0, 1, 2].map(i => a[i] + (b[i] - a[i]) * t)
-
-// En el hombro el brazo se funde con el tronco; por debajo de la axila van separados
-const juntaBrazo = (y, abajo, arriba) => abajo + (arriba - abajo) * paso01(y, 0.72, 0.79)
-
-const calavera = H => ({
-  craneo: huevo(0, 0.943 * H, -0.007 * H, 0.0425 * H, 0.0545 * H, 0.0535 * H),
-  cara: huevo(0, 0.906 * H, 0.011 * H, 0.0335 * H, 0.043 * H, 0.0385 * H)
-})
-
-// Una cabeza de maniqui: facciones suaves. Los ojos y la boca se pintan encima (ver cara.js)
-function formaCabeza(H) {
-  const { craneo, cara } = calavera(H)
-  const barbilla = huevo(0, 0.877 * H, 0.031 * H, 0.0145 * H, 0.0115 * H, 0.0135 * H)
-  const nariz = tubo([0, 0.923 * H, 0.0455 * H, 0.0035 * H], [0, 0.9035 * H, 0.0545 * H, 0.0058 * H])
-  const labios = huevo(0, 0.8885 * H, 0.0445 * H, 0.0115 * H, 0.004 * H, 0.0055 * H)
-  const ojo = huevo(0.0185 * H, 0.921 * H, 0.0575 * H, 0.0125 * H, 0.0085 * H, 0.0125 * H)
-  const oreja = huevo(0.0425 * H, 0.912 * H, -0.006 * H, 0.0055 * H, 0.0165 * H, 0.0105 * H)
-  return (x, y, z) => {
-    let d = unir(craneo(x, y, z), cara(x, y, z), 0.03 * H)
-    d = unir(d, barbilla(x, y, z), 0.016 * H)
-    d = cortar(d, -ojo(x, y, z), 0.014 * H)
-    d = unir(d, nariz(x, y, z), 0.008 * H)
-    d = unir(d, labios(x, y, z), 0.005 * H)
-    return unir(d, oreja(x, y, z), 0.005 * H)
-  }
-}
-
-// Los peinados. alto y lado: grosor del pelo arriba y a los lados. frente: donde nace en la frente. flequillo: cae
-// sobre la frente. largo: hasta donde cae por detras. rizo: lo que se ondula. tupe: lo que se levanta por delante
-const PELOS = {
-  rapado: { alto: 0.0022, lado: 0.0016 },
-  corto: { alto: 0.011, lado: 0.0045 },
-  tupe: { alto: 0.012, lado: 0.004, tupe: 0.017 },
-  flequillo: { alto: 0.012, lado: 0.0075, frente: 0.9385, flequillo: true },
-  rizado: { alto: 0.019, lado: 0.012, frente: 0.956, rizo: 0.0055 },
-  afro: { alto: 0.042, lado: 0.036, frente: 0.958, rizo: 0.0045 },
-  media: { alto: 0.012, lado: 0.011, largo: 0.862, ancho: 0.004 },
-  largo: { alto: 0.012, lado: 0.011, largo: 0.755, ancho: 0.012 },
-  coleta: { alto: 0.006, lado: 0.0045, recogido: 'coleta' },
-  mono: { alto: 0.006, lado: 0.0045, recogido: 'mono' }
-}
-
-function formaPelo(H, o) {
-  const { craneo, cara } = calavera(H)
-  const oreja = huevo(0.046 * H, 0.911 * H, -0.004 * H, 0.012 * H, 0.0185 * H, 0.0125 * H)
-  const frente = o.frente ?? 0.963
-  const w = o.ancho ?? 0
-  const melena = o.largo && columna([
-    [o.largo * H, (0.044 + w * 1.2) * H, (0.03 + w * 0.6) * H, (-0.036 - w * 1.6) * H],
-    [(o.largo * 0.5 + 0.46) * H, (0.05 + w) * H, (0.044 + w * 0.5) * H, (-0.024 - w * 0.8) * H],
-    [0.92 * H, 0.0525 * H, 0.056 * H, -0.012 * H],
-    [0.955 * H, 0.051 * H, 0.058 * H, -0.009 * H]
-  ])
-  const recogido = o.recogido === 'mono'
-    ? huevo(0, 0.985 * H, -0.05 * H, 0.0255 * H, 0.0235 * H, 0.0245 * H)
-    : (a => (x, y, z) => Math.min(a[0](x, y, z), unir(a[1](x, y, z), a[2](x, y, z), 0.01 * H)))([
-        tubo([0, 0.957 * H, -0.058 * H, 0.0105 * H], [0, 0.96 * H, -0.07 * H, 0.0105 * H]),
-        tubo([0, 0.957 * H, -0.074 * H, 0.0135 * H], [0, 0.9 * H, -0.096 * H, 0.019 * H]),
-        tubo([0, 0.9 * H, -0.096 * H, 0.019 * H], [0, 0.825 * H, -0.093 * H, 0.0065 * H])
-      ])
-  return (x, y, z) => {
-    x = Math.abs(x)
-    const u = y / H, v = z / H
-    const vuelta = Math.atan2(x, v + 0.007) // mechones: van de la coronilla hacia abajo
-    let grosor = mezclar(o.lado, o.alto, paso01(u, 0.925, 0.985))
-    if (o.tupe) grosor += o.tupe * campana(v, 0.034, 0.026) * paso01(u, 0.945, 0.975)
-    if (o.rizo) grosor += o.rizo * (1.5 * ruido(x / H * 95, u * 95, v * 95) + ruido(x / H * 190, u * 190, v * 190) - 1.2)
-    else grosor += Math.min(0.0011, o.lado * 0.3) * Math.sin(vuelta * 34 + 3 * ruido(vuelta * 5, u * 26, 1))
-    // Donde nace: la frente (mas alta en las entradas), la sien, la patilla y la nuca
-    const punta = o.rizo ? 0 : 0.0016 * Math.sin(vuelta * 31 + 5 * ruido(vuelta * 7, 0, 2))
-    const entradas = o.frente ? 0 : 0.005 * campana(x / H, 0.025, 0.012)
-    let nace = mezclar(frente + punta + entradas, 0.93, paso01(-v, -0.04, -0.021))
-    nace = mezclar(nace, 0.903, paso01(-v, -0.021, -0.011))
-    nace = mezclar(nace, 0.866 + punta, paso01(-v, 0.007, 0.018))
-    // Ahi empieza fino y coge cuerpo hacia dentro. El flequillo no, que cae por encima
-    const borde = Math.min(1, Math.max(0, u - nace) / Math.max(0.012, grosor * 0.9))
-    if (o.flequillo) grosor *= mezclar(0.55, 1, borde)
-    else grosor *= Math.sqrt(1 - (1 - borde) ** 2) * 0.96 + 0.04
-    let d = unir(craneo(x, y, z), cara(x, y, z), 0.03 * H) - grosor * H
-    d = cortar(d, nace * H - y, 0.002 * H)
-    if (melena) {
-      const cae = melena(x, y, z) - 0.0011 * H * Math.sin(vuelta * 34 + 3 * ruido(vuelta * 5, u * 26, 1))
-      d = unir(d, cortar(cae, z - (0.013 - 0.25 * Math.max(0, 0.9 - u)) * H, 0.006 * H), 0.012 * H)
-    } else if (!o.rizo || o.lado < 0.03) d = cortar(d, -oreja(x, y, z), 0.004 * H)
-    return o.recogido ? unir(d, recogido(x, y, z) - 0.001 * H * Math.sin((o.recogido === 'mono' ? y / H * 420 : Math.atan2(x, v + 0.09) * 9)), 0.004 * H) : d
-  }
-}
-
-// tapada: lleva capucha o cuello de abrigo, y el pelo largo va por dentro
-export function piezasPelo(p, estilo, tapada) {
-  const H = p.H
-  let o = PELOS[estilo]
-  if (!o) return []
-  if (tapada && o.largo) o = { ...o, largo: Math.max(o.largo, 0.835), ancho: -0.004 }
-  return [{ f: formaPelo(H, o), caja: [0.1 * H, ((o.largo ?? (o.recogido === 'coleta' ? 0.82 : 0.86)) - 0.012) * H, 1.045 * H, 0.125 * H], tono: 'tela', fino: 0.45 }]
-}
-
-// La mano cuelga relajada, con la palma hacia la pierna
-function formaMano([mx, my, mz], H) {
-  const en = (x, y, z, r) => [mx + x * H, my + y * H, mz + z * H, r * H]
-  const palma = huevo(...en(0.003, -0.034, 0.005, 0).slice(0, 3), 0.0115 * H, 0.031 * H, 0.0225 * H)
-  const dedos = [[0.0165, 0.036], [0.0062, 0.042], [-0.0042, 0.039], [-0.0135, 0.03]].flatMap(([z, largo]) => {
-    const nudillo = en(0.003, -0.052, z, 0.0062), medio = en(0.001, -0.052 - largo * 0.55, z + 0.003, 0.0056), punta = en(-0.007, -0.052 - largo, z + 0.004, 0.0046)
-    return [tubo(nudillo, medio), tubo(medio, punta)]
-  })
-  const pulgar = tubo(en(0.001, -0.02, 0.018, 0.0085), en(-0.004, -0.043, 0.033, 0.0062))
-  const pulgar2 = tubo(en(-0.004, -0.043, 0.033, 0.0062), en(-0.008, -0.061, 0.036, 0.005))
-  return (x, y, z) => {
-    let d = Infinity
-    for (const dedo of dedos) d = Math.min(d, dedo(x, y, z))
-    return unir(unir(palma(x, y, z), d, 0.008 * H), Math.min(pulgar(x, y, z), pulgar2(x, y, z)), 0.01 * H)
-  }
-}
+// En la axila el brazo se funde con el tronco; por debajo van separados, y encima del hombro casi tambien, que si no se abomba
+const juntaBrazo = (y, abajo, arriba) => abajo + (arriba - abajo) * paso01(y, 0.72, 0.77) * (1 - 0.85 * paso01(y, 0.775, 0.81))
 
 // Ruido suave entre 0 y 1, siempre el mismo
 const azar = (i, j, k) => { const n = Math.sin(i * 127.1 + j * 311.7 + k * 74.7) * 43758.5453; return n - Math.floor(n) }
@@ -259,7 +106,7 @@ function cresta(x, y, z) {
 }
 const campana = (v, centro, ancho) => Math.exp(-(((v - centro) / ancho) ** 2))
 
-const SALE = 0.005 // lo que sobresale el pliegue mas alto
+const SALE = 0.0075 // lo que sobresale el pliegue mas alto
 
 // Lo que sobresalen los pliegues, de 0 a 1. Medidas en tanto por uno de la altura; t: por donde va de la manga o la pernera
 function pliegue(x, y, z, t) {
@@ -295,7 +142,7 @@ export function plegar(H, m, fuerza, elastico) {
     const d = [pliegue(x + e, y, z, t) - p, pliegue(x, y + e, z, t) - p, pliegue(x, y, z + e, t) - p]
     const n = [0, 1, 2].map(j => m.normales[i * 3 + j])
     const alo = d[0] * n[0] + d[1] * n[1] + d[2] * n[2]
-    const v = n.map((q, j) => q - ((d[j] - alo * q) / e) * k * 0.019) // algo mas inclinada que de verdad, para que se vea
+    const v = n.map((q, j) => q - ((d[j] - alo * q) / e) * k * 0.026) // algo mas inclinada que de verdad, para que se vea
     const l = Math.hypot(...v)
     for (let j = 0; j < 3; j++) {
       m.puntos[i * 3 + j] += n[j] * p * k * SALE * H
@@ -312,53 +159,62 @@ export function marcar(f, H, m) {
   m.hueco = new Float32Array(n)
   m.foto = new Float32Array(n * 4)
   m.brazo = new Float32Array(n * 3)
+  m.deBrazo = new Float32Array(n)
   for (let i = 0; i < n; i++) {
     const x = m.puntos[i * 3], y = m.puntos[i * 3 + 1], z = m.puntos[i * 3 + 2]
     const a = m.normales[i * 3], b = m.normales[i * 3 + 1], c = m.normales[i * 3 + 2]
     m.marcas.set(f.marcas ? f.marcas(x, y, z) : [LEJOS, LEJOS, -LEJOS, 0], i * 4)
     m.foto.set(f.foto ? f.foto(x, y, z) : [x / H, z / H, y / H, 3], i * 4)
     if (f.brazo) m.brazo.set(f.brazo(x, y, z), i * 3)
+    if (f.deBrazo) m.deBrazo[i] = f.deBrazo(x, y, z)
     let tapado = 0
     for (const d of [0.018 * H, 0.05 * H]) tapado += Math.max(0, 1 - f(x + a * d, y + b * d, z + c * d) / d)
     m.hueco[i] = 1 - 0.42 * Math.min(2, tapado)
   }
 }
 
-/** Donde cae cada punto de la cabeza en el dibujo de la cara, que se proyecta de frente (ver cara.js). La nuca, fuera */
-export function sitioEnLaCara(H, puntos) {
-  const uv = new Float32Array((puntos.length / 3) * 2)
-  for (let i = 0; i < uv.length / 2; i++) {
-    const x = puntos[i * 3] / H, y = puntos[i * 3 + 1] / H
-    uv[i * 2] = puntos[i * 3 + 2] > 0 ? x / 0.12 + 0.5 : x < 0 ? 0 : 1
-    uv[i * 2 + 1] = (y - 0.86) / 0.12
-  }
-  return uv
-}
-
-// La entrepierna del modelo, y donde queda cada altura si la de la persona es otra. La cabeza no cambia
-const ENTREPIERNA = 0.452
-const alturaDe = (u, pierna) => (u < ENTREPIERNA ? (u * pierna) / ENTREPIERNA : u > 0.86 ? u : 0.86 - ((0.86 - u) * (0.86 - pierna)) / (0.86 - ENTREPIERNA))
+const ENTREPIERNA = 0.452 // la de las plantillas
 
 /**
- * La postura: de frente y tieso parece un muñeco de prueba, asi que se apoya en una pierna, gira un poco
- * los hombros y mira hacia un lado. Tambien alarga o acorta las piernas segun la entrepierna.
- * Cambia los puntos ya calculados, los mismos en cuerpo y ropa.
+ * La postura: de frente y tieso parece un maniqui. Carga el peso en una pierna, con la cadera hacia un lado y los hombros
+ * hacia el otro, dobla un poco los brazos, adelanta el pie libre y gira la cabeza. Tambien devuelve cada altura a la de la
+ * persona (ver molde.js). Cambia los puntos ya calculados, los mismos en cuerpo y ropa.
+ * deBrazo: cuanto es de brazo cada punto, de 0 a 1 (lo que no lo es no se mueve al doblarlo)
  */
-export function posar({ H, pierna }, puntos, normales) {
+export function posar({ H, alturas, codo }, puntos, normales, deBrazo) {
   const suave = (v, a, b) => { const t = paso01(v, a, b); return t * t * (3 - 2 * t) }
-  const mover = (x, y, z) => {
+  const alturaDe = u => {
+    const i = limitar(((u + 0.05) / 1.2) * 1024, 0, 1023.99), n = Math.floor(i)
+    return alturas[n] + (alturas[n + 1] - alturas[n]) * (i - n)
+  }
+  const mover = (x, y, z, brazo) => {
     const u = y / H
-    const giro = 0.09 * suave(u, 0.5, 0.8) - 0.3 * suave(u, 0.845, 0.91)
+    const libre = suave(-x / H, -0.012, 0.03) * suave(u, 0.56, 0.4) // la pierna que no carga
+    // El antebrazo se dobla hacia delante, un brazo mas que el otro
+    const baja = Math.max(0, (codo[1] - y) / H + 0.012)
+    const dobla = (baja * baja) / (baja + 0.03)
+    z += brazo * H * (x > 0 ? 0.1 : 0.26) * dobla
+    x += brazo * H * Math.sign(x) * 0.12 * dobla // y se separa un poco, para que la mano no se meta en la ropa
+    const alto = u - 0.862
+    const caida = 0.05 * suave(u, 0.3, 0.5) * suave(u, 0.68, 0.56) - 0.04 * suave(u, 0.66, 0.79) * suave(u, 0.88, 0.82) // cadera y hombros
+    const ladea = 0.05 * suave(u, 0.85, 0.9)
+    const giro = 0.1 * suave(u, 0.5, 0.8) - 0.24 * suave(u, 0.835, 0.9) - 0.04 * suave(u, 0.3, 0.5)
     const c = Math.cos(giro), s = Math.sin(giro)
     const rodilla = Math.sin(Math.PI * paso01(u, 0.04, 0.5)) ** 2 * suave(-x / H, -0.01, 0.03)
-    return [x * c + z * s + H * 0.011 * Math.sin(Math.PI * paso01(u, 0.03, 0.86)), H * alturaDe(u, pierna), z * c - x * s + H * 0.022 * rodilla]
+    const vaiven = 0.014 * Math.sin(Math.PI * paso01(u, 0.03, 0.86)) ** 1.5
+    return [
+      (x + ladea * alto * H) * c + z * s + H * (vaiven - 0.008 * libre * suave(u, 0.45, 0.05)),
+      H * alturaDe(u) + caida * Math.max(-0.12 * H, Math.min(0.12 * H, x)) * (1 - 0.7 * brazo * suave(u, 0.7, 0.6)) - ladea * x,
+      z * c - x * s + H * (0.02 * rodilla + 0.03 * libre * suave(u, 0.45, 0.05))
+    ]
   }
   const e = 0.001 * H
   for (let i = 0; i < puntos.length; i += 3) {
     const x = puntos[i], y = puntos[i + 1], z = puntos[i + 2]
-    const q = mover(x, y, z)
+    const brazo = deBrazo?.[i / 3] ?? 0
+    const q = mover(x, y, z, brazo)
     if (normales) {
-      const a = mover(x + e, y, z), b = mover(x, y + e, z), c = mover(x, y, z + e)
+      const a = mover(x + e, y, z, brazo), b = mover(x, y + e, z, brazo), c = mover(x, y, z + e, brazo)
       for (let k = 0; k < 3; k++) { a[k] = (a[k] - q[k]) / e; b[k] = (b[k] - q[k]) / e; c[k] = (c[k] - q[k]) / e }
       const n0 = normales[i], n1 = normales[i + 1], n2 = normales[i + 2]
       let l = 0
@@ -375,124 +231,12 @@ export function posar({ H, pierna }, puntos, normales) {
   }
 }
 
-function formaCuerpo(altura, forma, g, k) {
-  const H = altura
-  const p = Object.fromEntries(Object.entries(proporciones(forma, g, k)).map(([k, v]) =>
-    [k, v && v.map(x => (Array.isArray(x) ? x.map(n => n * H) : x * H))]))
-  p.H = H
-  const { hombro, codo, muneca, cadera, rodilla, gemelo, tobillo } = p
-  p.talon = [tobillo[0], 0.021 * H, -0.021 * H, 0.021 * H]
-  p.punta = [tobillo[0] + 0.012 * H, 0.013 * H, 0.09 * H, 0.0165 * H]
-  p.empeine = [tobillo[0] + 0.003 * H, 0.03 * H, 0.03 * H, 0.018 * H]
-
-  const tronco = columna(p.tronco)
-  const cuello = tubo(...p.cuello)
-  const cabeza = formaCabeza(H)
-  const brazo = tubo(hombro, codo)
-  const biceps = huevo(...mezcla(hombro, codo, 0.45), 0.024 * H * hombro[3] / (0.03 * H), 0.05 * H, 0.027 * H * hombro[3] / (0.03 * H))
-  const antebrazo = tubo(codo, muneca)
-  const musculo = huevo(...mezcla(codo, muneca, 0.25), codo[3] * 0.98, 0.045 * H, codo[3] * 1.05)
-  const mano = formaMano(muneca, H)
-  const muslo = tubo(cadera, rodilla)
-  const pierna = tubo(rodilla, gemelo)
-  const espinilla = tubo(gemelo, tobillo)
-  const gluteo = huevo(...p.gluteo.slice(0, 3), p.gluteo[3], p.gluteo[3], p.gluteo[3])
-  const pecho = p.pecho && huevo(...p.pecho.slice(0, 3), p.pecho[3], p.pecho[3], p.pecho[3])
-  const pie1 = tubo(p.talon, p.punta)
-  const pie2 = tubo(p.tobillo, p.empeine)
-
-  p.pie = (x, y, z) => Math.max(unir(pie1(x, y, z), pie2(x, y, z), 0.02 * H), -y)
-  p.torso = (x, y, z) => {
-    let d = unir(tronco(x, y, z), gluteo(x, y, z), 0.05 * H)
-    if (pecho) d = unir(d, pecho(x, y, z), 0.03 * H)
-    return d
-  }
-  // El cuerpo se dibuja en tres trozos (sin manos ni cabeza, manos y cabeza), porque los dedos y la cara piden mas detalle
-  p.sinBrazos = (x, y, z) => {
-    const d = y > 0.4 * H ? p.torso(x, y, z) : Infinity
-    return y < 0.6 * H ? unir(d, Math.min(muslo(x, y, z), pierna(x, y, z), y < 0.25 * H ? unir(espinilla(x, y, z), p.pie(x, y, z), 0.02 * H) : Infinity), 0.03 * H) : d
-  }
-  p.tronchado = (x, y, z) => {
-    x = Math.abs(x)
-    let d = p.sinBrazos(x, y, z)
-    if (y < 0.4 * H) return d
-    d = unir(d, unir(unir(brazo(x, y, z), biceps(x, y, z), 0.02 * H), unir(antebrazo(x, y, z), musculo(x, y, z), 0.02 * H), 0.012 * H), juntaBrazo(y / H, 0.012, 0.04) * H)
-    return y > 0.76 * H ? unir(d, cuello(x, y, z) + 0.002 * H, 0.022 * H) : d
-  }
-  p.manos = (x, y, z) => { x = Math.abs(x); return unir(mano(x, y, z), antebrazo(x, y, z), 0.008 * H) }
-  p.cabeza = (x, y, z) => {
-    x = Math.abs(x)
-    const d = unir(cabeza(x, y, z), cuello(x, y, z), 0.014 * H)
-    return y < 0.86 * H ? unir(d, p.torso(x, y, z), 0.022 * H) : d // el cuello se abre hacia los hombros
-  }
-  p.cuerpo = (x, y, z) => Math.min(p.tronchado(x, y, z), y > 0.8 * H ? p.cabeza(x, y, z) : p.manos(x, y, z))
+/** Las distancias al cuerpo, a partir del molde (ver crearMolde) */
+export function crearCuerpo(molde) {
+  const p = { ...molde }
+  p.torso = leerRejilla(p.rejillas.torso) // sin brazos ni cabeza
+  p.brazo = leerRejilla(p.rejillas.brazo)
   return p
-}
-
-export function volumen(p) {
-  const paso = p.H / 45
-  let v = 0
-  for (let y = paso / 2; y < 1.02 * p.H; y += paso) {
-    const alto = p.H * (alturaDe((y + paso / 2) / p.H, p.pierna) - alturaDe((y - paso / 2) / p.H, p.pierna))
-    for (let x = paso / 2; x < 0.4 * p.H; x += paso)
-      for (let z = -0.25 * p.H; z < 0.25 * p.H; z += paso)
-        v += Math.min(1, Math.max(0, 0.5 - p.cuerpo(x, y, z) / paso)) * alto
-  }
-  return 2 * v * paso ** 2
-}
-
-// Lo que marcaria una cinta metrica alrededor del cuerpo a esa altura, sin los brazos
-export function contorno(p, y) {
-  const N = 40
-  let largo = 0, antes = null
-  for (let i = 0; i <= N; i++) { // de delante a atras por un lado
-    const a = (Math.PI * i) / N, dx = Math.sin(a), dz = Math.cos(a)
-    let dentro = 0, fuera = 0.35 * p.H
-    for (let j = 0; j < 16; j++) {
-      const r = (dentro + fuera) / 2
-      if (p.sinBrazos(dx * r, y, dz * r) < 0) dentro = r
-      else fuera = r
-    }
-    const q = [dx * dentro, dz * dentro]
-    if (antes) largo += Math.hypot(q[0] - antes[0], q[1] - antes[1])
-    antes = q
-  }
-  return 2 * largo
-}
-
-// A que altura se toma cada contorno
-const CINTA = { pecho: 0.735, cintura: 0.62, cadera: 0.505 }
-
-/**
- * Busca lo ancho que tiene que ser cada sitio para que mida lo que dice la persona, y lo ancho de lo demas para que
- * con esa altura pese eso. medidas (en cm, todas opcionales): pecho, cintura, cadera, hombros y pierna (la entrepierna)
- */
-export function crearCuerpo({ altura, peso, forma = 0, medidas = {} }) {
-  const H = altura / 100
-  const k = { pecho: 1, cintura: 1, cadera: 1, hombros: 1 }
-  const pierna = medidas.pierna ? limitar(medidas.pierna / altura, 0.38, 0.52) : ENTREPIERNA
-  const crear = () => Object.assign(formaCuerpo(H, forma, g, k), { pierna })
-  let g = 1
-  let p = crear()
-  const tomadas = Object.keys(CINTA).filter(n => medidas[n])
-  for (let i = 0; i < (tomadas.length || medidas.hombros ? 9 : 4); i++) {
-    g = limitar(g * (peso / (volumen(p) * DENSIDAD)) ** 0.6, 0.6, 2.2)
-    p = crear()
-    for (const n of tomadas) k[n] = limitar((k[n] * medidas[n]) / 100 / contorno(p, CINTA[n] * H), 0.4, 2.5)
-    if (medidas.hombros) k.hombros = limitar((k.hombros * (medidas.hombros / 200 - p.hombro[3])) / p.hombro[0], 0.6, 1.7)
-    p = crear()
-  }
-  return p
-}
-
-export function piezasCuerpo(p) {
-  const { H, muneca } = p
-  const cortado = (f, y0, y1) => (x, y, z) => Math.max(f(x, y, z), y0 * H - y, y - y1 * H)
-  return [
-    { f: cortado(p.tronchado, -1, 0.822), caja: [muneca[0] + 0.05 * H, -0.02 * H, 0.88 * H, 0.26 * H] },
-    { f: cortado(p.manos, 0.3, 0.5), caja: [muneca[0] + 0.04 * H, 0.37 * H, 0.51 * H, 0.08 * H], fino: 0.42 },
-    { f: cortado(p.cabeza, 0.815, 2), caja: [0.16 * H, 0.805 * H, 1.01 * H, 0.075 * H], fino: 0.42, cara: true }
-  ]
 }
 
 // ---------- Ropa ----------
@@ -516,8 +260,8 @@ const ARRIBA = {
 
 // Partes de abajo. pernera: lo que se separa en el bajo
 const ABAJO = {
-  vaquero: { bajo: 0.032, gordo: 0.0055, pernera: 0.01, arruga: 1.2 },
-  pantalon: { bajo: 0.035, gordo: 0.0065, pernera: 0.011, arruga: 0.9 },
+  vaquero: { bajo: 0.032, gordo: 0.0045, pernera: 0.007, arruga: 1.2 },
+  pantalon: { bajo: 0.035, gordo: 0.0055, pernera: 0.008, arruga: 0.9 },
   pantalon_vestir: { bajo: 0.028, gordo: 0.0065, pernera: 0.012, raya: true, arruga: 0.4 },
   chandal: { bajo: 0.05, gordo: 0.01, pernera: 0.007, puños: true, arruga: 1.2 },
   pantalon_corto: { bajo: 0.31, gordo: 0.009, pernera: 0.016, arruga: 0.8 }
@@ -526,7 +270,7 @@ const ABAJO = {
 const FALDAS = {
   falda_corta: { bajo: 0.375, vuelo: 0.03, arruga: 0.3 },
   falda_larga: { bajo: 0.12, vuelo: 0.055, arruga: 0.4 },
-  vestido: { bajo: 0.33, vuelo: 0.045, arruga: 0.6, arribaFoto: 0.815 }
+  vestido: { bajo: 0.33, vuelo: 0.045, gordo: 0.011, arruga: 0.6, arribaFoto: 0.815 }
 }
 
 const CALZADO = {
@@ -537,7 +281,7 @@ const CALZADO = {
   sandalias: { suela: 0.01, tiras: true }
 }
 
-const VESTIDO = { manga: 0.22, bajo: 0.585, gordo: 0.009, recto: 0, arruga: 0.6 } // la parte de arriba; la de abajo es una falda
+const VESTIDO = { manga: 0.22, bajo: 0.44, sinBajo: true, gordo: 0.009, recto: 0, arruga: 0.6 } // la parte de arriba; desde la cintura se va volviendo falda
 
 const mezclar = (a, b, t) => a + (b - a) * t
 
@@ -577,7 +321,7 @@ function abajoDe({ tipo, largo = 0, ajuste = 0 }) {
 function faldaDe({ tipo, largo = 0, ajuste = 0 }) {
   const o = FALDAS[tipo]
   if (!o) return null
-  return { ...o, bajo: estirar(CINTURA, o.bajo, largo, 0.78, tipo === 'vestido' ? 1.7 : 1.15), vuelo: o.vuelo + [-0.6 * o.vuelo, 0, 0.035][ajuste + 1] }
+  return { ...o, bajo: estirar(CINTURA, o.bajo, largo, 0.86, tipo === 'vestido' ? 1.7 : 1.15), vuelo: o.vuelo + [-0.6 * o.vuelo, 0, 0.035][ajuste + 1] }
 }
 
 /** Lo que hace falta para poner la foto (ver estampado.js), en tanto por uno de la altura: lo largo que es lo que se ve, lo que mide media vuelta y por donde va la entrepierna */
@@ -627,6 +371,24 @@ const enElPatron = (funda, bajo, arriba, H, modo) => (x, y, z) => {
 
 const soloColor = { foto: () => [0, 0, 0, 4] }
 
+// El hueco por donde sale el cuello: un tubo ovalado que se inclina con el. 0 en el canto de la tela y negativo dentro
+function hoyoCuello(p, o) {
+  const [a0, b0, y0, z0] = p.nuca
+  const mas = (o.capucha ? 0.019 : o.solapa ? 0.015 : o.cuello === 'redondo' ? 0.0135 : 0.0085) * p.H + o.gordo * 0.35 * p.H
+  const a = a0 + mas, b = b0 + mas
+  return (x, y, z) => {
+    const dz = z - z0 - 0.22 * (y - y0)
+    const fondo = dz < 0 ? b * 1.4 : b // por detras la nuca sube casi recta: ahi el borde lo pone la altura
+    const px = x / a, pz = dz / fondo
+    const k = Math.sqrt(px * px + pz * pz)
+    const d = k < 1e-4 ? -b : (k * (k - 1)) / Math.sqrt((px * px) / (a * a) + (pz * pz) / (fondo * fondo))
+    return Math.max(d, mezclar(0.84, 0.76, paso01(dz / p.H, -0.02, 0.02)) * p.H - y)
+  }
+}
+
+// Por delante el hueco corta el pecho muy de lado: lo que en el tubo es 1 cm, por encima de la tela son casi 3
+const alBies = (p, z) => 1 - 0.62 * paso01((z - p.nuca[3]) / p.H, 0, 0.05)
+
 function parteArriba(p, o) {
   const { H, hombro, codo, muneca } = p
   const g = o.gordo * H
@@ -642,11 +404,9 @@ function parteArriba(p, o) {
     const extra = g + (abajo * 0.005 + falda) * H
     return [f * H, mezclar(a, Math.max(a, pecho[0] * 0.98), cae) + extra, mezclar(b, Math.max(b, pecho[1]), cae) + extra, mezclar(c, Math.max(c, pecho[2]), cae) - (f < 0.6 ? 0.004 * H : 0)]
   }))
-  const gluteo = huevo(...p.gluteo.slice(0, 3), ...[0, 0, 0].map(() => p.gluteo[3] + g + 0.004 * H))
-  const busto = p.pecho && huevo(...p.pecho.slice(0, 3), ...[0, 0, 0].map(() => p.pecho[3] + g))
 
-  // Las que acaban en la cadera tapan tambien el principio de la pernera
-  const muslo = o.bajo > 0.45 && o.bajo < 0.5 && tubo(p.cadera, p.rodilla, g + 0.003 * H, g + 0.026 * H)
+  // Las que pasan de la cadera tapan tambien el principio de la pernera
+  const muslo = !o.sinBajo && o.bajo < 0.5 && tubo(p.cadera, p.rodilla, g + 0.003 * H, g + 0.026 * H)
 
   // La manga acaba en un corte recto, perpendicular al brazo
   const corta = o.manga <= 0.5
@@ -656,26 +416,31 @@ function parteArriba(p, o) {
   const largo = Math.hypot(a[0] - de[0], a[1] - de[1], a[2] - de[2])
   const dir = [0, 1, 2].map(i => (a[i] - de[i]) / largo)
   const holgura = corta ? 0.007 * H : 0.005 * H
-  const manga1 = tubo(hombro, codo, g * 0.85, g * 0.7 + holgura)
+  // En el hombro no puede ser mas gorda que lo que hay de la articulacion a la piel, o haria hombreras
+  const enHombro = [...hombro.slice(0, 3), Math.min(hombro[3], Math.max(-p.torso(...hombro), -p.brazo(...hombro)))]
+  const manga1 = tubo(enHombro, codo, g * 0.85, g * 0.7 + holgura)
   const manga2 = tubo(codo, muneca, g * 0.7 + holgura, g * 0.5 + 0.0025 * H)
   const alFinal = (x, y, z) => (fin[0] - x) * dir[0] + (fin[1] - y) * dir[1] + (fin[2] - z) * dir[2]
   const porElBrazo = y => (y > codo[1] ? (0.5 * (hombro[1] - y)) / (hombro[1] - codo[1]) : 0.5 + (0.5 * (codo[1] - y)) / (codo[1] - fin[1]))
 
-  const cuello = tubo(p.cuello[0].slice(0, 4), p.cuello[1], 0.005 * H + g * 0.45)
-  const hueco = (x, y, z) => Math.max(cuello(x, y, z), (0.836 - (o.solapa ? 0.006 : 0)) * H - y - z * 0.35)
+  const hoyo = hoyoCuello(p, o)
+  // Por arriba no queda nada, sea ancho o estrecho el cuello
+  const hueco = (x, y, z) => Math.max(Math.min(hoyo(x, y, z), (0.855 * H - y - CAE * z) * 1.5), (0.79 * H - y) * 1.5)
   const K = 0.004 * H
   // Por donde se abre: arriba en pico si lleva solapa, y abajo un poco
   const apertura = y => o.abierta * H + (o.solapa ? Math.max(y * 0.24 - o.cierre * 0.24 * H, o.abierta ? 0 : 0.063 * H - y * 0.12) : Math.max(0, y - 0.62 * H) * 0.17)
 
   const tronco = (x, y, z) => {
-    let d = unir(funda(x, y, z), gluteo(x, y, z), 0.05 * H)
-    if (busto) d = unir(d, busto(x, y, z), 0.04 * H)
+    // Por debajo de la cintura, sitio para lo que se lleva abajo
+    const piel = p.torso(x, y, z) - (o.sinBajo ? g : mezclar(Math.max(g, 0.0125 * H), g, paso01(y / H, 0.6, 0.66)))
+    let d = unir(funda(x, y, z), Math.max(piel + Math.max(0, 0.48 * H - y) * 0.6, 0.42 * H - y), 0.01 * H)
     if (o.apoyo && y < 0.65 * H) d = unir(d, o.apoyo(x, y, z), 0.03 * H)
-    if (muslo && y < 0.54 * H) d = unir(d, muslo(x, y, z), 0.02 * H)
+    if (muslo && y < 0.64 * H) d = unir(d, muslo(x, y, z), 0.03 * H)
     return d
   }
   const manga = (x, y, z) => {
-    let m = manga1(x, y, z)
+    const piel = p.brazo(x, y, z) - g * 0.7
+    let m = unir(manga1(x, y, z), piel, 0.006 * H)
     if (corta) return m
     m = unir(m, manga2(x, y, z), 0.008 * H)
     return m + pliegues(porElBrazo(y), y / H, z / H, Math.min(0.0034, 0.0014 + o.gordo * 0.1) * H)
@@ -685,10 +450,10 @@ function parteArriba(p, o) {
   const f = (lado, y, z) => {
     const x = Math.abs(lado)
     let d = tronco(x, y, z)
+    if (o.puños) d += 0.004 * H * (1 - paso01(y / H, o.bajo + 0.022, o.bajo + 0.045)) // el elastico de abajo
+    d = cortar(d, o.bajo * H - y, K)
     if (!o.manga) d = cortar(d, x - sisa(y), K)
     else d = unir(d, cortar(manga(x, y, z), -alFinal(x, y, z), K), juntaBrazo(y / H, 0.01, 0.034) * H)
-    if (o.puños) d += 0.004 * H * (1 - paso01(y / H, o.bajo + 0.022, o.bajo + 0.045)) * (1 - paso01(x, hombro[0], codo[0])) // el elastico de abajo
-    d = cortar(d, o.bajo * H - y, K)
     d = cortar(d, -hueco(x, y, z), K)
     if (o.abierta !== undefined && z > 0) d = cortar(d, apertura(y) - x, K)
     return d
@@ -701,9 +466,11 @@ function parteArriba(p, o) {
   }[o.bolsillo]
   f.marcas = (lado, y, z) => {
     const x = Math.abs(lado)
-    const esManga = o.manga > 0 && Math.max(manga(x, y, z), -alFinal(x, y, z)) < tronco(x, y, z) // pasado el puño ya no hay manga
-    const borde = Math.min(esManga ? alFinal(x, y, z) : y - o.bajo * H, o.manga ? H : sisa(y) - x, hueco(x, y, z) + (o.solapa ? H : o.puños ? 0.02 * H : 0))
-    const costura = !o.manga ? LEJOS : x - hombro[0] * 0.965 - (esManga ? 0 : Math.max(0, 0.765 * H - y) * 1.2) // la sisa, que abajo se mete en la axila
+    // La costura de la manga: arriba, la sisa; por debajo de la axila, justo donde se juntan manga y tronco
+    const enTronco = tronco(x, y, z)
+    const costura = !o.manga || alFinal(x, y, z) < -0.004 * H ? LEJOS : mezclar(enTronco - manga(x, y, z), x - hombro[0] * 0.965, paso01(y / H, 0.745, 0.785))
+    const esManga = o.manga > 0 && costura > 0 && costura < LEJOS && -alFinal(x, y, z) < enTronco // pasado el puño ya no hay manga
+    const borde = Math.min(esManga ? alFinal(x, y, z) : o.sinBajo ? H : y - o.bajo * H, o.manga ? H : sisa(y) - x, hueco(x, y, z) / alBies(p, z) + (o.solapa ? H : o.puños ? 0.02 * H : 0))
     let capa = -1
     if (z > 0 && !esManga) {
       if (o.tapeta !== undefined) capa = Math.max(capa, Math.min(0.0105 * H - x, y - o.tapeta * H))
@@ -714,6 +481,13 @@ function parteArriba(p, o) {
       }
     }
     return [borde, costura, capa, esManga ? Math.min(1, Math.max(0.02, porElBrazo(y))) : 0]
+  }
+  f.tronco = tronco
+  f.hasta = o.manga ? Math.min(o.bajo, fin[1] / H - 0.02) : o.bajo // en una corta, las mangas bajan mas
+  f.manga = (lado, y, z) => (o.manga ? Math.max(manga(Math.abs(lado), y, z), -alFinal(Math.abs(lado), y, z)) : LEJOS)
+  f.deBrazo = (lado, y, z) => {
+    const x = Math.abs(lado)
+    return o.manga ? paso01(tronco(x, y, z) - manga(x, y, z), -0.012 * H, 0.012 * H) * paso01(alFinal(x, y, z), -0.02 * H, -0.006 * H) : 0
   }
   f.foto = enElPatron(funda, o.bajoFoto ?? o.bajo, HOMBROS, H, 1)
   // Por donde va de la manga (0 en el hombro, 1 en el puño), cuanto se ha dado la vuelta al brazo (0 por fuera, 1 por dentro) y si es por delante
@@ -732,9 +506,9 @@ function parteArriba(p, o) {
 }
 
 // Los cuellos son una cinta alrededor del cuello: de perfil, una o dos rayas con un poco de grosor
-function parteCuello(p, o) {
+function parteCuello(p, o, tronco) {
   const H = p.H
-  const r0 = p.cuello[0][3] + 0.0065 * H + o.gordo * 0.5 * H
+  const hoyo = hoyoCuello(p, o)
   const raya = (r, h, [r1, h1], [r2, h2]) => {
     const dr = r2 - r1, dh = h2 - h1
     const t = Math.min(1, Math.max(0, ((r - r1) * dr + (h - h1) * dh) / (dr * dr + dh * dh)))
@@ -742,18 +516,21 @@ function parteCuello(p, o) {
   }
   return (x, y, z) => {
     x = Math.abs(x)
-    const h = y + z * 0.32 // mas alto por detras
-    const r = Math.hypot(x, z + 0.011 * H)
-    if (o.cuello === 'redondo') return raya(r, y + z * 0.35, [r0 + 0.0045 * H, 0.828 * H], [r0 - 0.001 * H, 0.8385 * H]) - 0.0034 * H
+    const h = y + z * CAE // mas alto por detras
+    const r = hoyo(x, y, z)
+    if (o.cuello === 'redondo') { // una tira de canale que sigue el canto de la tela
+      const fuera = 0.007 * H * alBies(p, z), ancho = Math.max(r - fuera, -0.004 * H - r), grueso = Math.abs(tronco(x, y, z)) - 0.0004 * H
+      return Math.max(Math.hypot(Math.max(0, ancho), Math.max(0, grueso)) + Math.min(0, Math.max(ancho, grueso)) - 0.002 * H, h - 0.852 * H)
+    }
     const delante = paso01(z, -0.01 * H, 0.03 * H)
     if (o.cuello === 'alto') {
-      const d = raya(r, h, [r0 + 0.002 * H, 0.818 * H], [r0 - 0.001 * H, 0.856 * H]) - 0.0042 * H
-      return z > 0 ? cortar(d, (o.abierta ? 0.012 : 0.003) * H + Math.max(0, h - 0.825 * H) * 0.35 - x, 0.003 * H) : d
+      const d = raya(r, h, [0.002 * H, 0.81 * H], [0, 0.866 * H]) - 0.0042 * H
+      return z > 0 ? cortar(d, (o.abierta ? 0.012 : 0.003) * H + Math.max(0, h - 0.83 * H) * 0.35 - x, 0.003 * H) : d
     }
     const vuelto = o.cuello === 'vuelto'
-    const alto = (vuelto ? 0.846 : 0.85) * H
-    const pie = raya(r, h, [r0, 0.818 * H], [r0, alto]) - 0.0028 * H
-    const hoja = raya(r, h, [r0 + 0.002 * H, alto], [r0 + (vuelto ? 0.019 : 0.0085 + 0.003 * delante) * H, (vuelto ? 0.812 : 0.825 - 0.017 * delante) * H]) - 0.0028 * H
+    const alto = (vuelto ? 0.858 : 0.862) * H
+    const pie = raya(r, h, [0, 0.81 * H], [0, alto]) - 0.0028 * H
+    const hoja = raya(r, h, [0.002 * H, alto], [(vuelto ? 0.02 : 0.0095 + 0.004 * delante) * H, (vuelto ? 0.826 : 0.836 - 0.016 * delante) * H]) - 0.0028 * H
     if (z <= 0) return Math.min(pie, hoja)
     if (vuelto) return cortar(Math.min(pie, hoja), (y - o.cierre * H) * 0.24 + 0.004 * H - x, 0.004 * H) // por delante ya sigue la solapa
     return Math.min(Math.max(pie, 0.002 * H - x), Math.max(hoja, 0.003 * H + (alto - h) * 0.5 - x)) // las dos puntas
@@ -763,7 +540,8 @@ function parteCuello(p, o) {
 // Caida sobre la espalda: un rosco alrededor del cuello y la bolsa detras, con su hueco
 function parteCapucha(p, o) {
   const H = p.H
-  const r = p.cuello[0][3] + (0.013 + o.gordo * 0.5) * H
+  const [a, b, y0, z0] = p.nuca
+  const r = (a + b) / 2 + (0.015 + o.gordo * 0.5) * H
   const fuera = huevo(0, 0.812 * H, -0.062 * H, 0.066 * H, 0.052 * H, 0.032 * H)
   const dentro = huevo(0, 0.866 * H, -0.05 * H, 0.046 * H, 0.04 * H, 0.03 * H)
   return (x, y, z) => {
@@ -784,16 +562,15 @@ function parteAbajo(p, o) {
   const cintura = CINTURA * H
   const base = columna(p.tronco)
   // Baja un poco mas que el cuerpo para tapar la entrepierna
-  const funda = columna([0.435, 0.505, 0.56, 0.62].map(f => { const [a, b, c] = base.medidas(f * H); return [f * H, a + arriba, b + arriba, c] }))
-  const gluteo = huevo(...p.gluteo.slice(0, 3), ...[0, 0, 0].map(() => p.gluteo[3] + arriba))
+  const funda = columna([0.435, 0.505, 0.56, 0.62].map(f => { const [a, b, c] = base.medidas(f * H); return [f * H, a * 0.92, b * 0.92, c] }))
   const muslo = tubo(p.cadera, p.rodilla, arriba, g + o.pernera * 0.7 * H)
   const pierna = tubo(p.rodilla, p.tobillo, g + o.pernera * 0.7 * H, g + o.pernera * H)
   const corto = o.bajo > 0.2
   const porLaPierna = y => (corto ? 0.3 * paso01(y, 0.48 * H, o.bajo * H) : y > p.rodilla[1] ? Math.max(0.02, (0.5 * (p.cadera[1] - y)) / (p.cadera[1] - p.rodilla[1])) : 0.5 + (0.5 * (p.rodilla[1] - y)) / (p.rodilla[1] - o.bajo * H))
   const f = (x, y, z) => {
     x = Math.abs(x)
-    let d = unir(funda(x, y, z), gluteo(x, y, z), 0.05 * H)
-    let m = Math.min(muslo(x, y, z), pierna(x, y, z))
+    let d = funda(x, y, z)
+    let m = unir(Math.min(muslo(x, y, z), pierna(x, y, z)), p.torso(x, y, z) - mezclar(g * 0.8, arriba, paso01(y / H, 0.3, 0.46)), 0.012 * H)
     if (o.raya) m -= 0.006 * H * Math.max(0, 1 - Math.abs(x - p.rodilla[0]) / (0.012 * H)) * paso01(z, 0, 0.02 * H)
     d = unir(d, m, 0.025 * H) + pliegues(porLaPierna(y), y / H, x / H, (o.raya ? 0.0008 : 0.002) * H)
     if (o.puños) d += 0.006 * H * (1 - paso01(y / H, o.bajo + 0.018, o.bajo + 0.035))
@@ -815,23 +592,29 @@ function parteAbajo(p, o) {
   return f
 }
 
-function parteFalda(p, o) {
+// barriga: hasta donde llega la tela por delante en la cintura. En un vestido sin nada encima cae recta desde ahi
+function parteFalda(p, o, barriga = -LEJOS) {
   const H = p.H
   const base = columna(p.tronco)
-  const g = 0.006 * H
+  const g = (o.gordo ?? 0.006) * H
   const cad = base.medidas(0.505 * H)
   const abajo = (o.bajo - 0.02) * H
-  const secciones = [[abajo, cad[0] + g + o.vuelo * H, cad[1] + g + (o.vuelo + 0.012) * H, cad[2]]]
-  // Coge vuelo por debajo de la cadera, donde ya no la tapa lo de arriba
-  for (const f of [0.49, 0.505, 0.56, 0.62]) { const [a, b, c] = base.medidas(Math.max(f, 0.505) * H); secciones.push([f * H, a + g, b + g, c]) }
+  const hastaBarriga = ([y, a, b, c], t = 0) => { const falta = Math.max(0, barriga + t * 0.6 - b - c) / 2; return [y, a, b + falta, c + falta] }
+  // Coge vuelo por debajo de la cadera, donde ya no la tapa lo de arriba, y nunca es mas estrecha que los muslos
+  const secciones = [abajo / H, ...[0.41, 0.45].filter(f => f > o.bajo + 0.01), 0.49, 0.505, 0.56, 0.62].map(f => {
+    const [a, b, c] = base.medidas(Math.max(f, 0.36) * H)
+    if (f > 0.5) return hastaBarriga([f * H, a * 0.94 + g, b * 0.92 + g, c])
+    const t = paso01(-f, -0.49, -abajo / H) * o.vuelo * H
+    return hastaBarriga([f * H, Math.max(cad[0], a) + g + t, Math.max(cad[1], b) + g + t * 1.2, mezclar(cad[2], c, 0.5)], t)
+  })
   const funda = columna(secciones)
   const muslo = tubo(p.cadera, p.rodilla, g * 0.5)
   const f = (x, y, z) => {
     // Pliegues: mas hondos cuanto mas abajo
     const n = Math.max(0, 0.5 - y / H) * 0.05 * H
     const d = funda(x, y, z) + Math.cos(Math.atan2(x, z) * 14) * n * 0.5
-    const cadera = unir(p.torso(Math.abs(x), y, z) - g * 0.5, muslo(Math.abs(x), y, z), 0.03 * H)
-    return cortar(Math.max(unir(d, Math.max(cadera, 0.42 * H - y), 0.02 * H), y - 0.605 * H), o.bajo * H - y, 0.004 * H)
+    const cadera = unir(p.torso(x, y, z) - g * 0.5, muslo(Math.abs(x), y, z), 0.01 * H)
+    return cortar(Math.max(unir(d, Math.max(cadera, 0.38 * H - y), 0.02 * H), y - 0.605 * H), o.bajo * H - y, 0.004 * H)
   }
   f.marcas = (x, y) => [y - o.bajo * H, LEJOS, -1, Math.max(0.002, 0.3 * paso01(y, 0.48 * H, o.bajo * H))]
   f.foto = enElPatron(funda, o.bajo, o.arribaFoto ?? 0.605, H, 0)
@@ -848,7 +631,7 @@ function parteZapato(p, o) {
   const tapa = (o.caña ?? 0.052) * H
   const f = (x, y, z) => {
     x = Math.abs(x)
-    let d = unir(pie(x, y, z), arriba(x, y, z), 0.022 * H)
+    let d = unir(unir(pie(x, y, z), arriba(x, y, z), 0.022 * H), p.torso(x, y, z) - g, 0.008 * H)
     if (caña) d = unir(d, caña(x, y, z), 0.015 * H)
     d = Math.max(d, y - tapa - (o.caña ? 0 : Math.max(0, -z) * 0.25), 0.004 * H - y)
     if (o.tiras) d = Math.max(d, Math.min(Math.abs(z - 0.062 * H) - 0.011 * H, Math.abs(z - 0.005 * H) - 0.008 * H))
@@ -881,7 +664,7 @@ function parteSuela(p, o) {
   const H = p.H
   const { talon, punta } = p
   const plano = tubo([talon[0], 0, talon[2], talon[3]], [punta[0], 0, punta[2], punta[3]], 0.0085 * H, 0.0105 * H)
-  return (x, y, z) => Math.max(plano(Math.abs(x), 0, z), y - o.suela * H, -y)
+  return (x, y, z) => Math.max(unir(plano(Math.abs(x), 0, z), p.torso(x, 0.014 * H, z) - 0.0085 * H, 0.008 * H), y - o.suela * H, -y)
 }
 
 // Por donde pasa la tela de delante a una altura
@@ -911,8 +694,8 @@ export function vestir(p, prenda, debajo = [], tapada = false) {
   const arruga = (o?.arruga ?? 1) * (tapada ? 0.35 : 1)
   if (o) {
     const f = parteArriba(p, o)
-    piezas.push({ f, caja: caja(o.bajo - 0.02, 0.87), tono: 'tela', fino: 0.8, arruga, elastico: o.puños && 0.034 })
-    if (o.cuello) piezas.push({ f: Object.assign(parteCuello(p, o), o.cuello === 'redondo' && soloColor), caja: caja(0.79, 0.88, 0.1 * H, 0.1), tono: 'tela', fino: 0.36 })
+    piezas.push({ f, caja: caja(f.hasta - 0.02, 0.9), tono: 'tela', fino: 0.8, arruga, elastico: o.puños && 0.034 })
+    if (o.cuello) piezas.push({ f: Object.assign(parteCuello(p, o, f.tronco), o.cuello === 'redondo' && soloColor), caja: caja(0.76, 0.9, 0.11 * H, 0.11), tono: 'tela', fino: 0.36 })
     if (o.capucha) piezas.push({ f: parteCapucha(p, o), caja: caja(0.74, 0.9, 0.13 * H, 0.13), tono: 'tela', fino: 0.55 })
     const baja = (x, y0, y1) => { // una linea por encima de la tela
       const linea = []
@@ -928,8 +711,13 @@ export function vestir(p, prenda, debajo = [], tapada = false) {
   const abajo = abajoDe(prenda)
   if (abajo) piezas.push({ f: parteAbajo(p, abajo), caja: caja(abajo.bajo - 0.02, 0.63, 0.2 * H * Math.max(1, p.cadera[3] / (0.05 * H)), 0.24), tono: 'tela', fino: 0.8, arruga: abajo.arruga, elastico: abajo.puños && 0.024 })
   const falda = faldaDe(prenda)
-  if (falda) piezas.push({ f: parteFalda(p, falda), caja: caja(falda.bajo - 0.02, 0.63, p.tronco[1][1] + 0.12 * H, 0.26), tono: 'tela', arruga: falda.arruga })
-  if (tipo === 'vestido') piezas.push({ f: parteArriba(p, arribaDe(prenda)), caja: caja(0.57, 0.87), tono: 'tela', fino: 0.8, arruga: VESTIDO.arruga * (tapada ? 0.35 : 1) }, { f: Object.assign(parteCuello(p, { gordo: 0.009, cuello: 'redondo' }), soloColor), caja: caja(0.79, 0.88, 0.1 * H, 0.1), tono: 'tela', fino: 0.36 })
+  if (falda && tipo !== 'vestido') piezas.push({ f: parteFalda(p, falda), caja: caja(falda.bajo - 0.02, 0.63, Math.max(...p.tronco.map(t => t[1])) + 0.12 * H, 0.26), tono: 'tela', arruga: falda.arruga })
+  if (tipo === 'vestido') {
+    const o = { ...arribaDe(prenda), cuello: 'redondo' }, a = parteArriba(p, o), tripa = columna(p.tronco).medidas(0.6 * H), b = parteFalda(p, falda, tapada ? undefined : tripa[1] + tripa[2] + 0.012 * H)
+    // De una pieza: la parte de arriba y la falda se funden en la cintura
+    const f = Object.assign((x, y, z) => mezclar(b(x, y, z), a(x, y, z), paso01(y / H, 0.5, 0.595)), a, Object.fromEntries(['marcas', 'foto'].map(n => [n, (x, y, z) => (y > 0.58 * H ? a : b)[n](x, y, z)])))
+    piezas.push({ f, caja: caja(falda.bajo - 0.02, 0.87, Math.max(lado, Math.max(...p.tronco.map(t => t[1])) + 0.12 * H)), tono: 'tela', fino: 0.8, arruga: VESTIDO.arruga * (tapada ? 0.35 : 1) }, { f: Object.assign(parteCuello(p, o, a.tronco), soloColor), caja: caja(0.76, 0.9, 0.11 * H, 0.11), tono: 'tela', fino: 0.36 })
+  }
   const c = CALZADO[tipo]
   if (c) {
     const x = p.tobillo[0] + 0.07 * H
@@ -943,8 +731,8 @@ export function vestir(p, prenda, debajo = [], tapada = false) {
 
 // ---------- De funcion a triangulos (surface nets) ----------
 
-/** caja: [medio ancho, y minima, y maxima, medio fondo]. Devuelve { puntos, normales, caras } */
-export function malla(f, [X, Y0, Y1, Z], paso) {
+/** caja: [medio ancho, y minima, y maxima, medio fondo]. entera: las dos mitades no son iguales. Devuelve { puntos, normales, caras } */
+export function malla(f, [X, Y0, Y1, Z], paso, entera = false) {
   const mx = Math.ceil(X / paso)
   const nx = 2 * mx + 1, ny = Math.ceil((Y1 - Y0) / paso) + 1, nz = 2 * Math.ceil(Z / paso) + 1
   const z0 = -Math.ceil(Z / paso) * paso
@@ -954,13 +742,13 @@ export function malla(f, [X, Y0, Y1, Z], paso) {
   // Por bloques: si el centro esta lejos de la superficie, el bloque entero se salta
   const B = 6
   const radio = paso * B * 0.87 * 1.6
-  for (let k0 = 0; k0 < nz; k0 += B) for (let j0 = 0; j0 < ny; j0 += B) for (let i0 = 0; i0 <= mx; i0 += B) {
+  for (let k0 = 0; k0 < nz; k0 += B) for (let j0 = 0; j0 < ny; j0 += B) for (let i0 = entera ? -mx : 0; i0 <= mx; i0 += B) {
     const c = f((i0 + B / 2) * paso, Y0 + (j0 + B / 2) * paso, z0 + (k0 + B / 2) * paso)
     const lejos = Math.abs(c) > radio
     for (let k = k0; k < Math.min(nz, k0 + B); k++) for (let j = j0; j < Math.min(ny, j0 + B); j++) for (let i = i0; i <= Math.min(mx, i0 + B - 1); i++) {
       const v = lejos ? c : f(i * paso, Y0 + j * paso, z0 + k * paso)
       valores[sitio(mx + i, j, k)] = v
-      valores[sitio(mx - i, j, k)] = v
+      if (!entera) valores[sitio(mx - i, j, k)] = v
     }
   }
 
@@ -968,7 +756,7 @@ export function malla(f, [X, Y0, Y1, Z], paso) {
   const puntos = [], normales = [], caras = []
   const e = paso * 0.4
   const v = new Float32Array(8)
-  for (let k = 0; k < nz - 1; k++) for (let j = 0; j < ny - 1; j++) for (let i = mx; i < nx - 1; i++) {
+  for (let k = 0; k < nz - 1; k++) for (let j = 0; j < ny - 1; j++) for (let i = entera ? 0 : mx; i < nx - 1; i++) {
     let dentro = 0
     for (let n = 0; n < 8; n++) { v[n] = valores[sitio(i + (n & 1), j + ((n >> 1) & 1), k + (n >> 2))]; if (v[n] < 0) dentro++ }
     if (dentro === 0 || dentro === 8) continue
@@ -991,6 +779,7 @@ export function malla(f, [X, Y0, Y1, Z], paso) {
     indice[sitio(i, j, k)] = puntos.length / 3
     puntos.push(x, y, z)
     normales.push(gx / g, gy / g, gz / g)
+    if (entera) continue
     indice[sitio(nx - 2 - i, j, k)] = puntos.length / 3 // la otra mitad, al reves
     puntos.push(-x, y, z)
     normales.push(-gx / g, gy / g, gz / g)

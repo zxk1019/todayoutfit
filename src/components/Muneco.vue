@@ -9,7 +9,7 @@ import Icono from './Icono.vue'
 // Un muñeco 3D con tu cuerpo y tu cara, mas o menos, vestido con un outfit
 const props = defineProps({
   prendas: { type: Array, required: true },
-  cuerpo: { type: Object, default: null }, // { altura, peso, forma, medidas }
+  cuerpo: { type: Object, default: null }, // { altura, peso, genero, musculo, medidas }
   aspecto: { type: Object, default: undefined } // ver cara.js
 })
 
@@ -19,9 +19,10 @@ const cambiandoCara = ref(false)
 const vistiendo = ref(false)
 const error = ref('')
 const lienzo = ref(null)
-const datos = reactive({ altura: null, peso: null, forma: 0, medidas: {} })
+const datos = reactive({ altura: null, peso: null, genero: '', musculo: 0.5, medidas: {} })
 // Las que se toman con una cinta metrica: nombre, minimo y maximo
 const CON_CINTA = {
+  cuello: ['Cuello (cm)', 25, 60],
   pecho: ['Pecho (cm)', 60, 170],
   cintura: ['Cintura (cm)', 50, 170],
   cadera: ['Cadera (cm)', 60, 170],
@@ -43,14 +44,15 @@ function abrir() {
 }
 
 function medir() {
-  Object.assign(datos, { altura: null, peso: null, forma: 0 }, props.cuerpo, { medidas: { ...props.cuerpo?.medidas } })
+  const { altura = null, peso = null, forma, genero = forma === undefined ? '' : (forma + 1) / 2, musculo = 0.5, medidas } = props.cuerpo ?? {} // forma es de versiones de antes
+  Object.assign(datos, { altura, peso, genero, musculo, medidas: { ...medidas } })
   if (cambiandoCara.value) alternarCara()
   midiendo.value = true
 }
 
 async function guardar() {
   const medidas = Object.fromEntries(Object.entries(datos.medidas).filter(([, cm]) => cm)) // las que se dejan en blanco se calculan
-  await setAjuste('cuerpo', { altura: datos.altura, peso: datos.peso, forma: datos.forma, medidas })
+  await setAjuste('cuerpo', { altura: datos.altura, peso: datos.peso, genero: datos.genero, musculo: datos.musculo, medidas })
   midiendo.value = false
 }
 
@@ -87,7 +89,8 @@ async function dibujar() {
     if (nueva) entrar()
   } catch (e) {
     console.error(e)
-    error.value = tr('Este navegador no puede enseñar el muñeco 3D.')
+    // Con la escena ya hecha, lo que falla es bajar el cuerpo
+    error.value = tr(escena ? 'No se ha podido descargar el muñeco. Revisa la conexion.' : 'Este navegador no puede enseñar el muñeco 3D.')
   }
   vistiendo.value = false
 }
@@ -192,6 +195,15 @@ function dejar(e) {
       </template>
       <form v-if="midiendo" class="form" @submit.prevent="guardar">
         <label>
+          {{ tr('Genero') }}
+          <select v-model="datos.genero" required>
+            <option value="" disabled>{{ tr('Elige') }}</option>
+            <option :value="0">{{ tr('Mujer') }}</option>
+            <option :value="1">{{ tr('Hombre') }}</option>
+            <option :value="0.5">{{ tr('Intermedio') }}</option>
+          </select>
+        </label>
+        <label>
           {{ tr('Altura (cm)') }}
           <input v-model.number="datos.altura" type="number" inputmode="numeric" min="120" max="220" required />
         </label>
@@ -200,11 +212,11 @@ function dejar(e) {
           <input v-model.number="datos.peso" type="number" inputmode="decimal" min="30" max="200" step="0.1" required />
         </label>
         <label>
-          {{ tr('Hombros y cadera') }}
-          <select v-model="datos.forma">
-            <option :value="0">{{ tr('Parecidos') }}</option>
-            <option :value="1">{{ tr('Mas hombros que cadera') }}</option>
-            <option :value="-1">{{ tr('Mas cadera que hombros') }}</option>
+          {{ tr('Musculo') }}
+          <select v-model="datos.musculo">
+            <option :value="0.2">{{ tr('Poco') }}</option>
+            <option :value="0.5">{{ tr('Normal') }}</option>
+            <option :value="0.85">{{ tr('Mucho') }}</option>
           </select>
         </label>
         <fieldset>
@@ -215,7 +227,7 @@ function dejar(e) {
               <input v-model.number="datos.medidas[id]" type="number" inputmode="decimal" :min="min" :max="max" step="0.5" />
             </label>
           </div>
-          <p class="nota">{{ tr('Cuantas mas pongas, mas se parecera a ti. Hombros: de punta a punta, por detras. Entrepierna: descalzo y hasta el suelo.') }}</p>
+          <p class="nota">{{ tr('Cuantas mas pongas, mas se parecera a ti. Cuello: por la base. Hombros: de punta a punta, por detras. Entrepierna: descalzo y hasta el suelo.') }}</p>
         </fieldset>
         <p class="nota">{{ tr('Solo sirven para dibujar el muñeco. Se guardan con tus datos: en este dispositivo y, si lo has conectado, en tu Dropbox.') }}</p>
         <button class="principal">{{ tr('Guardar') }}</button>

@@ -2,7 +2,7 @@
 // Asi salen finos sin que la forma 3D tenga que llevar mas triangulos
 import { MeshStandardMaterial, Color } from 'three'
 
-// tejido: 1 punto fino, 2 lana, 3 vaquero, 4 liso, 5 impermeable, 6 piel (zapatos), 7 pelo
+// tejido: 1 punto fino, 2 lana, 3 vaquero, 4 liso, 5 impermeable, 6 piel (zapatos)
 // banda: lo que mide el dobladillo o el elastico. elastico: con canale en vez de pespunte
 const punto = { tejido: 1, banda: 0.013 }
 const TELAS = {
@@ -30,8 +30,7 @@ const TELAS = {
   zapatillas_deporte: { tejido: 1, banda: 0.005 },
   zapatos: { tejido: 6, banda: 0.004, brillo: 0.55 },
   botas: { tejido: 6, banda: 0.006, brillo: 0.35 },
-  sandalias: { tejido: 6, banda: 0.002, brillo: 0.25 },
-  pelo: { tejido: 7, banda: 0, brillo: 0.4 }
+  sandalias: { tejido: 6, banda: 0.002, brillo: 0.25 }
 }
 
 const VERTICE = /* glsl */ `
@@ -126,13 +125,19 @@ vec3 conRelieve(vec3 sitio, vec3 n, float h, float cara) {
 }
 `
 
+// La pelusa de la tela coge luz en los bordes. En el cuero y lo impermeable no
+const PELUSA = /* glsl */ `
+#include <opaque_fragment>
+if (uTejido < 4.5) gl_FragColor.rgb += (diffuseColor.rgb * 0.3 + 0.015) * pow(1.0 - saturate(dot(normal, normalize(vViewPosition))), 2.5);
+`
+
 const COLOR = /* glsl */ `
 #include <color_fragment>
 vec4 m = vec4(vMarcas.xyz / uH, vMarcas.w);
 bool conFoto = uConFoto > 0.5;
 if (conFoto) { // los bolsillos y el tejido ya salen en la foto
   m.z = -1.0;
-  diffuseColor.rgb = deLaFoto(m.w > 0.001 && vFoto.w > 0.5, m.y);
+  diffuseColor.rgb = deLaFoto(m.w > 0.001 && m.y > 0.0 && vFoto.w > 0.5, m.y);
 }
 vec3 sitio = vSitio / uH;
 float grano = mix(azar(floor(sitio * 800.0)), 0.5, smoothstep(0.7, 2.0, length(fwidth(sitio)) * 800.0));
@@ -144,11 +149,6 @@ else if (uTejido < 3.5) { // vaquero: hilo en diagonal, y gastado en el muslo y 
   float gastado = smoothstep(0.02, 0.09, sitio.z + 0.045) * (exp(-pow((sitio.y - 0.4) / 0.075, 2.0)) + 0.6 * exp(-pow((sitio.y - 0.28) / 0.04, 2.0)));
   diffuseColor.rgb *= 0.86 + 0.14 * sarga + 0.1 * (ruido(sitio * vec3(300.0, 40.0, 300.0)) - 0.5);
   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.33))) * 0.5 + diffuseColor.rgb * 0.5 + 0.1, 0.4 * gastado);
-}
-if (uTejido > 6.5) { // pelo: mechones de arriba abajo
-  float vuelta = atan(sitio.x, sitio.z + 0.02);
-  float mechon = ruido(vec3(vuelta * 26.0, sitio.y * 22.0, 0.0)) * 0.6 + ruido(vec3(vuelta * 75.0, sitio.y * 30.0, 4.0)) * 0.4;
-  diffuseColor.rgb *= 0.62 + 0.8 * mechon;
 }
 float h0 = relieve(sitio, m);
 // El pespunte: puntadas paralelas al bajo y a los bolsillos
@@ -192,6 +192,7 @@ export function crearTela(tipo, color, H, patron = null) {
       .replace('#include <common>', '#include <common>\n' + FUNCIONES)
       .replace('#include <color_fragment>', COLOR)
       .replace('#include <normal_fragment_maps>', 'normal = conRelieve(-vViewPosition / uH, normal, h0, faceDirection);')
+      .replace('#include <opaque_fragment>', PELUSA)
       .replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse *= vHueco; reflectedLight.directDiffuse *= mix(1.0, vHueco, 0.5);')
   }
   return material
