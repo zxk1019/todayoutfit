@@ -1,14 +1,28 @@
-import { precacheAndRoute, cleanupOutdatedCaches } from 'workbox-precaching'
+import { precacheAndRoute, cleanupOutdatedCaches, addPlugins } from 'workbox-precaching'
 import { clientsClaim } from 'workbox-core'
 import { textoAviso } from './textoAviso.js'
 import { CACHE } from './compartida.js'
 import { tr } from './idioma.js'
 
-self.skipWaiting()
+// La version nueva espera a que se lo pida la app (ver version.js) o a que se cierre: asi no le quita los archivos a la que esta abierta
+self.addEventListener('message', evento => { if (evento.data === 'activar') self.skipWaiting() })
 clientsClaim()
 cleanupOutdatedCaches()
+
+// Mientras se publica, Cloudflare aun puede dar el index.html de antes, que pide archivos que ya no estan: la app se quedaria en blanco.
+// Si no es el de esta version no se instala nada, sigue la de antes y se vuelve a probar la proxima vez
+const archivos = self.__WB_MANIFEST
+const suyos = archivos.map(a => a.url).filter(u => u.startsWith('assets/index-'))
+addPlugins([{
+  cacheWillUpdate: async ({ request, response }) => {
+    if (!response.ok) return null
+    if (new URL(request.url).pathname !== '/index.html') return response
+    const html = await response.clone().text()
+    return suyos.every(u => html.includes(u)) ? response : null
+  }
+}])
 // Que /?compartida tambien se abra sin conexion
-precacheAndRoute(self.__WB_MANIFEST, { ignoreURLParametersMatching: [/^compartida$/] })
+precacheAndRoute(archivos, { ignoreURLParametersMatching: [/^compartida$/] })
 
 // El cuerpo del muñeco y sus dibujos pesan: se bajan la primera vez que hacen falta y ya se quedan
 self.addEventListener('fetch', evento => {
