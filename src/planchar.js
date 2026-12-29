@@ -4,7 +4,7 @@ import { TIPOS } from './catalogo.js'
 
 const LADO = 512 // lado maximo de la foto que sale
 const GRANO = 8 // para que el ruido de lo casi negro no cuente
-const MUCHO_DIBUJO = 0.2 // con mas parte de dibujo que esto (cuadros, flores, encaje) no se sabe que es arruga
+const MUCHO_DIBUJO = 0.25 // con mas parte de dibujo que esto (cuadros, flores, encaje) no se sabe que es arruga
 const QUEDA = 0.2 // lo que se deja de cada arruga, para que siga pareciendo tela
 
 const mediana = v => v.sort((a, b) => a - b)[v.length >> 1]
@@ -113,13 +113,14 @@ function igualarLuz(d, ancho, alto) {
     }
     if (vale) l[y * w + x] = Math.log(suma / 4 + GRANO)
   }
-  // Dibujo: el cambio pasa casi todo entre dos puntos. En una sombra o una arruga se reparte entre muchos
+  // Dibujo: el cambio pasa casi todo entre dos puntos. En una sombra o una arruga se reparte entre muchos.
+  // En lo oscuro cuenta menos: ahi la trama y las arrugas finas cambian mucho en proporcion
   const dibujo = new Uint8Array(w * h)
   for (let y = 4; y < h - 4; y++) for (let x = 4; x < w - 4; x++) {
     const i = y * w + x
     for (const q of [1, w]) {
       const cerca = Math.abs(l[i + q] - l[i - q])
-      if (cerca > 0.13 && cerca > Math.abs(l[i + 4 * q] - l[i - 4 * q]) * 0.7) dibujo[i] = dibujo[i - q] = dibujo[i + q] = 1
+      if (cerca * (1 - 16 / (Math.exp(l[i]) + 16)) > 0.16 && cerca > Math.abs(l[i + 4 * q] - l[i - 4 * q]) * 0.7) dibujo[i] = dibujo[i - q] = dibujo[i + q] = 1
     }
   }
   const cambio = sigue => l.map((v, i) => ((l[i + sigue] - v) * (dibujo[i] || dibujo[i + sigue] ? 0 : 1)))

@@ -348,6 +348,7 @@ function porEncima(p, prendaDe, debajo) {
     o.recto = Math.max(o.recto, d.recto)
   }
   o.gordo = Math.max(o.gordo, gordo)
+  o.suelto = capas > 0 // el elastico no aprieta lo que lleva debajo
   // Con las formas de la plantilla ya cabe. Con otras (una camiseta ceñida o larga, un pantalon ancho) se apoya en lo de abajo
   if (abajo && abajo.tipo !== 'vestido' && [prendaDe, ...debajo].some(q => q.largo || q.ajuste)) {
     const f = abajoDe(abajo) ? parteAbajo(p, abajoDe(abajo)) : parteFalda(p, faldaDe(abajo))
@@ -451,7 +452,7 @@ function parteArriba(p, o) {
   const f = (lado, y, z) => {
     const x = Math.abs(lado)
     let d = tronco(x, y, z)
-    if (o.puños) d += 0.004 * H * (1 - paso01(y / H, o.bajo + 0.022, o.bajo + 0.045)) // el elastico de abajo
+    if (o.puños && !o.suelto) d += 0.004 * H * (1 - paso01(y / H, o.bajo + 0.022, o.bajo + 0.045)) // el elastico de abajo
     d = cortar(d, o.bajo * H - y, K)
     if (!o.manga) d = cortar(d, x - sisa(y), K)
     else d = unir(d, cortar(manga(x, y, z), -alFinal(x, y, z), K), juntaBrazo(y / H, 0.01, 0.034) * H)
