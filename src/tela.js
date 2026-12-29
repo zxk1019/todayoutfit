@@ -35,6 +35,7 @@ const TELAS = {
 
 const VERTICE = /* glsl */ `
 attribute vec4 marcas;
+attribute vec3 sitio;
 attribute float hueco;
 attribute vec4 foto;
 attribute vec3 brazo;
@@ -187,7 +188,7 @@ export function crearTela(tipo, color, H, patron = null) {
   }
   material.onBeforeCompile = s => {
     Object.assign(s.uniforms, datos)
-    s.vertexShader = VERTICE + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvMarcas = marcas; vHueco = hueco; vSitio = position; vFoto = foto; vBrazo = brazo;')
+    s.vertexShader = VERTICE + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvMarcas = marcas; vHueco = hueco; vSitio = sitio; vFoto = foto; vBrazo = brazo;')
     s.fragmentShader = s.fragmentShader
       .replace('#include <common>', '#include <common>\n' + FUNCIONES)
       .replace('#include <color_fragment>', COLOR)

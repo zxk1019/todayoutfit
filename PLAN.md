@@ -119,6 +119,7 @@ En **Hoy**, "Ver en el muñeco" viste un muñeco 3D con el outfit que se está v
 - La etiqueta de dentro del cuello, que en la foto se ve, no se pone en el muñeco.
 - Cada capa se hace más ancha que la que lleva debajo, para que no la atraviese.
 - Los pliegues grandes mueven la forma de verdad. Las costuras, los pespuntes, los bolsillos y el tejido los pinta la tarjeta gráfica (`src/tela.js`): cada punto de la tela guarda a qué distancia está del bajo y de la costura.
+- La ropa y el pelo largo se mueven con física (`src/fisica.js`): al girar se quedan atrás, se balancean y chocan con el cuerpo. La malla se agrupa en nudos, se mueven los nudos y la malla los sigue. Cada tela tiene su rigidez. Al quedarse quieta se deja de calcular; con "menos movimiento" en el sistema, o si el móvil no puede con ella, no hay física.
 - La postura (`posar`) carga el peso en una pierna y dobla un poco los brazos. La piel que queda dentro de la ropa no se dibuja, para que no asome.
 - La piel tiene su propio material (`src/piel.js`): lleva el dibujo de MakeHuman al tono elegido y la hace rojiza donde empieza la sombra. La luz es la de una sala (`RoomEnvironment`), más un foco y una luz fría por detrás.
 - Empieza con una cara cualquiera. Con "Cambiar cara" se eligen piel, rasgos, pelo, forma de la cara, color de ojos y cejas, y con unos controles se retocan cara, ojos, cejas, nariz y boca (`RETOQUES`, en `src/cara.js`). Es un parecido, no un retrato: no se hace a partir de una foto.

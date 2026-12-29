@@ -9,6 +9,7 @@ import { crearCeja, crearCornea, crearOjo, crearPelo, crearPestana, crearPiel, r
 import { aspectoDe, cambiosDeCara, COLORES_OJOS, COLORES_PELO, PEINADOS, pielDe, RASGOS } from './cara.js'
 import { COLORES, TIPOS } from './catalogo.js'
 import { leerEstampado } from './estampado.js'
+import { crearFisica } from './fisica.js'
 import { crearTela } from './tela.js'
 import Taller from './taller.js?worker'
 
@@ -28,6 +29,7 @@ function geometria({ malla: m, bolas, lineas, radio }) {
   const g = new BufferGeometry()
   g.setAttribute('position', new BufferAttribute(m.puntos, 3))
   g.setAttribute('normal', new BufferAttribute(m.normales, 3))
+  g.setAttribute('sitio', new BufferAttribute(m.puntos.slice(), 3)) // el dibujo de la tela va por aqui, para que no patine al moverse
   g.setAttribute('marcas', new BufferAttribute(m.marcas, 4))
   g.setAttribute('hueco', new BufferAttribute(m.hueco, 1))
   g.setAttribute('foto', new BufferAttribute(m.foto, 4))
@@ -35,6 +37,8 @@ function geometria({ malla: m, bolas, lineas, radio }) {
   g.setIndex(new BufferAttribute(m.caras, 1))
   return g
 }
+
+const PELO_LARGO = ['largo', 'trenza', 'coleta', 'media', 'recta']
 
 // Lo que lleva una prenda por debajo y por encima, para calcular su forma
 const CAPAS = ['abajo', 'arriba', 'completo', 'medio', 'abrigo']
@@ -49,6 +53,17 @@ function capaDe(prenda, prendas) {
   const tapada = capa(prenda) > 0 && deTela.some(p => capa(p) > capa(prenda))
   const mia = forma(prenda, tapada)
   return { tipo: prenda.tipo, forma: mia, debajo, tapada, clave: JSON.stringify([mia, debajo, tapada]) }
+}
+
+// Lo que necesita la fisica de una malla: como es quieta (se guarda la primera vez) y donde escribir como queda
+function paraFisica(g) {
+  const { position, normal } = g.attributes
+  const q = (g.userData.quieta ??= { reposo: position.array.slice(), normales: normal.array.slice() })
+  position.array.set(q.reposo)
+  normal.array.set(q.normales)
+  const listo = () => { position.needsUpdate = normal.needsUpdate = true }
+  listo()
+  return { ...q, puntos: position.array, giradas: normal.array, caras: g.index.array, listo }
 }
 
 export function crearEscena(lienzo, fino) {
@@ -107,13 +122,42 @@ export function crearEscena(lienzo, fino) {
   const grupo = new Group()
   escena.add(grupo)
 
+  let ancho = 0, alto = 0
   function pintar() {
     const { clientWidth: w, clientHeight: h } = lienzo
     if (!w || !h) return
-    pintor.setSize(w, h, false)
-    camara.aspect = w / h
-    camara.updateProjectionMatrix()
+    if (w !== ancho || h !== alto) {
+      pintor.setSize(ancho = w, alto = h, false)
+      camara.aspect = w / h
+      camara.updateProjectionMatrix()
+    }
     pintor.render(escena, camara)
+  }
+
+  // La ropa se mueve al girar y al ponersela. Cuando se queda quieta se deja de calcular, para no gastar bateria
+  let fisica = null
+  let puedeFisica = !matchMedia('(prefers-reduced-motion: reduce)').matches
+  let destino = 0 // hacia donde mira
+  let cuadro = 0
+  let ultimo = 0
+  function mover(ahora) {
+    const segundos = Math.min(0.05, Math.max(0.001, (ahora - ultimo) / 1000))
+    ultimo = ahora
+    const giro = destino - grupo.rotation.y
+    grupo.rotation.y = destino
+    const sigue = fisica.avanzar(segundos, giro) && !fisica.lenta
+    if (fisica.lenta) { // este aparato no puede: mejor sin fisica que a tirones
+      fisica.parar()
+      fisica = null
+      puedeFisica = false
+    }
+    pintar()
+    cuadro = fisica && (sigue || giro) ? requestAnimationFrame(mover) : 0
+  }
+  function despertar() {
+    if (cuadro) return
+    ultimo = performance.now() - 16
+    cuadro = requestAnimationFrame(mover)
   }
 
   // Los dibujos de la piel, el pelo y los ojos: se bajan la primera vez que hacen falta
@@ -175,7 +219,7 @@ export function crearEscena(lienzo, fino) {
     const entre = (a, b) => H * (a + (b - a) * cuanto)
     camara.position.set(0, entre(0.56, 0.945), entre(2.72, 0.72))
     camara.lookAt(0, entre(0.492, 0.925), 0)
-    pintar()
+    if (!cuadro) pintar()
   }
 
   // Los patrones sacados de las fotos: se guardan los del outfit que se ve
@@ -211,7 +255,7 @@ export function crearEscena(lienzo, fino) {
   async function traerPersona(medidas, aspecto, encima) {
     const { altura, peso, forma = 0, genero = (forma + 1) / 2, musculo = 0.5, medidas: cinta } = medidas // forma es de versiones de antes
     const datos = { altura, peso, genero, musculo, medidas: cinta, origen: RASGOS[aspecto.rasgos].origen }
-    const largo = ['largo', 'trenza', 'coleta', 'media', 'recta'].includes(aspecto.pelo)
+    const largo = PELO_LARGO.includes(aspecto.pelo)
     const accesorios = { ojos: 'ojos', cornea: 'cornea', ceja: 'ceja' + aspecto.ceja, pestana: 'pestana1', pelo: PEINADOS[aspecto.pelo].modelo }
     const pedido = { tipo: 'persona', datos, cara: cambiosDeCara(aspecto), accesorios, encima: largo ? encima.map(({ forma, debajo, tapada }) => ({ forma, debajo, tapada })) : [] }
     const clave = JSON.stringify(pedido)
@@ -292,6 +336,22 @@ export function crearEscena(lienzo, fino) {
         poner(g, tono === 'tela' ? crearTela(tipo, colorDe(tono, prenda), H, patron) : new MeshStandardMaterial({ color: colorDe(tono, prenda), roughness: aspereza }))
       }
     }
+    if (puedeFisica) {
+      const deTela = pedidos.filter(q => capa(q.prenda) >= 0).sort((a, b) => capa(a.prenda) - capa(b.prenda))
+      const piezas = q => formas.get(q.clave).piezas.map(p => paraFisica(p.g))
+      const cuerpo = gente.piezas.find(p => p.que === 'cuerpo').g.attributes
+      const pelo = gente.piezas.find(p => p.que === 'pelo')
+      fisica = crearFisica({
+        prendas: deTela.map(q => { const [principal, ...otras] = piezas(q); return { tipo: q.tipo, principal, otras } }),
+        piel: { puntos: cuerpo.position.array, normales: cuerpo.normal.array },
+        rigidas: pedidos.filter(q => TIPOS[q.tipo].slot === 'calzado').flatMap(piezas),
+        pelo: pelo && PELO_LARGO.includes(aspecto.pelo) && paraFisica(pelo.g),
+        H,
+        fino
+      })
+      fisica.soltar()
+      despertar()
+    }
     foco.position.set(H * 1.5, H * 1.9, H * 1.35)
     foco.target.position.set(0, H * 0.5, 0)
     Object.assign(foco.shadow.camera, { left: -0.6 * H, right: 0.6 * H, top: 0.65 * H, bottom: -0.65 * H, near: 0.2, far: 5 * H })
@@ -305,11 +365,14 @@ export function crearEscena(lienzo, fino) {
     pintar,
     acercar,
     girar(angulo) {
+      destino = angulo
+      if (fisica) return despertar()
       grupo.rotation.y = angulo
       pintar()
     },
     cerrar() {
       vez++
+      cancelAnimationFrame(cuadro)
       for (const t of talleres) t.hilo.terminate()
       vaciar()
       for (const { g } of gente?.piezas ?? []) g.dispose()
