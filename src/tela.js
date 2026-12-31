@@ -1,6 +1,6 @@
 // El material de la ropa del muñeco: costuras, bolsillos y tejido, dibujados en cada pixel por la tarjeta grafica.
 // Asi salen finos sin que la forma 3D tenga que llevar mas triangulos
-import { MeshStandardMaterial, Color } from 'three'
+import { MeshStandardMaterial, Color, DoubleSide } from 'three'
 
 // tejido: 1 punto fino, 2 lana, 3 vaquero, 4 liso, 5 impermeable, 6 piel (zapatos)
 // banda: lo que mide el dobladillo o el elastico. elastico: con canale en vez de pespunte
@@ -16,12 +16,12 @@ const TELAS = {
   jersey: { tejido: 2, banda: 0.034, elastico: true },
   chaqueta_chandal: { tejido: 1, banda: 0.034, elastico: true, brillo: 0.15 },
   chaqueta: { tejido: 4, banda: 0.034, elastico: true },
-  americana: { tejido: 4, banda: 0.02 },
+  americana: { tejido: 4, banda: 0.02, arruga: 0.3 },
   abrigo: { tejido: 2, banda: 0.03 },
   chubasquero: { tejido: 5, banda: 0.02, brillo: 0.45 },
   vaquero: { tejido: 3, banda: 0.014, hilo: '#c98f4a' },
   pantalon: { tejido: 4, banda: 0.016 },
-  pantalon_vestir: { tejido: 4, banda: 0.02 },
+  pantalon_vestir: { tejido: 4, banda: 0.02, arruga: 0.45 },
   chandal: { tejido: 1, banda: 0.024, elastico: true },
   pantalon_corto: { tejido: 4, banda: 0.016 },
   falda_corta: { tejido: 4, banda: 0.012 },
@@ -52,7 +52,7 @@ varying float vHueco;
 varying vec3 vSitio;
 varying vec4 vFoto;
 varying vec3 vBrazo;
-uniform float uH, uTejido, uBanda, uElastico;
+uniform float uH, uTejido, uBanda, uElastico, uArruga;
 uniform vec3 uHilo;
 uniform sampler2D uFoto, uMangas;
 uniform vec3 uBase;
@@ -101,6 +101,30 @@ vec3 deLaFoto(bool manga, float costura) {
   return mix(deLaCara(uFoto, 0.0, 2.0, c, nivel), uBase, tela * uLisa);
 }
 
+// Arrugas finas: ondas suaves y torcidas. En el cuerpo cuelgan y en los brazos y las piernas van cruzadas
+float cresta(float n) { n = 2.0 * n - 1.0; return 1.0 - sqrt(n * n + 0.035); }
+float arrugas(vec3 p, float t) {
+  vec3 q = p + 0.05 * (vec3(ruido(p * 13.0), ruido(p * 13.0 + 7.0), ruido(p * 13.0 + 13.0)) - 0.5);
+  q.y += q.x * 0.35;
+  float cruza = smoothstep(0.0, 0.08, t);
+  float a = cresta(mix(ruido(q * vec3(24.0, 8.0, 24.0)), ruido(q * vec3(14.0, 27.0, 14.0) + 5.0), cruza));
+  float b = cresta(ruido(q.zxy * vec3(40.0, 34.0, 40.0) + 3.0));
+  return (a * 0.7 + b * 0.22) * (0.35 + 1.1 * ruido(p * 7.0 + 20.0));
+}
+// Fibras sueltas, sin orden. Tambien se borran de lejos
+float fibra(vec3 p, float f) { return (ruido(p * f) - 0.5) * (1.0 - smoothstep(0.5, 1.6, length(fwidth(p)) * f)); }
+// El tejido visto de cerca, a su tamaño: el hilo de una camisa no llega al medio milimetro
+float hilos(vec3 p) {
+  float l = p.x + p.z, h = 0.0;
+  if (uTejido < 1.5) h = 0.000014 * (abs(onda(l * 6200.0)) + 0.6 * onda(p.y * 9800.0 + 1.5 * sin(l * 6200.0))) + 0.00004 * fibra(p, 900.0);
+  else if (uTejido < 2.5 && uElastico < 0.5) h = 0.00022 * fibra(p, 700.0) + 0.00012 * fibra(p.zxy, 1900.0) + 0.00007 * fibra(p, 4200.0); // paño
+  else if (uTejido < 2.5) h = 0.00008 * (onda(l * 2100.0) + onda(p.y * 2300.0 + 1.2 * sin(l * 1050.0))) + 0.00012 * fibra(p, 1300.0);
+  else if (uTejido < 3.5) h = 0.000022 * onda((l + p.y * 1.6) * 5600.0) + 0.00005 * fibra(p * vec3(1.0, 0.15, 1.0), 2600.0);
+  else if (uTejido < 4.5) h = 0.000008 * (onda(l * 8500.0) + onda(p.y * 8500.0)) + 0.00003 * fibra(p, 800.0);
+  else if (uTejido > 5.5) h = 0.00006 * ruido(p * 900.0);
+  return h;
+}
+
 float raya(float d, float ancho) { return smoothstep(ancho, ancho * 0.3, abs(d)); }
 
 // Lo que sobresale la tela en cada punto, en tanto por uno de la altura
@@ -111,6 +135,7 @@ float relieve(vec3 p, vec4 m) {
     h += enBanda * (0.0016 + 0.0008 * (abs(p.x) < 0.075 && m.w < 0.001 ? onda(p.x * 800.0) : onda(p.z * 800.0))); // canale
   } else h -= 0.0009 * exp(-pow((m.x - uBanda) / 0.0011, 2.0)) * step(0.001, uBanda);
   h -= 0.0009 * exp(-pow(m.y / 0.0018, 2.0));  // costura hundida
+  h += uArruga * 0.0032 * arrugas(p, m.w) * (1.0 - 0.7 * enBanda) + hilos(p);
   h += 0.0022 * smoothstep(-0.0007, 0.0007, m.z); // bolsillo, solapa o tapeta: una capa mas
   if (uTejido > 1.5 && uTejido < 2.5 && uElastico > 0.5) h += 0.0005 * onda((p.x + p.z) * 700.0) * (1.0 - enBanda); // punto gordo
   return h;
@@ -121,6 +146,7 @@ vec3 conRelieve(vec3 sitio, vec3 n, float h, float cara) {
   vec3 sx = dFdx(sitio), sy = dFdy(sitio);
   vec3 r1 = cross(sy, n), r2 = cross(n, sx);
   float det = dot(sx, r1) * cara;
+  if (abs(det) < 0.25 * length(cross(sx, sy))) return n; // el canto de la tela, que va de lado
   vec3 g = sign(det) * (dFdx(h) * r1 + dFdy(h) * r2);
   return normalize(abs(det) * n - g);
 }
@@ -141,14 +167,17 @@ if (conFoto) { // los bolsillos y el tejido ya salen en la foto
   diffuseColor.rgb = deLaFoto(m.w > 0.001 && m.y > 0.0 && vFoto.w > 0.5, m.y);
 }
 vec3 sitio = vSitio / uH;
-float grano = mix(azar(floor(sitio * 800.0)), 0.5, smoothstep(0.7, 2.0, length(fwidth(sitio)) * 800.0));
+float grano = mix(azar(floor(sitio * 2200.0)), 0.5, smoothstep(0.5, 1.6, length(fwidth(sitio)) * 2200.0));
 if (conFoto) {}
 else if (uTejido < 1.5) diffuseColor.rgb *= 0.96 + 0.08 * grano; // mezclilla
 else if (uTejido < 2.5) diffuseColor.rgb *= 0.9 + 0.2 * mix(grano, ruido(sitio * 260.0), 0.5);
 else if (uTejido < 3.5) { // vaquero: hilo en diagonal, y gastado en el muslo y la rodilla
-  float sarga = 0.5 + 0.5 * onda((sitio.x + sitio.z + sitio.y * 1.6) * 1500.0);
+  float sarga = 0.5 + 0.5 * onda((sitio.x + sitio.z + sitio.y * 1.6) * 5600.0);
   float gastado = smoothstep(0.02, 0.09, sitio.z + 0.045) * (exp(-pow((sitio.y - 0.4) / 0.075, 2.0)) + 0.6 * exp(-pow((sitio.y - 0.28) / 0.04, 2.0)));
-  diffuseColor.rgb *= 0.86 + 0.14 * sarga + 0.1 * (ruido(sitio * vec3(300.0, 40.0, 300.0)) - 0.5);
+  float trama = ruido(sitio * vec3(900.0, 70.0, 900.0)) * 0.6 + ruido(sitio * vec3(260.0, 24.0, 260.0)) * 0.4;
+  diffuseColor.rgb *= 0.72 + 0.16 * sarga + 0.3 * trama;
+  gastado = max(gastado, 0.55 * smoothstep(0.45, 0.8, arrugas(sitio, m.w))); // las crestas de las arrugas, tambien
+  gastado = max(gastado, 0.8 * exp(-pow(m.x / 0.0025, 2.0)) + 0.5 * exp(-pow((m.y - 0.003) / 0.0025, 2.0))); // y los cantos y las costuras
   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.33))) * 0.5 + diffuseColor.rgb * 0.5 + 0.1, 0.4 * gastado);
 }
 float h0 = relieve(sitio, m);
@@ -163,7 +192,7 @@ if (!conFoto && uTejido < 5.5 && uElastico < 0.5) {
 }
 diffuseColor.rgb *= 1.0 - 0.22 * exp(-pow(m.y / 0.0013, 2.0));
 diffuseColor.rgb *= 1.0 - 0.35 * smoothstep(-0.0035, -0.0004, m.z) * step(m.z, 0.0); // sombra al borde del bolsillo
-diffuseColor.rgb *= mix(0.22, 1.0, smoothstep(0.0, 0.0011, m.x)); // el canto del bajo se ve oscuro, como si estuviera hueco
+if (!gl_FrontFacing) diffuseColor.rgb *= 0.5; // por dentro llega poca luz
 `
 
 // patron: { cuerpo, mangas, detras, base, lisa } sacado de la foto de la prenda, si tiene (ver estampado.js)
@@ -171,7 +200,7 @@ export function crearTela(tipo, color, H, patron = null) {
   const t = TELAS[tipo]
   const c = new Color(color)
   const claro = c.r * 0.3 + c.g * 0.59 + c.b * 0.11 > 0.12
-  const material = new MeshStandardMaterial({ color: c, roughness: 0.92 - (t.brillo ?? 0) })
+  const material = new MeshStandardMaterial({ color: c, roughness: 0.92 - (t.brillo ?? 0), side: DoubleSide })
   const datos = {
     uH: { value: H },
     uFoto: { value: patron?.cuerpo ?? null },
@@ -182,9 +211,10 @@ export function crearTela(tipo, color, H, patron = null) {
     uLisa: { value: patron?.lisa ? 1 : 0 },
     uConFoto: { value: patron ? 1 : 0 },
     uTejido: { value: t.tejido },
+    uArruga: { value: t.arruga ?? [0, 0.75, 0.45, 1, 0.9, 1.1, 0.25][t.tejido] },
     uBanda: { value: t.banda },
     uElastico: { value: t.elastico ? 1 : 0 },
-    uHilo: { value: t.hilo ? new Color(t.hilo) : c.clone().lerp(new Color(claro ? '#000000' : '#ffffff'), claro ? 0.3 : 0.12) }
+    uHilo: { value: t.hilo ? new Color(t.hilo) : c.clone().lerp(new Color(claro ? '#000000' : '#ffffff'), claro ? 0.14 : 0.035) }
   }
   material.onBeforeCompile = s => {
     Object.assign(s.uniforms, datos)

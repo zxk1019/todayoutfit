@@ -81,11 +81,20 @@ const SIGUE = 4
 function atar(puntos, nudos, lado, candidatos) {
   const total = puntos.length / 3
   const quien = new Uint16Array(total * SIGUE), cuanto = new Float32Array(total * SIGUE)
+  const cual = new Int32Array(SIGUE), lejania = new Float64Array(SIGUE)
   for (let i = 0; i < total; i++) {
-    const cerca = candidatos(i).map(n => [n, lejos(puntos, i, nudos, n)]).sort((a, b) => a[1] - b[1]).slice(0, SIGUE)
-    const ancho = Math.max(1.8 * lado, cerca[0][1] * 1.2)
+    // Los mas cercanos, de menos a mas
+    let son = 0
+    for (const n of candidatos(i)) {
+      const d = lejos(puntos, i, nudos, n)
+      if (son === SIGUE && d >= lejania[SIGUE - 1]) continue
+      let k = son < SIGUE ? son++ : SIGUE - 1
+      for (; k && lejania[k - 1] > d; k--) { lejania[k] = lejania[k - 1]; cual[k] = cual[k - 1] }
+      lejania[k] = d; cual[k] = n
+    }
+    const ancho = Math.max(1.8 * lado, lejania[0] * 1.2)
     let suma = 0
-    cerca.forEach(([n, d], k) => { const w = Math.max(0, 1 - d / ancho) ** 2; quien[i * SIGUE + k] = n; cuanto[i * SIGUE + k] = w; suma += w })
+    for (let k = 0; k < son; k++) { const w = Math.max(0, 1 - lejania[k] / ancho) ** 2; quien[i * SIGUE + k] = cual[k]; cuanto[i * SIGUE + k] = w; suma += w }
     for (let k = 0; k < SIGUE; k++) cuanto[i * SIGUE + k] /= suma
   }
   return { quien, cuanto }
@@ -96,7 +105,7 @@ function atar(puntos, nudos, lado, candidatos) {
 function crearTelaViva({ tipo, principal, otras, dentro, fuera, H, fino }) {
   const pelo = tipo === 'pelo'
   const perneras = CON_PERNERAS.includes(tipo)
-  const lado = (pelo ? 0.014 : 0.017) * (fino ? 1 : 1.35) * H // en el movil, menos nudos
+  const lado = (pelo ? 0.014 : fino ? 0.013 : 0.023) * (pelo && !fino ? 1.35 : 1) * H // en el movil, menos nudos
   const g = principal
   const reposo = g.reposo
   const { N, sitio, mira, de, vecinos } = agrupar(reposo, g.normales, g.caras, lado, pelo)
@@ -145,7 +154,7 @@ function crearTelaViva({ tipo, principal, otras, dentro, fuera, H, fino }) {
   for (let i = 0; i < N; i++) {
     const l = Number.isFinite(cuelga[i]) ? cuelga[i] : 0
     // y no mas de lo ancha que va: una pernera no puede irse lejos de la pierna
-    tope[i] = Math.min((pelo ? 0.55 : 0.42) * l, pelo ? Infinity : 0.004 * H + (perneras ? 0.9 : 1.6) * hueco[i], 0.14 * H) / Math.sqrt(rigidez)
+    tope[i] = Math.min((pelo ? 0.55 : 0.6) * l, pelo ? Infinity : 0.007 * H + (perneras ? 1.3 : 2.4) * hueco[i], 0.16 * H) / Math.sqrt(rigidez)
     tira[i] = (GRAVEDAD * rigidez) / (l + 0.03) // un pendulo de ese largo
     mayor = Math.max(mayor, tope[i])
   }
@@ -163,10 +172,11 @@ function crearTelaViva({ tipo, principal, otras, dentro, fuera, H, fino }) {
   const juntos = Uint16Array.from(vecinos.flat())
 
   // La malla fina y lo que va cosido a ella (cuello, capucha, botones, cordones)
-  const nudosCerca = cajones(0.05 * H)
+  const nudosCerca = cajones(0.035 * H)
   nudosCerca.meter(sitio, mira)
   const alrededor = (puntos, i) => { const r = []; nudosCerca.cerca(puntos[i * 3], puntos[i * 3 + 1], puntos[i * 3 + 2], (_, n) => r.push(n / 3)); return r.length ? r : [0] }
-  const mallas = [{ ...g, ...atar(reposo, sitio, lado, i => (pelo ? alrededor(reposo, i) : [de[i], ...vecinos[de[i]]])) }]
+  const conVecinos = vecinos.map((v, i) => [i, ...v])
+  const mallas = [{ ...g, ...atar(reposo, sitio, lado, i => (pelo ? alrededor(reposo, i) : conVecinos[de[i]])) }]
   for (const o of otras) mallas.push({ ...o, ...atar(o.reposo, sitio, lado, i => alrededor(o.reposo, i)) })
   // Lo que nunca se mueve no se vuelve a calcular
   for (const m of mallas) {
@@ -301,12 +311,12 @@ function crearTelaViva({ tipo, principal, otras, dentro, fuera, H, fino }) {
  * piel: { puntos, normales }. rigidas: mallas que solo estorban (los zapatos). pelo: la malla del pelo, si es largo
  */
 export function crearFisica({ prendas, piel, rigidas, pelo, H, fino }) {
-  const dentro = cajones(0.05 * H)
+  const dentro = cajones(0.035 * H)
   dentro.meter(piel.puntos, piel.normales)
   for (const r of rigidas) dentro.meter(r.reposo, r.normales)
   const telas = []
   prendas.forEach((prenda, n) => {
-    const fuera = cajones(0.05 * H)
+    const fuera = cajones(0.03 * H)
     for (const o of prendas.slice(n + 1)) fuera.meter(o.principal.reposo, o.principal.normales)
     telas.push(crearTelaViva({ ...prenda, dentro, fuera, H, fino }))
     for (const m of [prenda.principal, ...prenda.otras]) dentro.meter(m.reposo, m.normales) // tambien la capucha y el cuello

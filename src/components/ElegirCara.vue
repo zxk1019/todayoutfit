@@ -98,7 +98,7 @@ function quitarCambios() {
 
     <div v-if="parte === 'cejas'" class="grupo-chips">
       <button v-for="n in CEJAS" :key="n" type="button" class="chip" :class="{ elegido: cara.ceja === n }" :aria-pressed="cara.ceja === n" :aria-label="tr('Cejas {n}', { n })" @click="poner('ceja', n)">
-        <span class="ceja" :style="{ '--dibujo': `url(/cuerpo/ceja-${n}.webp)` }"></span>
+        <span class="ceja" :style="{ '--dibujo': `url(/cuerpo/dibujo-ceja-${n}.webp)` }"></span>
       </button>
     </div>
 

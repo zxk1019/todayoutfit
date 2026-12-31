@@ -13,6 +13,31 @@ export async function cargarHumano(ruta) {
 // Donde engorda mas y donde menos quien pesa mucho, segun el hueso de cada zona
 const GRASA = [[/pelvis|spine_0[12]/, 1.1], [/spine_03|thigh/, 0.85], [/upperarm|clavicle/, 0.55], [/neck|calf/, 0.4], [/lowerarm/, 0.3], [/hand|foot/, 0.05]]
 
+// De que puntos sale el tamaño de lo que va en la cara: los mismos para todas las cejas y pestañas
+const ESCALA_CARA = [[5399, 11998, 1.48], [791, 881, 2.3298], [962, 5320, 1.9221]]
+
+/** Las cejas y las pestañas, pelo a pelo (ver herramientas/hacer-cejas.mjs). Cada punto de un pelo son dos vertices, uno a cada lado */
+export async function cargarPelillos(h, nombre, ruta) {
+  const r = await fetch(ruta)
+  if (!r.ok) throw new Error('No se ha podido descargar ' + nombre)
+  const todo = await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
+  const n = new DataView(todo).getUint32(0, true)
+  const refs = new Uint16Array(todo, 4, n * 3), sigue = new Uint16Array(todo, 4 + n * 6, n), cuanto = new Int16Array(todo, 4 + n * 8, n * 2), aparte = new Int16Array(todo, 4 + n * 12, n * 3)
+  const mezcla = new Float32Array(n * 6), uv = new Float32Array(n * 4), indices = []
+  for (let i = 0; i < n; i++) {
+    const a = cuanto[i * 2] / 4096, b = cuanto[i * 2 + 1] / 4096
+    mezcla.set([a, b, 1 - a - b, aparte[i * 3] / 1e4, aparte[i * 3 + 1] / 1e4, aparte[i * 3 + 2] / 1e4], i * 6)
+    if (sigue[i]) { const v = i * 2; indices.push(v - 2, v - 1, v, v - 1, v + 1, v) }
+  }
+  for (let i = 0; i < n;) { // por donde va cada uno, de la raiz a la punta
+    let f = i + 1
+    while (f < n && sigue[f]) f++
+    for (let k = i; k < f; k++) uv.set([(k - i) / Math.max(1, f - i - 1), -1, (k - i) / Math.max(1, f - i - 1), 1], k * 4)
+    i = f
+  }
+  h.accesorios[nombre] = { refs, mezcla, escala: ESCALA_CARA, sigue, uv, de: Uint16Array.from({ length: n * 2 }, (_, i) => i >> 1), indices: Uint16Array.from(indices) }
+}
+
 export function leerHumano(todo) {
   const largo = new DataView(todo).getUint32(0, true)
   const cab = JSON.parse(new TextDecoder().decode(new Uint8Array(todo, 4, largo)))
@@ -272,7 +297,7 @@ export function crearHumano(h, { altura, peso, genero = 0.5, musculo = 0.5, medi
   return { p, m, f }
 }
 
-/** Pone un accesorio (pelo, cejas, ojos...) encima del cuerpo ya con forma */
+/** Pone un accesorio (pelo, ojos...) encima del cuerpo ya con forma */
 export function colocar(h, nombre, p) {
   const { refs, mezcla, escala } = h.accesorios[nombre]
   const e = escala.map(([a, b, k], eje) => (k ? Math.abs(p[a * 3 + eje] - p[b * 3 + eje]) / k : 1))
@@ -309,14 +334,18 @@ export function girarArticulaciones(h, p) {
   const giro = Array(N).fill(null) // giros en el mundo
   const muslo = h.piel.reduce((m, i) => (Math.abs(p[i * 3 + 1] - j[h.hueso.thigh_l][1] + 1.2) < 0.15 && p[i * 3] > 0 && h.brazo[i] < 100 ? Math.min(m, p[i * 3]) : m), 9) // lo cerca que estan los muslos
   const junto = limitar(0.02 + muslo * 0.3, 0.02, 0.085)
+  // Con la cadera ancha los brazos caen mas abiertos: si no, la mano se meteria en la ropa
+  const hombro = j[h.hueso.upperarm_l], brazoL = Math.hypot(...[0, 1, 2].map(k => j[h.hueso.lowerarm_l][k] - hombro[k])), anteL = Math.hypot(...[0, 1, 2].map(k => j[h.hueso.hand_l][k] - j[h.hueso.lowerarm_l][k]))
+  const mano = hombro[1] - brazoL - anteL, cadera = h.piel.reduce((m, i) => (Math.abs(p[i * 3 + 1] - mano) < 1.1 && h.brazo[i] < 30 ? Math.max(m, p[i * 3]) : m), 0)
+  const abre = limitar((cadera + 0.62 - hombro[0]) / (0.2 * brazoL + 0.1 * anteL), 1, 3)
   for (const [l, s] of [['l', 1], ['r', -1]]) {
     const en = n => j[h.hueso[`${n}_${l}`]], pon = (n, m) => { giro[h.hueso[`${n}_${l}`]] = m }
     const dir = (a, b) => [0, 1, 2].map(k => en(b)[k] - en(a)[k])
     const clavicula = girar([0, 0, 1], -s * 0.17)
     pon('clavicle', clavicula)
-    const brazo = de(dir('upperarm', 'lowerarm'), [s * 0.2, -1, -0.05])
+    const brazo = de(dir('upperarm', 'lowerarm'), [s * 0.2 * abre, -1, -0.05])
     pon('upperarm', brazo)
-    const ante = porM(de(por(brazo, dir('lowerarm', 'hand')), [s * 0.1, -1, 0.17]), brazo)
+    const ante = porM(de(por(brazo, dir('lowerarm', 'hand')), [s * 0.1 * abre, -1, 0.17]), brazo)
     pon('lowerarm', ante)
     pon('hand', ante)
     // En el modelo las piernas estan abiertas: se juntan, menos cuanto mas anchas
@@ -325,13 +354,18 @@ export function girarArticulaciones(h, p) {
     pon('calf', junta)
     pon('foot', girar([0, 1, 0], -s * 0.06))
     pon('ball', girar([0, 1, 0], -s * 0.06))
-    // Los dedos se cierran alrededor de los nudillos
+    // La mano suelta: los dedos, que en el modelo estan en abanico, se juntan y se cierran alrededor de los nudillos, mas cuanto mas cerca del meñique
     const nudillos = unidad(por(ante, dir('index_01', 'pinky_01')))
-    for (const [d, cuanto] of [['index', 0.16], ['middle', 0.2], ['ring', 0.24], ['pinky', 0.28]]) {
-      let m = ante
-      for (const n of ['01', '02', '03']) { m = porM(girar(nudillos, s * cuanto), m); pon(`${d}_${n}`, m) }
+    const recto = d => unidad(por(ante, dir(`${d}_01`, `${d}_02`)))
+    const medio = punto(recto('middle'), nudillos)
+    for (const [d, cuanto] of [['index', 0.17], ['middle', 0.23], ['ring', 0.28], ['pinky', 0.32]]) {
+      const v = recto(d), separa = (punto(v, nudillos) - medio) * 0.75
+      let m = porM(de(v, v.map((c, k) => c - nudillos[k] * separa)), ante)
+      for (const [n, dobla] of [['01', 1], ['02', 1.35], ['03', 0.8]]) { m = porM(girar(nudillos, s * cuanto * dobla), m); pon(`${d}_${n}`, m) }
     }
-    for (const n of ['01', '02', '03']) pon(`thumb_${n}`, ante)
+    const pulgar = recto('thumb'), indice = recto('index')
+    const cae = porM(de(pulgar, pulgar.map((c, k) => c * 0.6 + indice[k] * 0.4)), ante)
+    for (const n of ['01', '02', '03']) pon(`thumb_${n}`, cae)
   }
   // Cada hueso se mueve con el que lo lleva
   const matriz = Array(N)
@@ -357,6 +391,44 @@ export function girarArticulaciones(h, p) {
     }
   }
   return { p: q, juntas: Object.fromEntries(h.huesos.map((b, i) => [b.nombre, nuevas[i]])) }
+}
+
+/**
+ * Parte en cuatro los triangulos de las manos y la cabeza y redondea lo que sale: en el modelo tienen pocas caras, y las yemas y las orejas hacen pico.
+ * m: { de, uv, indices } del cuerpo; puntos y normales: los del cuerpo sin repetir. Devuelve la malla ya abierta, un punto por vertice
+ */
+export function afinar(h, m, puntos, normales) {
+  const finos = h.finos ??= h.huesos.map(({ nombre }) => /hand|index|middle|ring|pinky|thumb|head/.test(nombre))
+  const fino = i => { let s = 0; for (let k = 0; k < 4; k++) if (finos[h.huesosDe[i * 4 + k]]) s += h.pesos[i * 4 + k]; return s > 200 }
+  const n0 = m.de.length, de = [...m.de], uv = [...m.uv], q = [], n = [], caras = []
+  for (const i of m.de) for (let k = 0; k < 3; k++) { q.push(puntos[i * 3 + k]); n.push(normales[i * 3 + k]) }
+  const partidos = [], lados = new Map() // cuantas caras partidas tocan cada lado: donde acaba la mano no se redondea, o se abriria una raja
+  const lado = (a, b) => Math.min(m.de[a], m.de[b]) * 65536 + Math.max(m.de[a], m.de[b])
+  for (let t = 0; t < m.indices.length; t += 3) {
+    const c = m.indices.subarray(t, t + 3)
+    if (!c.every(i => fino(m.de[i]))) { caras.push(...c); continue }
+    partidos.push(c)
+    for (let k = 0; k < 3; k++) lados.set(lado(c[k], c[(k + 1) % 3]), (lados.get(lado(c[k], c[(k + 1) % 3])) ?? 0) + 1)
+  }
+  const medios = new Map()
+  const medio = (a, b) => {
+    const clave = Math.min(a, b) * n0 + Math.max(a, b)
+    if (medios.has(clave)) return medios.get(clave)
+    const curva = lados.get(lado(a, b)) > 1 ? 0.375 : 0, r = [0, 1, 2].map(k => (q[a * 3 + k] + q[b * 3 + k]) / 2), v = [...r]
+    for (const i of [a, b]) {
+      const lejos = [0, 1, 2].reduce((s, k) => s + (r[k] - q[i * 3 + k]) * n[i * 3 + k], 0)
+      for (let k = 0; k < 3; k++) v[k] -= curva * lejos * n[i * 3 + k]
+    }
+    const w = [0, 1, 2].map(k => n[a * 3 + k] + n[b * 3 + k]), l = Math.hypot(...w) || 1, i = de.length
+    q.push(...v)
+    n.push(...w.map(c => c / l))
+    uv.push((uv[a * 2] + uv[b * 2]) / 2, (uv[a * 2 + 1] + uv[b * 2 + 1]) / 2)
+    de.push(de[a])
+    medios.set(clave, i)
+    return i
+  }
+  for (const [a, b, c] of partidos) { const x = medio(a, b), y = medio(b, c), z = medio(c, a); caras.push(a, x, z, x, b, y, z, y, c, x, y, z) }
+  return { de: Uint16Array.from(de), uv: Float32Array.from(uv), caras: Uint16Array.from(caras), puntos: Float32Array.from(q), normales: Float32Array.from(n) }
 }
 
 /** Hacia donde mira la superficie en cada punto */

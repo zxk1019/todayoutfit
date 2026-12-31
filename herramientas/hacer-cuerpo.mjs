@@ -48,7 +48,7 @@ const usar = i => { usados.add(i); return i }
 const cuerpo = triangulos({ vt: base.vt, caras: base.caras.filter(c => c.grupo === 'body') })
 cuerpo.de.forEach(usar)
 
-// Un accesorio (pelo, cejas, ojos...) va pegado a tres puntos del cuerpo, y crece con el
+// Un accesorio (pelo, ojos...) va pegado a tres puntos del cuerpo, y crece con el
 function accesorio(carpeta, nombre) {
   const obj = leerObj(`${carpeta}/${nombre}.obj`)
   const { de, uv, indices } = triangulos(obj)
@@ -77,8 +77,6 @@ const accesorios = { ojos: accesorio(pack + '/eyes/high-poly', 'high-poly') }
   accesorios.cornea = { ...accesorios.ojos, indices: caras.filter(c => c.every(cornea)).flat() }
   accesorios.ojos.indices = caras.filter(c => !c.every(cornea)).flat()
 }
-for (let i = 1; i <= 12; i++) { const n = 'eyebrow' + String(i).padStart(3, '0'); accesorios['ceja' + i] = accesorio(`${pack}/eyebrows/${n}`, n) }
-accesorios.pestana1 = accesorio(pack + '/eyelashes/eyelashes01', 'eyelashes01')
 const PELOS = ['short01', 'short02', 'short03', 'short04', 'bob01', 'bob02', 'long01', 'ponytail01', 'braid01', 'afro01']
 for (const n of PELOS) accesorios[n] = accesorio(`${pack}/hair/${n}`, n)
 

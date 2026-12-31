@@ -1,4 +1,4 @@
-// Prepara los dibujos de public/cuerpo (pieles, pelo, cejas, pestañas y ojos) con los de MakeHuman (CC0), en webp.
+// Prepara los dibujos de public/cuerpo (pieles, pelo y ojos) con los de MakeHuman (CC0), en webp.
 // En la piel va pintada la ropa interior, para que el muñeco no salga nunca sin ella. Va de verde para poder cambiarle el
 // color luego (ver piel.js).
 // Uso, despues de hacer-cuerpo.mjs y con playwright-core instalado: node herramientas/hacer-texturas.mjs <carpeta de makehuman_system_assets> <public/cuerpo>
@@ -82,7 +82,7 @@ const pintarPiel = async ([url, { puntos, uv, indices }, codigo]) => {
   return [lienzo.toDataURL('image/webp', 0.86), '#' + media.map(m => Math.round(m / cuantos).toString(16).padStart(2, '0')).join('')]
 }
 
-// Lo demas solo se achica. El pelo y las cejas quedan en gris, para teñirlos; los ojos marrones salian rojizos
+// Lo demas solo se achica. El pelo queda en gris, para teñirlo; los ojos marrones salian rojizos
 const achicar = ([url, L, calidad, cambio]) => (async () => {
   const imagen = new Image()
   imagen.src = url
@@ -103,7 +103,7 @@ const achicar = ([url, L, calidad, cambio]) => (async () => {
         d[o] -= rojo * 0.35 * k
         d[o + 1] += rojo * 0.3 * k
         d[o + 2] += rojo * 0.06 * k
-      } else d[o] = d[o + 1] = d[o + 2] = Math.min(255, 150 * (cambio === 'ceja' ? 1 : (luz(o) / (suma / cuantos)) ** 0.75))
+      } else d[o] = d[o + 1] = d[o + 2] = Math.min(255, 150 * (luz(o) / (suma / cuantos)) ** 0.75)
     }
     x.putImageData(datos, 0, 0)
   }
@@ -116,7 +116,5 @@ for (const [nombre, carpeta] of Object.entries(PIELES)) {
   console.log('  color medio', media)
 }
 for (const n of PELOS) guardar('pelo-' + n, await pagina.evaluate(achicar, [pngDe(join(pack, 'hair', n), /diffuse.*png/), 1024, 0.84, 'pelo']))
-for (let i = 1; i <= 12; i++) guardar('ceja-' + i, await pagina.evaluate(achicar, [pngDe(join(pack, 'eyebrows', 'eyebrow' + String(i).padStart(3, '0'))), 512, 0.84, 'ceja']))
-guardar('pestana-1', await pagina.evaluate(achicar, [pngDe(join(pack, 'eyelashes', 'eyelashes01')), 512, 0.86, null]))
 for (const c of OJOS) guardar('ojo-' + c, await pagina.evaluate(achicar, [enUrl(join(pack, 'eyes', 'materials', c + '_eye.png')), 512, 0.9, /brown/.test(c) ? 'marron' : null]))
 await navegador.close()

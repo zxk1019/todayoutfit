@@ -531,8 +531,8 @@ details[open] > summary::after { transform: translateY(2px) rotate(-135deg); }
 .elegir-cara .opciones .opcion { flex: 1 0 auto; padding: 0 12px; }
 .elegir-cara :is(button, input) { scroll-margin: calc(116px + min(38vh, 300px)) 0 110px; } /* al enfocarlo, que no quede debajo del muñeco ni del menu */
 .elegir-cara .chip { justify-content: center; min-height: 44px; }
-/* La ceja es un dibujo sin color: se pinta con el del texto. En el dibujo estan las dos, una encima de otra */
-.ceja { width: 60px; height: 26px; background: currentColor; -webkit-mask: var(--dibujo) 50% 24% / 60px 60px; mask: var(--dibujo) 50% 24% / 60px 60px; }
+/* La ceja es un dibujo sin color: se pinta con el del texto */
+.ceja { width: 60px; height: 26px; background: currentColor; -webkit-mask: var(--dibujo) center / contain no-repeat; mask: var(--dibujo) center / contain no-repeat; }
 .retoques { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); gap: 6px 22px; }
 .retoques input { display: block; width: 100%; height: 34px; margin: 0; accent-color: var(--primario); }
 

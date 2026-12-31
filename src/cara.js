@@ -55,13 +55,13 @@ export const PEINADOS = {
   corto: { nombre: 'Corto', modelo: 'short02' },
   revuelto: { nombre: 'Revuelto', modelo: 'short01' },
   tupe: { nombre: 'Hacia atras', modelo: 'short04' },
-  flequillo: { nombre: 'Flequillo', modelo: 'short03' },
-  afro: { nombre: 'Afro', modelo: 'afro01' },
-  media: { nombre: 'Media melena', modelo: 'bob01' },
-  recta: { nombre: 'Melena recta', modelo: 'bob02' },
-  largo: { nombre: 'Largo', modelo: 'long01' },
-  coleta: { nombre: 'Coleta', modelo: 'ponytail01' },
-  trenza: { nombre: 'Trenza', modelo: 'braid01' }
+  flequillo: { nombre: 'Flequillo', modelo: 'short03', mechones: { frente: 0 } },
+  afro: { nombre: 'Afro', modelo: 'afro01', mechones: { largo: 0.05, vuela: 0.012, rizo: 0.005 } },
+  media: { nombre: 'Media melena', modelo: 'bob01', mechones: { largo: 0.14, vuela: 0.004, frente: 0 } },
+  recta: { nombre: 'Melena recta', modelo: 'bob02', mechones: { largo: 0.14, vuela: 0.003, frente: 0 } },
+  largo: { nombre: 'Largo', modelo: 'long01', mechones: { largo: 0.2, vuela: 0.005, recto: true, frente: 0.4 } },
+  coleta: { nombre: 'Coleta', modelo: 'ponytail01', mechones: { largo: 0.1, vuela: 0.002 } },
+  trenza: { nombre: 'Trenza', modelo: 'braid01', mechones: { largo: 0.06, vuela: 0.002, frente: 0 } }
 }
 
 export const CEJAS = 12

@@ -1,23 +1,27 @@
 // Dibuja el muñeco con three.js. Va aparte para que la app solo lo cargue al abrirlo
 import {
-  WebGLRenderer, Scene, PerspectiveCamera, HemisphereLight, DirectionalLight, Group, Mesh, BufferGeometry, BufferAttribute,
-  MeshStandardMaterial, MeshBasicMaterial, NeutralToneMapping, PMREMGenerator, SphereGeometry, TubeGeometry, CatmullRomCurve3, Vector3, CircleGeometry, CylinderGeometry, CanvasTexture, SRGBColorSpace, Color
+  AdditiveBlending, WebGLRenderer, Scene, PerspectiveCamera, DirectionalLight, Group, Mesh, BufferGeometry, BufferAttribute,
+  MeshStandardMaterial, MeshBasicMaterial, ShadowMaterial, NeutralToneMapping, SphereGeometry, TubeGeometry, CatmullRomCurve3, Vector3, CircleGeometry, PlaneGeometry, Texture, CanvasTexture, SRGBColorSpace, Color
 } from 'three'
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { crearCeja, crearCornea, crearOjo, crearPelo, crearPestana, crearPiel, rutaCuerpo, traerDibujo } from './piel.js'
-import { aspectoDe, cambiosDeCara, COLORES_OJOS, COLORES_PELO, PEINADOS, pielDe, RASGOS } from './cara.js'
+import { crearMechones, materialDePelo, ponerPelillos } from './mechones.js'
+import { crearCornea, crearOjo, crearPelo, crearPiel, rutaCuerpo, traerDibujo } from './piel.js'
+import { ASPECTO, aspectoDe, cambiosDeCara, COLORES_OJOS, COLORES_PELO, PEINADOS, pielDe, RASGOS } from './cara.js'
 import { COLORES, TIPOS } from './catalogo.js'
 import { leerEstampado } from './estampado.js'
 import { crearFisica } from './fisica.js'
+import { conSombras, crearEstudio, crearFoto, crearSombras } from './luz.js'
 import { crearTela } from './tela.js'
 import Taller from './taller.js?worker'
 
 const claro = c => c.r * 0.3 + c.g * 0.59 + c.b * 0.11 > 0.35
 
 function colorDe(tono, prenda) {
-  if (tono === 'clara') return new Color('#ecebe6')
+  if (tono === 'clara') return new Color('#d9d8d3')
   const tela = new Color(COLORES[prenda.color].hex)
+  // El color de la pantalla no es el de una tela: ni el algodon mas blanco devuelve toda la luz, ni el mas vivo es tan puro
+  const gris = tela.r * 0.3 + tela.g * 0.59 + tela.b * 0.11
+  tela.lerp(new Color(gris, gris, gris), 0.24).multiplyScalar(0.8)
   if (tono === 'oscura') return tela.multiplyScalar(0.45)
   if (tono === 'contraste') return tela.lerp(new Color(claro(tela) ? '#000000' : '#ffffff'), 0.45)
   return tela
@@ -50,9 +54,11 @@ function capaDe(prenda, prendas) {
   // de abajo solo importan las faldas, que tienen vuelo, o si alguna de las dos no es de la forma normal
   const cambiada = p => p.largo || p.ajuste
   const debajo = capa(prenda) > 0 ? deTela.filter(p => capa(p) < capa(prenda) && (capa(p) > 0 || p.tipo.startsWith('falda') || deTela.some(cambiada))).map(p => forma(p, capa(p) > 0)) : []
+  if (prenda.tipo === 'botas') debajo.push(...deTela.filter(p => capa(p) === 0 && !p.tipo.startsWith('falda')).map(p => forma(p)))
   const tapada = capa(prenda) > 0 && deTela.some(p => capa(p) > capa(prenda))
+  const encima = tapada ? deTela.filter(p => capa(p) > capa(prenda)).map(p => capaDe(p, prendas)).map(({ forma, debajo, tapada }) => ({ forma, debajo, tapada })) : []
   const mia = forma(prenda, tapada)
-  return { tipo: prenda.tipo, forma: mia, debajo, tapada, clave: JSON.stringify([mia, debajo, tapada]) }
+  return { tipo: prenda.tipo, forma: mia, debajo, tapada, encima, clave: JSON.stringify([mia, debajo, encima]) }
 }
 
 // Lo que necesita la fisica de una malla: como es quieta (se guarda la primera vez) y donde escribir como queda
@@ -66,6 +72,8 @@ function paraFisica(g) {
   return { ...q, puntos: position.array, giradas: normal.array, caras: g.index.array, listo }
 }
 
+const PUNTO_PELO = 'int(quien.x)' // los mechones cogen la luz del punto del peinado del que salen
+
 export function crearEscena(lienzo, fino) {
   const pintor = new WebGLRenderer({ canvas: lienzo, antialias: true, alpha: true })
   pintor.setPixelRatio(Math.min(devicePixelRatio, 2))
@@ -74,53 +82,59 @@ export function crearEscena(lienzo, fino) {
 
   const escena = new Scene()
   const camara = new PerspectiveCamera(24, 1, 0.1, 20)
-  // Luz de estudio: la de una sala, que da brillos suaves por todos lados, un foco calido que marca los pliegues
-  // y otro frio por detras que separa la figura del fondo
+  // Luz de estudio: la de la sala (ver luz.js) y dos focos, uno calido de delante y otro frio que separa la figura del fondo
   function iluminar() {
     escena.environment?.dispose()
-    const sala = new RoomEnvironment()
-    const pmrem = new PMREMGenerator(pintor)
-    escena.environment = pmrem.fromScene(sala, 0.04).texture
-    sala.dispose()
-    pmrem.dispose()
+    escena.environment = crearEstudio(pintor)
   }
   iluminar()
-  escena.environmentIntensity = 0.38
-  escena.add(new HemisphereLight('#ffffff', '#c9b8a8', 0.55))
-  const foco = new DirectionalLight('#fff8f0', 2.3)
+  const foco = new DirectionalLight('#fff6ea', 1.9)
   foco.castShadow = true
   foco.shadow.mapSize.set(2048, 2048)
-  foco.shadow.radius = 6
-  foco.shadow.bias = -0.0006
-  foco.shadow.normalBias = 0.012
+  foco.shadow.radius = 5
+  foco.shadow.bias = -0.0004
+  foco.shadow.normalBias = 0.008
   escena.add(foco, foco.target)
-  const contra = new DirectionalLight('#d6e4ff', 1.5)
+  const contra = new DirectionalLight('#dbe7ff', 0.9)
   contra.position.set(-1.8, 1.8, -2)
-  const lateral = new DirectionalLight('#fff6ee', 0.5)
-  lateral.position.set(-2, 0.8, 1.8)
-  escena.add(contra, lateral)
+  escena.add(contra)
 
-  // Una tarima baja, que coge el color del fondo, y la sombra de los pies encima
-  const tarima = new Mesh(new CylinderGeometry(0.4, 0.41, 0.03, 96), new MeshStandardMaterial({ color: '#ffffff', roughness: 0.9, transparent: true, opacity: 0.3 }))
-  tarima.position.y = -0.016
-  tarima.receiveShadow = true
-  escena.add(tarima)
+  // La sombra de los pies en el suelo
   const s = document.createElement('canvas')
   s.width = s.height = 128
   const pincel = s.getContext('2d')
   const degradado = pincel.createRadialGradient(64, 64, 4, 64, 64, 64)
-  degradado.addColorStop(0, 'rgb(0 0 0 / 0.38)')
+  degradado.addColorStop(0, 'rgb(0 0 0 / 0.6)')
+  degradado.addColorStop(0.45, 'rgb(0 0 0 / 0.42)')
   degradado.addColorStop(1, 'rgb(0 0 0 / 0)')
   pincel.fillStyle = degradado
   pincel.fillRect(0, 0, 128, 128)
-  const suelo = new Mesh(new CircleGeometry(0.3, 40), new MeshBasicMaterial({ map: new CanvasTexture(s), transparent: true, depthWrite: false }))
+  const roce = new MeshBasicMaterial({ map: new CanvasTexture(s), transparent: true, depthWrite: false })
+  const pisadas = new Group()
+  for (let i = 0; i < 2; i++) {
+    const m = new Mesh(new CircleGeometry(1, 40), roce)
+    m.rotation.x = -Math.PI / 2
+    m.position.y = 0.002
+    pisadas.add(m)
+  }
+  // Y la que hace el foco
+  const suelo = new Mesh(new CircleGeometry(1.6, 48), new ShadowMaterial({ opacity: 0.24, depthWrite: false }))
+  suelo.material.onBeforeCompile = s => { // cuanto mas lejos de los pies, menos se ve
+    s.vertexShader = 'varying vec2 vLejos;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvLejos = position.xy;')
+    s.fragmentShader = 'varying vec2 vLejos;\n' + s.fragmentShader.replace('opacity * (', '(1.0 - smoothstep(0.1, 1.1, length(vLejos))) * opacity * (')
+  }
   suelo.rotation.x = -Math.PI / 2
   suelo.position.y = 0.001
-  suelo.scale.y = 0.75
+  suelo.receiveShadow = true
   escena.add(suelo)
 
   const grupo = new Group()
-  escena.add(grupo)
+  let mechones = null
+  const pixel = { value: 0.001 } // lo que mide un pixel a un metro
+  escena.add(grupo, pisadas)
+
+  const sombras = crearSombras(pintor, fino)
+  const foto = crearFoto(pintor, escena, camara, foco)
 
   let ancho = 0, alto = 0
   function pintar() {
@@ -130,8 +144,11 @@ export function crearEscena(lienzo, fino) {
       pintor.setSize(ancho = w, alto = h, false)
       camara.aspect = w / h
       camara.updateProjectionMatrix()
+      pixel.value = 2 * Math.tan((camara.fov * Math.PI) / 360) / lienzo.height
     }
+    foto.parar()
     pintor.render(escena, camara)
+    if (!cuadro && gente) foto.hacer()
   }
 
   // La ropa se mueve al girar y al ponersela. Cuando se queda quieta se deja de calcular, para no gastar bateria
@@ -144,15 +161,16 @@ export function crearEscena(lienzo, fino) {
     const segundos = Math.min(0.05, Math.max(0.001, (ahora - ultimo) / 1000))
     ultimo = ahora
     const giro = destino - grupo.rotation.y
-    grupo.rotation.y = destino
+    pisadas.rotation.y = grupo.rotation.y = destino
     const sigue = fisica.avanzar(segundos, giro) && !fisica.lenta
+    mechones?.seguir()
     if (fisica.lenta) { // este aparato no puede: mejor sin fisica que a tirones
       fisica.parar()
       fisica = null
       puedeFisica = false
     }
-    pintar()
     cuadro = fisica && (sigue || giro) ? requestAnimationFrame(mover) : 0
+    pintar()
   }
   function despertar() {
     if (cuadro) return
@@ -163,7 +181,7 @@ export function crearEscena(lienzo, fino) {
   // Los dibujos de la piel, el pelo y los ojos: se bajan la primera vez que hacen falta
   const dibujos = new Map()
   const dibujo = nombre => {
-    if (!dibujos.has(nombre)) dibujos.set(nombre, traerDibujo(nombre).catch(e => { dibujos.delete(nombre); throw e }))
+    if (!dibujos.has(nombre)) dibujos.set(nombre, traerDibujo(nombre, nombre !== 'relieve-cara').catch(e => { dibujos.delete(nombre); throw e }))
     return dibujos.get(nombre)
   }
 
@@ -175,7 +193,11 @@ export function crearEscena(lienzo, fino) {
 
   // Preparar la tela le cuesta a la tarjeta grafica: se le encarga ya, mientras se calculan las formas
   // Las muestras no se ven, pero se quedan en la escena: si se quitan, hay que prepararla otra vez
-  const muestras = [crearTela('camiseta', '#ffffff', 1), new MeshStandardMaterial()].map(material => new Mesh(new BufferGeometry(), material))
+  // Con normales, aunque no se dibuje nada: sin ellas prepara otra distinta
+  const nada = new PlaneGeometry()
+  nada.setDrawRange(0, 0)
+  const muestras = [crearTela('camiseta', '#ffffff', 1), new MeshStandardMaterial(), crearPiel(new Texture(), pielDe(ASPECTO))].map(material => new Mesh(nada, conSombras(material, 0)))
+  muestras.push(new Mesh(nada, conSombras(materialDePelo(pixel), 0, PUNTO_PELO)))
   for (const m of muestras) m.receiveShadow = true
   escena.add(...muestras)
   pintor.compile(escena, camara)
@@ -195,14 +217,39 @@ export function crearEscena(lienzo, fino) {
   // El movil puede quitarle la tarjeta grafica a la pagina mientras esta en segundo plano
   lienzo.addEventListener('webglcontextrestored', () => {
     iluminar()
+    ensombrecer()
     pintar()
   })
 
   function quitarRopa() {
+    mechones?.cerrar()
+    mechones = null
     for (const m of [...grupo.children]) {
       m.material.dispose()
       grupo.remove(m)
     }
+  }
+
+  // Las piezas medio transparentes no quitan luz a las demas
+  const ensombrecer = () => sombras.calcular(grupo.children.filter(m => !m.geometry.attributes.quien).map(m => ({ g: m.geometry, tapa: !m.material.transparent })), H)
+
+  // Cada mancha, debajo de su pie: lo que hay pegado al suelo a cada lado
+  function pisar() {
+    pisadas.children.forEach((mancha, i) => {
+      const caja = [Infinity, -Infinity, Infinity, -Infinity]
+      for (const m of grupo.children) {
+        const p = m.geometry.attributes.position.array
+        for (let k = 0; k < p.length; k += 3) {
+          if (p[k + 1] > 0.02 * H || p[k] > 0 !== !i) continue
+          caja[0] = Math.min(caja[0], p[k]); caja[1] = Math.max(caja[1], p[k])
+          caja[2] = Math.min(caja[2], p[k + 2]); caja[3] = Math.max(caja[3], p[k + 2])
+        }
+      }
+      const [a, b, c, d] = caja
+      mancha.position.x = (a + b) / 2
+      mancha.position.z = (c + d) / 2
+      mancha.scale.set((b - a) * 0.85, (d - c) * 0.72, 1)
+    })
   }
 
   function vaciar() {
@@ -256,8 +303,8 @@ export function crearEscena(lienzo, fino) {
     const { altura, peso, forma = 0, genero = (forma + 1) / 2, musculo = 0.5, medidas: cinta } = medidas // forma es de versiones de antes
     const datos = { altura, peso, genero, musculo, medidas: cinta, origen: RASGOS[aspecto.rasgos].origen }
     const largo = PELO_LARGO.includes(aspecto.pelo)
-    const accesorios = { ojos: 'ojos', cornea: 'cornea', ceja: 'ceja' + aspecto.ceja, pestana: 'pestana1', pelo: PEINADOS[aspecto.pelo].modelo }
-    const pedido = { tipo: 'persona', datos, cara: cambiosDeCara(aspecto), accesorios, encima: largo ? encima.map(({ forma, debajo, tapada }) => ({ forma, debajo, tapada })) : [] }
+    const accesorios = { ojos: 'ojos', cornea: 'cornea', ceja: 'ceja-' + aspecto.ceja, pestana: genero < 0.5 ? 'pestana-2' : 'pestana-1', pelo: PEINADOS[aspecto.pelo].modelo }
+    const pedido = { tipo: 'persona', datos, cara: cambiosDeCara(aspecto), accesorios, encima: largo ? encima.map(({ forma, debajo, tapada }) => ({ forma, debajo, tapada })) : [], recogido: aspecto.pelo === 'coleta' }
     const clave = JSON.stringify(pedido)
     if (gente?.clave === clave) return
     if (JSON.stringify(datos) !== cuerpo) vaciar()
@@ -268,12 +315,13 @@ export function crearEscena(lienzo, fino) {
     const nombres = Object.fromEntries(Object.entries(accesorios).map(([que, n]) => [n, que]))
     gente = {
       clave,
-      piezas: r.piezas.map(({ nombre, puntos, normales, uv, caras, de }) => {
+      piezas: r.piezas.map(({ nombre, puntos, normales, uv, caras, de, tangente, quien }) => {
         const g = new BufferGeometry()
         g.setAttribute('position', new BufferAttribute(puntos, 3))
         g.setAttribute('normal', new BufferAttribute(normales, 3))
         g.setAttribute('uv', new BufferAttribute(uv, 2))
         g.setIndex(new BufferAttribute(caras, 1))
+        if (tangente) ponerPelillos(g, tangente, quien)
         return { que: nombres[nombre] ?? nombre, g, caras, de }
       })
     }
@@ -295,17 +343,17 @@ export function crearEscena(lienzo, fino) {
     const aspecto = aspectoDe(guardado)
     const pedidos = prendas.map(prenda => ({ prenda, ...capaDe(prenda, prendas) }))
     const { dibujo: piel, ...tono } = pielDe(aspecto, medidas.genero ?? ((medidas.forma ?? 0) + 1) / 2)
-    const nombres = [piel, 'ojo-' + COLORES_OJOS[aspecto.colorOjos].dibujo, 'ceja-' + aspecto.ceja, aspecto.pelo !== 'ninguno' && 'pelo-' + PEINADOS[aspecto.pelo].modelo]
-    const bajando = Promise.all([...nombres, 'pestana-1'].map(n => n && dibujo(n)))
+    const nombres = [piel, 'relieve-cara', 'ojo-' + COLORES_OJOS[aspecto.colorOjos].dibujo, aspecto.pelo !== 'ninguno' && 'pelo-' + PEINADOS[aspecto.pelo].modelo]
+    const bajando = Promise.all(nombres.map(n => n && dibujo(n)))
     bajando.catch(() => {}) // si falla, se avisa abajo
     await traerPersona(medidas, aspecto, pedidos.filter(({ tipo }) => ['arriba', 'medio', 'abrigo', 'completo'].includes(TIPOS[tipo].slot)))
     if (mia !== vez) return false
     const faltan = pedidos.filter((q, i) => !formas.has(q.clave) && pedidos.findIndex(o => o.clave === q.clave) === i)
-    await Promise.all([bajando, traerPatrones(prendas), ...faltan.map(async ({ clave, forma, debajo, tapada }, i) => {
+    await Promise.all([bajando, traerPatrones(prendas), ...faltan.map(async ({ clave, forma, debajo, tapada, encima }, i) => {
       const taller = talleres[i % talleres.length]
       const suyo = taller === talleres[0] || taller.molde === molde // el primero ya lo tiene: lo ha hecho el
       taller.molde = molde
-      const { piezas, tapa } = await calcular(taller, { tipo: 'ropa', molde: suyo ? null : molde, prenda: forma, debajo, tapada, puntos: fino ? 170 : 130 })
+      const { piezas, tapa } = await calcular(taller, { tipo: 'ropa', molde: suyo ? null : molde, prenda: forma, debajo, tapada, encima, puntos: fino ? 170 : 130 })
       formas.set(clave, { tapa, piezas: piezas.map(p => ({ g: geometria(p), tono: p.tono, aspereza: p.malla ? 0.75 : 0.5 })) })
     })])
     if (mia !== vez) return false
@@ -317,17 +365,20 @@ export function crearEscena(lienzo, fino) {
       m.receiveShadow = true
       grupo.add(m)
     }
-    const [mapaPiel, mapaOjo, mapaCeja, mapaPelo, mapaPestana] = await bajando
+    const [mapaPiel, relieve, mapaOjo, mapaPelo] = await bajando
     const pelo = COLORES_PELO[aspecto.colorPelo].hex
     for (const p of gente.piezas) {
       if (p.que === 'cuerpo') {
         destapar(p, pedidos.map(q => formas.get(q.clave).tapa))
-        poner(p.g, crearPiel(mapaPiel, tono))
+        poner(p.g, crearPiel(mapaPiel, tono, relieve))
       } else if (p.que === 'ojos') poner(p.g, crearOjo(mapaOjo))
-      else if (p.que === 'cornea') poner(p.g, crearCornea(), false)
-      else if (p.que === 'ceja') poner(p.g, crearCeja(mapaCeja, pelo), false)
-      else if (p.que === 'pestana') poner(p.g, crearPestana(mapaPestana), false)
-      else crearPelo(mapaPelo, pelo).forEach((material, i) => poner(p.g, material, !i))
+      else if (p.que === 'cornea') { poner(p.g, crearCornea(), false); grupo.children.at(-1).receiveShadow = false } // el reflejo se ve aunque la ceja haga sombra
+      else if (p.que === 'ceja') poner(p.g, materialDePelo(pixel, pelo, null, H / 1.7, true, 0.00005), false)
+      else if (p.que === 'pestana') poner(p.g, materialDePelo(pixel, '#15100e', null, H / 1.7, true, 0.00006), false)
+      else {
+        crearPelo(mapaPelo, pelo).forEach((material, i) => poner(p.g, material, !i))
+        mechones = crearMechones(p.g, mapaPelo.image, pelo, H, fino, PEINADOS[aspecto.pelo].mechones, pixel)
+      }
     }
     for (const { clave, tipo, prenda } of pedidos) {
       const patron = prenda.foto ? patrones.get(claveFoto(prenda)) : null
@@ -335,6 +386,16 @@ export function crearEscena(lienzo, fino) {
         if (patron && !g.attributes.foto) continue // los botones y los cordones ya salen en la foto
         poner(g, tono === 'tela' ? crearTela(tipo, colorDe(tono, prenda), H, patron) : new MeshStandardMaterial({ color: colorDe(tono, prenda), roughness: aspereza }))
       }
+    }
+    ensombrecer()
+    pisar()
+    const deLaPiel = sombras.desde(gente.piezas.find(p => p.que === 'cuerpo').g)
+    for (const m of grupo.children) m.geometry.attributes.quien ? conSombras(m.material, deLaPiel, PUNTO_PELO) : m.material.blending !== AdditiveBlending && conSombras(m.material, sombras.desde(m.geometry))
+    if (mechones) {
+      const deCabeza = gente.piezas.find(p => p.que === 'pelo').g
+      conSombras(mechones.malla.material, sombras.desde(deCabeza), PUNTO_PELO)
+      mechones.malla.receiveShadow = true
+      grupo.add(mechones.malla)
     }
     if (puedeFisica) {
       const deTela = pedidos.filter(q => capa(q.prenda) >= 0).sort((a, b) => capa(a.prenda) - capa(b.prenda))
@@ -367,7 +428,7 @@ export function crearEscena(lienzo, fino) {
     girar(angulo) {
       destino = angulo
       if (fisica) return despertar()
-      grupo.rotation.y = angulo
+      pisadas.rotation.y = grupo.rotation.y = angulo
       pintar()
     },
     cerrar() {
@@ -379,6 +440,8 @@ export function crearEscena(lienzo, fino) {
       for (const d of dibujos.values()) d.then(t => t.dispose(), () => {})
       for (const m of muestras) m.material.dispose()
       for (const t of patrones.values()) soltarPatron(t)
+      foto.cerrar()
+      sombras.cerrar()
       escena.environment.dispose()
       pintor.dispose()
       pintor.forceContextLoss()

@@ -265,7 +265,7 @@ function aLaPlantilla(h, puntos, H, vuelta) {
 /** El mismo cuerpo con otra cara. cara: los cambios de forma, de -1 a 1 (ver cara.js) */
 export const darCara = (h, molde, cara) => darForma(h, { ...molde.forma, cara })
 
-/** El cuerpo y lo que lleva encima (ojos, cejas, pelo...), todavia sin postura. accesorios: { pelo: 'short01', ceja: 'ceja1'... } */
+/** El cuerpo y lo que lleva encima (ojos, cejas, pelo...), todavia sin postura. accesorios: { pelo: 'short01', ceja: 'ceja-1'... } */
 export function piezasPersona(h, molde, puntos, accesorios) {
   const { puntos: q } = aLaPlantilla(h, puntos, molde.H, molde.vuelta)
   const piezas = { cuerpo: { malla: h.cuerpo, puntos: q } }
